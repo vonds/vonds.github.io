@@ -327,7 +327,7 @@
           var at = st.at ? [me.x + st.at[0], me.y + st.at[1]] : freeNear(me.x, me.y);
           if (st.at && (blocked(at[0], at[1]) || (at[0] === me.x && at[1] === me.y))) at = freeNear(at[0], at[1]);
           var hero = typeof st.hero === 'string' ? (COMP[st.hero] ? COMP[st.hero].look : WD.heroes[st.hero]) : st.hero;
-          var n = { id: 'sc_' + st.actor, hero: hero, p: st.p, x: at[0], y: at[1], hx: at[0], hy: at[1], px: at[0] * TS, py: at[1] * TS, name: st.name || '', look: 'echo', solid: 1, still: 1, dir: st.dir || 'down', spd: 64, scene: 1 };
+          var n = { id: 'sc_' + st.actor, hero: hero, p: st.p, x: at[0], y: at[1], hx: at[0], hy: at[1], px: at[0] * TS, py: at[1] * TS, name: st.name || '', look: st.look || 'echo', solid: st.look === 'holo' ? 0 : 1, fade: st.fade, still: 1, dir: st.dir || 'down', spd: 64, scene: 1 };
           AREA.npcs = (AREA.npcs || []).concat([n]); return setTimeout(next, st.wait || 120);
         }
         if (st.walk) {
@@ -352,6 +352,7 @@
         if (st.flash) { FX.flash = st.flash; return setTimeout(next, st.wait || 300); }
         if (st.wait) return setTimeout(next, st.wait);
         if (st.fn) { var r = st.fn(G, next); if (r !== 'async') next(); return; }
+        if (st.fight) return startBattle({ onWin: function () { setTimeout(next, 600); } });   // a scripted fight with whatever bugs live here
         if (st.boss) { var cleanup = function () { AREA.npcs = (AREA.npcs || []).filter(function (n3) { return !n3.scene || st.keep; }); }; return startBattle({ boss: st.boss, onWin: function () { setTimeout(next, 600); } }); }
         next();
       })();
@@ -582,7 +583,7 @@
           try { navigator.clipboard.writeText(txt); MN.note = 'Copied. Paste it into an email or message to whoever asked you to play.'; } catch (e) { MN.note = txt.replace(/\n/g, ' · '); }
           renderMenu();
         });
-        opt('Music', 'music', CFG.scanL); opt('Text speed', 'text', CFG.textL); opt('Encounters', 'enc', CFG.encL); opt('Difficulty', 'diff', CFG.diffL); opt('Scanlines', 'scan', CFG.scanL); opt('Command hints', 'hints', CFG.scanL); opt('Sound', 'sound', CFG.scanL); if (save.cfg.retro == null) save.cfg.retro = 0; opt('Graphics', 'retro', ['16-bit', '8-bit']);
+        if (save.cfg.obj == null) save.cfg.obj = 1; opt('Objective', 'obj', CFG.scanL); opt('Music', 'music', CFG.scanL); opt('Text speed', 'text', CFG.textL); opt('Encounters', 'enc', CFG.encL); opt('Difficulty', 'diff', CFG.diffL); opt('Scanlines', 'scan', CFG.scanL); opt('Command hints', 'hints', CFG.scanL); opt('Sound', 'sound', CFG.scanL); if (save.cfg.retro == null) save.cfg.retro = 0; opt('Graphics', 'retro', ['16-bit', '8-bit']);
         [1, 2, 3].forEach(function (n) {
           var raw = null; try { raw = JSON.parse(localStorage.getItem('vonds-quest-slot' + n) || 'null'); } catch (e) {}
           var desc = raw ? 'Lv ' + raw.lvl + ' · ' + ((WD.areas[raw.area] || {}).name || raw.area) + ' · ' + new Date(raw.savedAt || 0).toLocaleDateString() : 'empty';
@@ -1630,11 +1631,34 @@
       var p = LIFE.bark.at(); barkEl.style.left = ((p[0] + 8 - cam.x) / W * 100) + '%'; barkEl.style.top = ((p[1] - 14 - cam.y) / H * 100) + '%'; barkEl.classList.add('on');
     }
     // easy to read in grayscale: exits get a pulsing arrow, and anything worth pressing A on gets a small glint
+    /* ---------- the current objective, and the way there ---------- */
+    var OBJ = { t: 0, o: null, hop: null };
+    function areaGraph() {
+      if (areaGraph.g) return areaGraph.g; var g = {};
+      Object.keys(WD.areas).forEach(function (id) { var a = WD.areas[id], n = g[id] = {}; Object.keys(a.exits || {}).forEach(function (k) { n[a.exits[k][0]] = 1; }); Object.keys(a.gates || {}).forEach(function (k) { var gt = a.gates[k]; if (gt && gt.to) n[gt.to[0]] = 1; }); });
+      return (areaGraph.g = g);
+    }
+    function hopToward(target) {   // first step on the shortest walk from here to the objective's district (the Sprawl counts as a road)
+      if (!target || target === AREA.id) return null; var g = areaGraph(), prev = {}, q = [AREA.id]; prev[AREA.id] = AREA.id;
+      while (q.length) { var c = q.shift(); if (c === target) break; Object.keys(g[c] || {}).forEach(function (n) { if (prev[n] == null && WD.areas[n] && (save.seen[n] || n === target || n === 'sprawl' || WD.areas[n].open)) { prev[n] = c; q.push(n); } }); }
+      if (prev[target] == null) return null; var cur = target; while (prev[cur] !== AREA.id) cur = prev[cur]; return cur;
+    }
+    function objTick(now) {
+      if (!WD.objective || now - OBJ.t < 700) return; OBJ.t = now;
+      var o = WD.objective(G); OBJ.o = o; OBJ.hop = o && o.area ? hopToward(o.area) : null;
+      if (!objEl) { objEl = document.createElement('div'); objEl.className = 'rpg-obj'; root.querySelector('.rpg-scr').appendChild(objEl); }
+      var hopName = OBJ.hop && WD.areas[OBJ.hop] ? WD.areas[OBJ.hop].name : '';
+      objEl.innerHTML = o ? '<b>NEXT</b> ' + o.text + (o.area && o.area === AREA.id ? ' <i>You’re here.</i>' : hopName ? ' <i>Way: ' + hopName + '</i>' : '') : '';
+    }
+    var objEl = null;
     function drawMarkers(t) {
       var x0 = Math.floor(cam.x / TS) - 1, x1 = Math.ceil((cam.x + W) / TS) + 1, y0 = Math.floor(cam.y / TS) - 1, y1 = Math.ceil((cam.y + H) / TS) + 1, mh = MAP.length, mw = MAP[0].length;
       var pulse = .45 + .4 * Math.sin(t * 4);
       Object.keys(AREA.exits || {}).forEach(function (k) {
-        var p = k.split(',').map(Number), ex = p[0], ey = p[1]; if (ex < x0 || ex > x1 || ey < y0 || ey > y1) return; if (AREA.exits[k][3]) return;   // places on the Sprawl are their own marker
+        var p = k.split(',').map(Number), ex = p[0], ey = p[1]; if (ex < x0 || ex > x1 || ey < y0 || ey > y1) return;
+        var goal = OBJ.hop && AREA.exits[k][0] === OBJ.hop;
+        if (goal) { var gp = .5 + .5 * Math.sin(t * 5), gxp = ex * TS + 8 - cam.x, gyp = ey * TS + 8 - cam.y; cx.strokeStyle = 'rgba(255,255,255,' + gp + ')'; cx.beginPath(); cx.arc(gxp, gyp, 7 + gp * 3, 0, 7); cx.stroke(); cx.fillStyle = '#ffffff'; cx.fillRect(Math.round(gxp - 1), Math.round(gyp - 16 - gp * 3), 3, 6); cx.fillRect(Math.round(gxp - 3), Math.round(gyp - 11 - gp * 3), 7, 1); cx.fillRect(Math.round(gxp - 2), Math.round(gyp - 10 - gp * 3), 5, 1); cx.fillRect(Math.round(gxp - 1), Math.round(gyp - 9 - gp * 3), 3, 1); }
+        if (AREA.exits[k][3]) return;   // places on the Sprawl are their own marker
         var dx = ex <= 0 ? -1 : ex >= mw - 1 ? 1 : 0, dy = ey <= 0 ? -1 : ey >= mh - 1 ? 1 : 0; if (!dx && !dy) dy = 1;
         var cxp = ex * TS + 8 - cam.x - dx * 2, cyp = ey * TS + 8 - cam.y - dy * 2, bob = Math.sin(t * 5) * 1.5;
         cx.fillStyle = 'rgba(255,255,255,' + pulse + ')';
@@ -1652,7 +1676,7 @@
       }
     }
     function drawMap() {
-      var tnow = performance.now() / 1000;
+      var tnow = performance.now() / 1000; objTick(tnow * 1000); if (objEl) objEl.classList.toggle('on', mode === 'map' && !talking && !(save.cfg && save.cfg.obj === 0));
       if (!me.moving || true) placeCam();
       cx.fillStyle = '#000'; cx.fillRect(0, 0, W, H);
       drawLayer('base', -cam.x, -cam.y - PAINTED.pad);
@@ -1855,6 +1879,7 @@
     function loop(ts) {
       var dt = Math.min(.05, (ts - (last || ts)) / 1000); last = ts;
       update(dt);
+      if (objEl && mode !== 'map') objEl.classList.remove('on');
       if (mode === 'map' || mode === 'menu') { if (FX.shake > 0) { FX.shake = Math.max(0, FX.shake - dt); cx.save(); cx.translate(Math.round((Math.random() - .5) * 6), Math.round((Math.random() - .5) * 4)); drawMap(); cx.restore(); } else drawMap(); if (FX.flash > 0) { FX.flash = Math.max(0, FX.flash - dt); cx.fillStyle = 'rgba(255,255,255,' + Math.min(1, FX.flash * 2.5) + ')'; cx.fillRect(0, 0, W, H); } } else if (mode === 'atlas') drawAtlas(); else if (mode === 'world') drawWorld(); else if (mode === 'swirl') drawSwirl(dt); else if (FX.shake > 0) { FX.shake = Math.max(0, FX.shake - dt); cx.save(); cx.translate(Math.round((Math.random() - .5) * 6), Math.round((Math.random() - .5) * 4)); drawBattle(dt); cx.restore(); } else drawBattle(dt);
       raf = requestAnimationFrame(loop);
     }

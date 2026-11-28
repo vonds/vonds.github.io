@@ -367,3 +367,6 @@
 .rpg-order{position:absolute;left:0;right:0;top:-26px;display:flex;gap:4px;justify-content:center;pointer-events:none;font-size:.7em;letter-spacing:.04em}
 .rpg-order i{font-style:normal;padding:2px 4px;border:1px solid #5a5a66;background:rgba(10,10,14,.85);color:#c8c8d0}
 .rpg-order i.foe{color:#8a8a96;border-style:dashed}.rpg-order i.on{background:#e8e8f0;color:#000;border-color:#fff}
+/* the current objective, top left of the map */
+.rpg-obj{position:absolute;left:2%;top:2.5%;max-width:62%;font-size:.62em;line-height:1.5;color:#e8e8f0;background:rgba(6,6,9,.78);border:1px solid #5a5a66;padding:5px 8px;pointer-events:none;opacity:0;transition:opacity .4s}
+.rpg-obj.on{opacity:1}.rpg-obj b{background:#e8e8f0;color:#000;padding:0 4px;margin-right:4px;font-weight:400}.rpg-obj i{display:block;font-style:normal;color:#9a9aa6;margin-top:2px}
