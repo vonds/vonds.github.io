@@ -1,6 +1,6 @@
 /* Afterlift's soundtrack: a tiny four-channel chiptune sequencer (two pulses, a triangle bass, noise drums), written in note strings so every track is a few lines. */
 (function () {
-  var AC = null, master = null, timer = null, cur = null, step = 0, nextT = 0, vol = .5, enabled = true;
+  var AC = null, master = null, timer = null, cur = null, step = 0, nextT = 0, vol = .5, enabled = true, thinN = 0;   // thinN: as the city ends, the instruments leave one by one
   var NOTE = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
   function hz(n) {   // "A4", "C#5", "Eb3"; "." rest; "-" hold
     if (!n || n === '.' || n === '-') return 0;
@@ -81,9 +81,9 @@
       var L = tr.lead, Hm = tr.harm, Bs = tr.bass, Dr = tr.drum;
       var a = L[step % L.length], b = Hm[step % Hm.length], c = Bs[step % Bs.length];
       if (a !== '-') tone(hz(a), nextT, lenOf(L, step % L.length, sd) * .95, tr.wave, tr.duty, .55);
-      if (b !== '-') tone(hz(b), nextT, lenOf(Hm, step % Hm.length, sd) * .9, 'square', .5, .22);
-      if (c !== '-') tone(hz(c), nextT, lenOf(Bs, step % Bs.length, sd) * .9, 'triangle', .5, .7);
-      drum(Dr[step % Dr.length], nextT);
+      if (b !== '-' && thinN < 1) tone(hz(b), nextT, lenOf(Hm, step % Hm.length, sd) * .9, 'square', .5, .22);
+      if (c !== '-' && thinN < 3) tone(hz(c), nextT, lenOf(Bs, step % Bs.length, sd) * .9, 'triangle', .5, .7);
+      if (thinN < 2) drum(Dr[step % Dr.length], nextT);
       step++; nextT += sd;
     }
   }
@@ -98,6 +98,7 @@
   window.MeridianMusic = {
     play: play, stop: stop, tracks: Object.keys(T), now: function () { return cur; },
     volume: function (v) { vol = v; if (master) master.gain.value = vol * .09; },
+    thin: function (n) { thinN = n; },
     enable: function (on) { enabled = !!on; if (!on) stop(); }
   };
 })();

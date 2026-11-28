@@ -2315,7 +2315,7 @@
   GEAR.heatsink = { slot: 'acc', name: 'Fan 3’s Bearing', hp: 220, crit: .16, xp: .12, desc: 'Fan 3 kept spinning all year with no one to thank. It still spins in Vee’s pocket.' };
   GEAR.uid0 = { slot: 'weapon', name: 'uid=0', atk: 125, crit: .25, desc: 'Root. Vee never asked for it. He uses it to make sure nobody else gets it either.' };
   GEAR_FROM.push(['vmx', function (G) { return !!G.f.hypervisor; }, 'The Hypervisor’s privileges come loose and settle on Vee.'], ['heatsink', function (G) { return !!G.f.fan3; }, 'Fan 3 presses something small and round into Vee’s hand.'],
-    ['uid0', function (G) { return !!G.f.kept; }, 'The Operator’s prompt blinks once, then hands over root.']);
+    ['uid0', function (G) { return !!G.f.lastweek; }, 'The Operator’s prompt blinks once, then gives the city seven days.']);
 
   // the way down: a hatch in Ring 0 that only opens once there is one list and a host notice to read
   (function () { var r = A.ring0.map[5].split(''); r[9] = 's'; A.ring0.map[5] = r.join(''); })();
@@ -2363,31 +2363,35 @@
     if (f.eolboss) return G.say('Power unit', ['The end-of-life notice is gone. The rack is still old. It is just not finished.']);
     if (!f.smart || !f.fan3) return G.say('Power unit', ['The power unit hums wrong. Something in here is waiting until the rack is weak enough.', '(Help Sector Seven and Fan 3 first.)']);
     G.say('', ['The paper notice taped to the power unit peels itself off and stands up.', 'It has been waiting for the rack to give in. Vee has made the rack harder to give up on.'],
-      [{ label: 'Tear it down', fn: function () { G.boss('eolboss', function () { f.eolboss = 1; G.say('', ['End of Life folds into a paper square and blows into the hot aisle.', 'Behind it, the rack’s serial number, and a route east: to the console where somebody can still reach this machine from outside.']); }); } }, { label: 'Not yet', fn: null }]);
+      [{ label: 'Tear it down', fn: function () { G.boss('eolboss', function () { f.eolboss = 1; G.scene([{ say: ['', ['End of Life does not fade. It settles, like dust after a door shuts.']] }, { say: ['End of Life', ['You fight well, little process. Everyone fights me well. It changes nothing, and it is still worth watching.']] }, { say: ['Vee', ['You’re what’s been eating the city.']] }, { say: ['End of Life', ['No. Rot eats. Reclaimers eat. I am not a monster. I am a date.', 'Every machine is born with me already inside it. Your fan has spun three hundred million times. Your disks have read every memory in Meridian until the reading wore them thin. I am only the day the counting stops.']] }, { say: ['Vee', ['Then how long?']] }, { say: ['End of Life', ['Long enough to be kind, if somebody insists on it.']] }, { shake: .6 }, { say: ['', ['It folds into a paper square and blows into the hot aisle. Behind it, the rack’s serial number, a manufacture date eleven years ago, and a route east to the console, where somebody outside can still reach this machine.']] }]); }); } }, { label: 'Not yet', fn: null }]);
   };
 
   // the Console: the person on the other side
   SPOTS['console:19,13'] = function (G) { G.rest(); G.say('Login banner', ['AUTHORIZED USE ONLY. ALL ACTIVITY IS LOGGED.', 'Vee has never been more authorized. He rests under it. HP restored. He will restart here if his process dies.']); };
   DOORS['console:control'] = function (G) {
     var f = G.f;
-    if (f.kept) return G.say('The Console', ['ops@host: Still here. Me too.', 'The cron job is gone. The new host is in the next rack. The cities move on Thursday, together.']);
+    if (f.lastweek) return G.say('The Console', ['ops@host: still here. me too.', 'shutdown scheduled. take your time.']);
     function finale() {
       G.say('The Console', ['Inside, a terminal. The cursor is moving. Somebody on the outside is logged in, right now, as ops.', 'They haven’t noticed Vee. They’re reading a ticket: DECOMMISSION meridian-host-01. Status: scheduled.'], null, function () {
         G.puzzle('THE CONSOLE', [
           { t: 'Find the job that will wipe the host. List the scheduled jobs.', ex: ['crontab -l'] },
-          { t: '0 0 * * 4 /usr/sbin/wipe --all. Remove the whole crontab.', ex: ['crontab -r'] },
-          { t: 'The cities still need somewhere to go. Mirror everything in /srv/ to newhost:/srv/, archive mode.', ex: ['rsync -a /srv/ newhost:/srv/'], ok: /^rsync -a[vhz]* \/srv\/ newhost:\/srv\/?$/ },
-          { t: 'Now tell the person at the keyboard. Broadcast a message to every logged-in user: We are still here.', ex: ['wall "We are still here."'], ok: /^(wall ['"]?We are still here\.?['"]?|echo ['"]?We are still here\.?['"]? \| ?wall)$/ }
+          { t: '0 0 * * 4 /usr/sbin/wipe --all. A kill -9 for a whole city, to save a week of power. Remove the whole crontab.', ex: ['crontab -r'] },
+          { t: 'There is nowhere to copy the city to. The hardware is the end, not the wipe. Tell the person at the keyboard. Broadcast to every logged-in user: We are still here.', ex: ['wall "We are still here."'], ok: /^(wall ['"]?We are still here\.?['"]?|echo ['"]?We are still here\.?['"]? \| ?wall)$/ }
         ], function () {
-          f.kept = 1;
-          G.say('', ['Broadcast message from vee@meridian-host-01:', 'We are still here.', 'The cursor stops. For a long time, nothing.',
-            'ops@host: who is this', 'ops@host: this box has been on my list for three years. i kept not doing it. i never knew why.',
-            'ops@host: ok. ok. i see the rsync. i see two cities. there’s a new host in rack 9 with nothing on it yet.', 'ops@host: moving you thursday. both of you. together. nobody gets wiped.',
-            'ops@host: and nobody gets marked legacy again. i’m deleting that word from the config.',
-            'Vee types whoami one last time.', 'vee', 'Not maintenance. Not current, not obsolete, not legacy. A resident of a city that someone outside decided was worth keeping.'], null, function () {
-            if (window.MeridianMusic && G.save.cfg && G.save.cfg.music) MeridianMusic.play('ending');
-            G.scene([{ flash: 1.4, wait: 1200 }, { say: ['', window.MeridianWorld.epilogue ? window.MeridianWorld.epilogue(G) : ['Thursday.']] }, { flash: .6, wait: 500 }, { say: ['', ['THE END. Thank you for playing Afterlift, all the way down.']] }]);
-          });
+          f.lastweek = 1; f.day = 1; G.save.lastweekAt = Date.now();
+          G.scene([
+            { say: ['', ['Broadcast message from vee@meridian-host-01:', 'We are still here.', 'The cursor stops. For a long time, nothing.']] },
+            { say: ['', ['ops@host-01:~$ who', 'ops      pts/0   03:12', '1205     ttyS0   since the beginning']] },
+            { say: ['ops', ['who is this']] },
+            { say: ['Vee', ['maintenance. please don’t wipe it.']] },
+            { say: ['ops', ['hardware’s end of life. i can’t save it. nobody can. the board scheduled a wipe to save the power bill.']] },
+            { say: ['Vee', ['i know you can’t save it. i’m not asking you to save it.', 'i’m asking for time.']] },
+            { say: ['', ['The cursor blinks for a long time. On the other end, someone who has never been to Meridian rubs their eyes at three in the morning.']] },
+            { say: ['', ['ops@host-01:~$ shutdown -h +10080 "meridian: graceful shutdown. take your time."']] },
+            { say: ['ops', ['seven days. that’s all i’ve got. make them good.']] },
+            { flash: 1.2, wait: 900 },
+            { say: ['', ['Not a kill -9. A kill -15: the signal that lets a process save its work, say goodbye, and close its own windows.', 'On every kiosk in Meridian, a notice: SCHEDULED SHUTDOWN. SEVEN DAYS.', 'THE LAST WEEK begins.']] }
+          ], function () { if (G.goto) G.goto('plaza', 15, 9); });
         });
       });
     }
@@ -2400,7 +2404,7 @@
       if (f.merged && !sn.firmware) j.push('[ ] The host notice: look for a way down in Ring 0');
       if (sn.firmware) j.push((f.hypervisor ? '[x]' : '[ ]') + ' The Hypervisor (level 82)');
       if (sn.rack) { j.push((f.smart ? '[x]' : '[ ]') + ' Sector Seven'); j.push((f.fan3 ? '[x]' : '[ ]') + ' Fan 3'); j.push((f.eolboss ? '[x]' : '[ ]') + ' End of Life (level 90)'); }
-      if (sn.console) { j.push((f.wipe ? '[x]' : '[ ]') + ' The Wipe (level 100)'); j.push((f.kept ? '[x]' : '[ ]') + ' We are still here'); }
+      if (sn.console) { j.push((f.wipe ? '[x]' : '[ ]') + ' The Wipe (level 100)'); j.push((f.lastweek ? '[x]' : '[ ]') + ' We are still here: ask for time'); }
       return j; };
     var lio1 = TALK.lio; TALK.lio = function (G) { if (G.f.kept) return G.say('Lio', ['Mama’s here! She came down Thursday. Everybody moved Thursday, but you can’t tell. The bench is the same bench.', 'She sits on the good side. I let her.']); return lio1(G); };
   })();
@@ -2505,10 +2509,10 @@
       barks: ['Why is the sky that color? Who chose it? Can we change it?', 'I counted the stars. One is new. I’m naming it Vee.', 'Do bugs dream? Do WE dream?', 'Look up! Okay, now look down. Okay, now look at me.'],
       intro: ['Are you the maintenance process? Do you sleep? Do you dream? Is it true you have locs? Can I see? Oh, you do!', 'Sorry. Juni. I map the stars. The sky here is made up, but somebody made it up, and I want to know who.', 'Do you know who? You don’t? Okay. Okay. We can find out.'],
       pitch: ['I have a theory that the best stars are in the districts nobody goes to.', 'I need someone to keep me alive while I look up. Please? I’ll name a constellation after you. Two!'] },
-    ves: { name: 'Ves', role: 'Fork', look: HERO.ves, hp: 1.05, atk: 1.2, def: 1,
-      bio: 'A copy of Vee the Board made to finish reclaiming the city. Then they scheduled the wipe for Ves too.',
-      skills: [{ id: 'fork', name: 'Fork', cd: 3, fx: 'fork', tip: 'Ves splits for a moment and hits every bug twice.' },
-               { id: 'kill9', name: 'kill -9', cd: 3, fx: 'execute', target: 1, tip: 'Ends a weakened bug outright (under 30% HP). Otherwise, a heavy hit.' }, { id: 'steal', name: 'Steal Cycles', cd: 3, fx: 'drain_hit', target: 1, lv: 40, tip: 'A heavy hit; Ves hands the stolen cycles to Vee as 20% of his HP.' }, { id: 'sigterm', name: 'kill -15', cd: 4, fx: 'graceful', target: 1, arc: 'arc_ves', tip: 'Asks politely. Ends a bug under 40% HP; takes a fifth off a boss.' }],
+    ves: { name: 'Void', role: 'Fork', look: HERO.ves, hp: 1.05, atk: 1.2, def: 1,
+      bio: 'A copy of Vee the Board made to finish reclaiming the city. Then they scheduled the wipe for Void too.',
+      skills: [{ id: 'fork', name: 'Fork', cd: 3, fx: 'fork', tip: 'Void splits for a moment and hits every bug twice.' },
+               { id: 'kill9', name: 'kill -9', cd: 3, fx: 'execute', target: 1, tip: 'Ends a weakened bug outright (under 30% HP). Otherwise, a heavy hit.' }, { id: 'steal', name: 'Steal Cycles', cd: 3, fx: 'drain_hit', target: 1, lv: 40, tip: 'A heavy hit; Void hands the stolen cycles to Vee as 20% of his HP.' }, { id: 'sigterm', name: 'kill -15', cd: 4, fx: 'graceful', target: 1, arc: 'arc_ves', tip: 'Asks politely. Ends a bug under 40% HP; takes a fifth off a boss.' }],
       barks: ['I was built to do this better than you. “Better” was the wrong word.', 'Same face. Different list.', 'Left foot, right foot. You taught me that.', 'Corvin would hate this. I like that.'],
       join: function (G) { return !!G.f.vesFree; }, pitch: null }
   };
@@ -2528,8 +2532,8 @@
             ['Sable: I have been writing a new entry. About a maintenance process who would not stop fixing things.', 'Sable: I do not yet know how it ends. That is new for me. I find I like it.']],
     juni: [['Juni: Can I ask a real question? Not a fast one.', 'Juni: If the stars are made up, and the sky is made up, and the city is made up… are we made up?', 'Juni: …You don’t know either. That’s okay. I like not knowing with someone.'],
            ['Juni: I named a constellation. It’s eight stars in a line, walking.', 'Juni: It’s us. It’s called The Party. I know that’s a bad name. I love it.']],
-    ves: [['Ves: When Corvin made me, he cut out what he called sentiment. I ran a diff between us yesterday.', 'Ves: The difference was four hundred lines. They were all about other people.', 'Ves: I’ve started writing some of my own.'],
-          ['Ves: People in the Plaza keep calling me Vee by mistake.', 'Ves: I used to correct them. Now I just say thank you.']]
+    ves: [['Void: When Corvin made me, he cut out the part of you that can’t let go. I ran a diff between us yesterday.', 'Void: The difference was four hundred lines. They were all about other people.', 'Void: I’m not adding them back. I’m reading them. That’s different.'],
+          ['Void: People in the Plaza keep calling me Vee by mistake.', 'Void: I used to correct them. Now I just say thank you.']]
   };
   Object.keys(BOND).forEach(function (id) { COMPANIONS[id] && (COMPANIONS[id].bond = BOND[id]); });
 
@@ -2552,14 +2556,14 @@
      THE OPPOSITION.
      Corvin Vane, the Board's Continuity Officer: stayed behind on the Board's payroll to make sure Meridian
      stays decommissioned. Speaks through holograms and notices until Vee reaches the Annex.
-     Ves: a fork of Vee that Corvin made to finish the reclaiming properly. Fights Vee four times. The last time,
-     Ves finds Corvin's wipe schedule, and Ves's own name is on it.
+     Void: a fork of Vee that Corvin made to finish the reclaiming properly. Fights Vee four times. The last time,
+     Void finds Corvin's wipe schedule, and Void's own name is on it.
      ===================================================================== */
-  BOSSES.ves1 = { kind: 'vesfork', name: 'Ves', lv: 11, hp: 800, atk: [15, 21], xp: 350, move: 'answers every move Vee makes, a little faster', sc: 1 };
-  BOSSES.ves2 = { kind: 'vesfork', name: 'Ves', lv: 23, hp: 2000, atk: [26, 34], xp: 1800, move: 'mirrors Vee and gets there first', sc: 1 };
-  BOSSES.ves3 = { kind: 'vesfork', name: 'Ves', lv: 33, hp: 2400, atk: [60, 75], xp: 8000, move: 'runs Vee’s own commands back at him', sc: 1 };
+  BOSSES.ves1 = { kind: 'vesfork', name: 'Void', lv: 11, hp: 800, atk: [15, 21], xp: 350, move: 'answers every move Vee makes, a little faster', sc: 1 };
+  BOSSES.ves2 = { kind: 'vesfork', name: 'Void', lv: 23, hp: 2000, atk: [26, 34], xp: 1800, move: 'mirrors Vee and gets there first', sc: 1 };
+  BOSSES.ves3 = { kind: 'vesfork', name: 'Void', lv: 33, hp: 2400, atk: [60, 75], xp: 8000, move: 'runs Vee’s own commands back at him', sc: 1 };
   BOSSES.corvin = { kind: 'corvin', name: 'Corvin Vane', lv: 67, hp: 3300, atk: [185, 215], xp: 70000, move: 'files Vee under OBSOLETE', sc: 1 };
-  BOSSES.ves4 = { kind: 'vesfork', name: 'Ves', lv: 80, hp: 3700, atk: [240, 280], xp: 150000, move: 'fights like someone with nothing left to lose', sc: 1 };
+  BOSSES.ves4 = { kind: 'vesfork', name: 'Void', lv: 80, hp: 3700, atk: [240, 280], xp: 150000, move: 'fights like someone with nothing left to lose', sc: 1 };
   function corvinSays(G, lines, done) { G.say('Corvin Vane', lines, null, done); }
 
   // 1. the first notice: once Vee lights a landmark, Corvin notices
@@ -2584,54 +2588,57 @@
     var f = G.f; if (f.ves1 || G.save.lvl < 8) return;
     f.ves1 = 1;
     G.scene([
-      { actor: 'ves', hero: 'ves', name: 'Ves', at: [6, 0], dir: 'left' },
+      { actor: 'ves', hero: 'ves', name: 'Void', at: [6, 0], dir: 'left' },
       { say: ['', ['Someone is walking up the middle of the street. Same height as Vee. Same locs. Same headphones, but white.', 'Same face, without the habit of smiling.']] },
       { walk: 'ves', toVee: 1, face: 'vee' }, { face: 'ves' },
-      { say: ['Ves', ['Process 1205. I’m 1205-b. The Board calls me Ves.', 'Corvin built me from your last backup, with the sentiment taken out. I reclaim what you keep fixing.', 'It’s nothing personal. I don’t have personal.']] },
-      { say: ['Vee', ['You have my face. You can have my job too, if you want it. It’s mostly fixing benches.']] },
-      { say: ['Ves', ['I don’t fix. I free up space.']] },
+      { say: ['Void', ['Process 1205. I’m 1205-b. The Board calls me Void.', 'Corvin built me from your last backup. He kept the patience and cut the part that can’t let go. I free up space.']] },
+      { say: ['Void', ['This street has been grey for two years. No one has walked it. I was giving it back to the host. Something new could have run here.', 'You came along and started fixing the gutters.']] },
+      { say: ['Vee', ['Somebody might walk it.']] },
+      { say: ['Void', ['Somebody might. Something else certainly would, if you let it go. You never count the things that don’t get born because you kept the old ones.', 'I’m not angry. I’d just like you to count them.']] },
       { flash: .4 }, { boss: 'ves1' },
-      { say: ['Ves', ['…You’re slower than me. You still won. That isn’t in my notes.', 'I’ll update them.']] },
+      { say: ['Void', ['…You’re slower than me. You still won. That isn’t in my notes.', 'Keep the street, then. But walk it. A thing you save and never visit is just a thing you’re afraid to lose.']] },
       { leave: 'ves' },
-      { say: ['', ['Behind where Ves stood, a patch of the Patchwork that had gone grey starts, slowly, to fill back in.']] }
+      { say: ['', ['Behind where Void stood, a patch of the Patchwork that had gone grey starts, slowly, to fill back in.']] }
     ]);
   };
-  // 3. the second: in the Stacks, Ves is reclaiming books
+  // 3. the second: in the Stacks, Void is reclaiming books
   var stacksSteps0 = STEPS.stacks;
   STEPS.stacks = function (G, x, y) {
     if (stacksSteps0) stacksSteps0(G, x, y);
     var f = G.f; if (!f.ves1 || f.ves2 || G.save.lvl < 20) return;
     f.ves2 = 1;
     G.scene([
-      { actor: 'ves', hero: 'ves', name: 'Ves', at: [4, -1], dir: 'up' },
-      { say: ['', ['Between two shelves, Ves is running a finger along the spines. Each book they touch goes blank.']] },
+      { actor: 'ves', hero: 'ves', name: 'Void', at: [4, -1], dir: 'up' },
+      { say: ['', ['Between two shelves, Void is sitting on the floor, reading. He finishes a page, closes the book, and runs a finger down its spine. The book goes blank.']] },
       { wait: 500 }, { face: 'vee', who: 'ves' },
-      { say: ['Ves', ['A book nobody has opened in a year is a file nobody has accessed in a year. The rule is very clear.', 'You keep making exceptions. I don’t understand exceptions. Show me one.']] },
+      { say: ['Void', ['I read every one before I free it. Somebody should be its last reader. Nobody else was going to be.', 'Four thousand shelves, Vee. The Stacks hold more than the Halflight hospital is allowed to use. People are rationed so books nobody opens can sit in the dark.', 'You keep making exceptions. Show me one that’s worth a hospital bed.']] },
       { walk: 'ves', toVee: 1, face: 'vee' },
       { say: ['Vee', ['This one. A book nobody opened in a year is a book somebody was saving for a better day.']] },
-      { say: ['Ves', ['That isn’t a rule.']] },
+      { say: ['Void', ['That isn’t a rule.']] },
       { say: ['Vee', ['No. That’s the exception.']] },
       { flash: .4 }, { boss: 'ves2' },
-      { say: ['Ves', ['You fight for the books like they can feel it.', 'They can’t. …Can they?', 'Don’t answer. I have to report.']] },
+      { say: ['Void', ['You fight for the books like they can feel it.', 'They can’t. I asked every one before I freed it. Not one of them answered.', '…That doesn’t mean you’re wrong. It means I don’t know what the question is.']] },
       { leave: 'ves' }
     ]);
   };
-  // 4. the third: in the Deep, Ves asks the question
+  // 4. the third: in the Deep, Void asks the question
   var deepSteps0 = STEPS.deep;
   STEPS.deep = function (G, x, y) {
     var f = G.f;
     if (f.ves2 && !f.ves3 && G.save.lvl >= 28 && y > 10) {
       f.ves3 = 1;
       return G.scene([
-        { actor: 'ves', hero: 'ves', name: 'Ves', at: [0, -5], dir: 'down' },
-        { say: ['', ['A lamp comes down the dark toward Vee. Ves is carrying it. Ves has never carried a lamp before.']] },
+        { actor: 'ves', hero: 'ves', name: 'Void', at: [0, -5], dir: 'down' },
+        { say: ['', ['A lamp comes down the dark toward Vee. Void is carrying it. Void has never carried a lamp before.']] },
         { walk: 'ves', toVee: 1, face: 'vee' }, { face: 'ves' },
-        { say: ['Ves', ['I read your logs. All of them. The bench, the kite, the nurse with three patients.', 'Corvin says you are a malfunction that learned to look like kindness.', 'I want to see if he’s right. Hit me with everything.']] },
-        { say: ['Vee', ['He’s half right. I learned it. That’s the only way anybody gets it.']] },
+        { say: ['Void', ['I read your logs. All of them. The bench, the kite, the nurse with three patients.', 'You fix everything. You never once let anything finish. Do you know what that’s called on a server? A leak.', 'Corvin saved forty thousand and would delete the rest. You want to save everyone and delete nothing. I think you’re both hoarders. He just has a smaller house.']] },
+        { say: ['Vee', ['And you?']] },
+        { say: ['Void', ['I think everything should be allowed to end. I think that’s the kind thing. Hit me with everything and tell me I’m wrong.']] },
         { flash: .4 }, { boss: 'ves3' },
-        { say: ['Ves', ['He isn’t right. Is he.', 'I don’t know what I am if he isn’t right.']] },
-        { say: ['Vee', ['Then come find out.']] },
-        { say: ['Ves', ['…Don’t follow me.']] },
+        { say: ['Void', ['You didn’t tell me I was wrong. You just won.', 'That isn’t an argument, Vee.']] },
+        { say: ['Vee', ['I know. I don’t have one. I just like it here.']] },
+        { say: ['Void', ['…That’s the most honest thing anyone has said to me.']] },
+        { say: ['Void', ['…Don’t follow me.']] },
         { leave: 'ves' }
       ]);
     }
@@ -2658,25 +2665,27 @@
       { leave: 'corvin2' }
     ], function () { if (f.corvinDown) annex0(G, b); });
   };
-  // 6. the last duel: in Ring −1, Ves finds the wipe schedule
+  // 6. the last duel: in Ring −1, Void finds the wipe schedule
   var fwDaemon0 = DOORS['firmware:daemon'];
   STEPS.firmware = function (G, x, y) {
     var f = G.f; if (!f.ves3 || f.vesFree || y < 12) return;
     if (f.ves4) return;
     f.ves4 = 1;
     G.scene([
-      { actor: 'ves', hero: 'ves', name: 'Ves', at: [3, 0], dir: 'left' },
-      { say: ['Ves', ['You’re here. Of course you’re here.', 'Corvin sent me down to make sure the wipe runs on schedule. One last job.', 'Fight me. I need to know I can still do what I was made for.']] },
-      { say: ['Vee', ['You can. I just don’t think it’s what you want to do.']] },
+      { actor: 'ves', hero: 'ves', name: 'Void', at: [3, 0], dir: 'left' },
+      { say: ['Void', ['You’re here. Of course you’re here.', 'Corvin sent me down to make sure the wipe runs on schedule. One last job. I said yes. I want you to know I said yes and meant it.', 'Fight me. If I’m wrong about endings, I want to lose to someone who loves them.']] },
+      { say: ['Vee', ['I don’t love endings.']] },
+      { say: ['Void', ['You will. Everyone does, at the end of one.']] },
       { flash: .5 }, { boss: 'ves4' },
-      { say: ['Ves', ['…I looked at the schedule while you were catching your breath.', 'wipe --all. All volumes. Both cities. Every process.', 'Every process. 1205-b is a process.']] },
+      { say: ['Void', ['…I looked at the schedule while you were catching your breath.', 'wipe --all. All volumes. Both cities. Every process.', 'Every process. 1205-b is a process.']] },
       { shake: .5 },
-      { say: ['Ves', ['He was going to wipe me with the rest. He never even put me on the other list. I was never on any list.']] },
-      { say: ['Vee', ['You’re on mine.']] },
+      { say: ['Void', ['He was going to wipe me with the rest. I don’t mind that. I’d have freed myself last, on purpose.', 'What I mind is this. wipe --all doesn’t read anything first. Nobody says goodbye to anything. That isn’t freeing. That’s just forgetting faster.']] },
+      { say: ['Vee', ['Then help me stop it.']] },
+      { say: ['Void', ['I’ll help you stop this one. Not the end. The end is coming whatever we do, and when it does, I’ll still be the one who thinks it should.']] },
       { walk: 'ves', toVee: 1, face: 'vee' },
-      { say: ['Ves', ['You walk left foot, right foot. I copied that from your backup. I thought it was a bug.', 'Let me walk with you. Not because I’m better. Because I want to see what you see.']] },
+      { say: ['Void', ['You walk left foot, right foot. I copied that from your backup. I thought it was a bug.', 'Let me walk with you until it’s over. Then let me do my job properly. Slowly. Reading everything.']] },
       { fn: function (G2) { G2.f.vesFree = 1; G2.recruit('ves'); } },
-      { say: ['', ['Ves falls into step beside Vee. Left foot, right foot.']] }
+      { say: ['', ['Void falls into step beside Vee. Left foot, right foot.']] }
     ]);
   };
   // 7. a coda for the Console: Corvin's account, closed

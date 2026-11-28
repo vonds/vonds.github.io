@@ -173,7 +173,7 @@
     function key(x, y) { return x + ',' + y; }
     function gateOpen(x, y) { var g = AREA.gates && AREA.gates[key(x, y)]; if (!g) return false; return g.need ? !!g.need(G) : false; }
     function wagonAt() { if (!AREA.wagon) return null; var s = isLit('wagon') ? 2 : Math.min(2, F.wagon || 0); return AREA.wagon[s]; }
-    function visNpcs() { return (AREA.npcs || []).filter(function (p) { return !p.hide && !(COMP[p.id] && inParty(p.id)) && !(p.gone && F[p.gone]); }); }   // companions who joined have left their post; beaten bosses have left the city   // companions who joined have left their post
+    function visNpcs() { return (AREA.npcs || []).filter(function (p) { return !p.hide && !(COMP[p.id] && inParty(p.id)) && !(p.gone && F[p.gone]) && !(p.need && !F[p.need]); }); }   // companions who joined have left their post; beaten bosses have left the city   // companions who joined have left their post
     function npcAt(x, y) { var n = null; visNpcs().forEach(function (p) { if (p.x === x && p.y === y) n = p; }); return n; }
     function blocked(x, y) {
       var t = tile(x, y);
@@ -233,7 +233,11 @@
       areaT = setTimeout(function () { areaEl.classList.remove('on'); setTimeout(function () { areaEl.classList.remove('gtitle'); cb(); }, 650); }, 2600);
     }
     var fade = null;   // { t, to: [id, x, y], done }
-    function travel(to) { if (fade) return; fade = { t: 0, to: to, swapped: false }; held = null; }
+    function travel(to) {
+      if (fade) return;
+      if (F.lastweek && to && F['gone_' + to[0]]) { var gl = WD.goneLine && WD.goneLine(to[0]); say('', ['GONE.', gl || 'This part of Meridian has already closed. Someone was there to see it go.']); return; }   // the Last Week: closed districts stay closed
+      fade = { t: 0, to: to, swapped: false }; held = null;
+    }
 
     /* ---------- what the world can do, for the dialogue ---------- */
     var afterTalk = [];
@@ -253,6 +257,8 @@
     var G = {
       f: F, save: save,
       recruit: function (id) { recruit(id); }, inParty: function (id) { return inParty(id); },
+      leave: function (id) { if (!save.party) return; if (save.party.has) delete save.party.has[id]; save.party.active = (save.party.active || []).filter(function (q) { return q !== id; }); store(); },
+      goto: function (a, x, y) { travel([a, x, y]); }, theEnd: function (lines) { theEnd(lines); },
       say: function (who, lines, choices, done) { say(who, lines, choices, done); },
       boss: function (id, onWin) { FX.shake = .5; held = null; startBattle({ boss: id, onWin: onWin }); },
       puzzle: function (title, steps, done) { openPuzzle(title, steps, done); },
@@ -311,7 +317,7 @@
       SCENE = { steps: steps, i: 0, done: done }; held = null;
       (function next() {
         if (!SCENE) return;
-        if (SCENE.i >= steps.length) { var d = SCENE.done; SCENE = null; return d && d(); }
+        if (SCENE.i >= steps.length) { var d = SCENE.done; SCENE = null; if (afterTalk.length && mode === 'map') { var q0 = afterTalk.splice(0); return say('', q0, null, function () { if (d) d(); }); } return d && d(); }   // anything queued during the scene waits until it ends
         var st = steps[SCENE.i++];
         if (st.say) return say(st.say[0], st.say[1], st.say[2] || null, next);
         if (st.dyn) { var dl = st.dyn(G); return dl ? say(dl[0], dl[1], null, next) : next(); }   // lines decided when the scene gets there
@@ -327,7 +333,7 @@
           var at = st.at ? [me.x + st.at[0], me.y + st.at[1]] : freeNear(me.x, me.y);
           if (st.at && (blocked(at[0], at[1]) || (at[0] === me.x && at[1] === me.y))) at = freeNear(at[0], at[1]);
           var hero = typeof st.hero === 'string' ? (COMP[st.hero] ? COMP[st.hero].look : WD.heroes[st.hero]) : st.hero;
-          var n = { id: 'sc_' + st.actor, hero: hero, p: st.p, x: at[0], y: at[1], hx: at[0], hy: at[1], px: at[0] * TS, py: at[1] * TS, name: st.name || '', look: 'echo', solid: 1, still: 1, dir: st.dir || 'down', spd: 64, scene: 1 };
+          var n = { id: 'sc_' + st.actor, hero: hero, p: st.p, x: at[0], y: at[1], hx: at[0], hy: at[1], px: at[0] * TS, py: at[1] * TS, name: st.name || '', look: st.look || 'echo', solid: st.look === 'holo' ? 0 : 1, fade: st.fade, still: 1, dir: st.dir || 'down', spd: 64, scene: 1 };
           AREA.npcs = (AREA.npcs || []).concat([n]); return setTimeout(next, st.wait || 120);
         }
         if (st.walk) {
@@ -352,6 +358,7 @@
         if (st.flash) { FX.flash = st.flash; return setTimeout(next, st.wait || 300); }
         if (st.wait) return setTimeout(next, st.wait);
         if (st.fn) { var r = st.fn(G, next); if (r !== 'async') next(); return; }
+        if (st.fight) return startBattle({ onWin: function () { setTimeout(next, 600); } });   // a scripted fight with whatever bugs live here
         if (st.boss) { var cleanup = function () { AREA.npcs = (AREA.npcs || []).filter(function (n3) { return !n3.scene || st.keep; }); }; return startBattle({ boss: st.boss, onWin: function () { setTimeout(next, 600); } }); }
         next();
       })();
@@ -555,8 +562,8 @@
           ['Field guide', 'Beat every kind of bug (' + Object.keys(FOES).filter(function (k) { return bs2[k]; }).length + ' of ' + Object.keys(FOES).length + ')', Object.keys(FOES).every(function (k) { return bs2[k]; })],
           ['Named and done', 'Beat every named bug (' + Object.keys(WD.bosses).filter(function (id) { return bd2[WD.bosses[id].name]; }).length + ' of ' + Object.keys(WD.bosses).length + ')', Object.keys(WD.bosses).every(function (id) { return bd2[WD.bosses[id].name]; })],
           ['Archivist', 'Recover all 10 of Quell’s logs (' + logs2 + ')', logs2 >= 10], ['Landmarks', 'Light all 6 landmarks', lights() >= 6],
-          ['Resident', 'Finish the story', !!F.ending], ['Tuesday', 'Let tomorrow come', !!F.tuesday], ['One list', 'Join the two files', !!F.merged], ['Still here', 'Reach the end of the machine', !!F.kept],
-          ['Company', 'Recruit 4 companions', Object.keys(save.party.has).length >= 4], ['Full house', 'Recruit all 8 companions', Object.keys(save.party.has).length >= 8], ['Fork in the road', 'Bring Ves home', !!F.vesFree]
+          ['Resident', 'Finish the story', !!F.ending], ['Tuesday', 'Let tomorrow come', !!F.tuesday], ['One list', 'Join the two files', !!F.merged], ['Seven days', 'Ask for time', !!F.lastweek], ['Last reader', 'Hear Sable read the last book', !!F.fw_sable], ['Six cities', 'Hear the Plaza answer Corvin', !!F.il_chorus], ['A seed', 'Give Orrin five true things', !!F.seedDone], ['Enough', 'See Meridian end', !!F.theEnd], ['Still here', 'Reach the end of the machine', !!F.kept],
+          ['Company', 'Recruit 4 companions', Object.keys(save.party.has).length >= 4], ['Full house', 'Recruit all 8 companions', Object.keys(save.party.has).length >= 8], ['Fork in the road', 'Bring Void home', !!F.vesFree]
         ], got = R.filter(function (r) { return r[2]; }).length;
         h = '<h4>Records · ' + got + ' of ' + R.length + '</h4>' + R.map(function (r) { return '<p' + (r[2] ? '' : ' class="mn-dim"') + '>' + (r[2] ? '[x] ' : '[ ] ') + '<b>' + r[0] + '</b><br><small>' + r[1] + '</small></p>'; }).join('');
         if (F.ending) { btn('<span>Replay the ending</span><em class="mn-dim">' + (F.ending === 'cut' ? 'The cut tether' : 'The reversed tether') + '</em>', function () { closeMenu(); say('', WD.endings[F.ending], null, function () { say('', WD.endings.after); }); }); h += '<!--btns-->'; }
@@ -582,7 +589,7 @@
           try { navigator.clipboard.writeText(txt); MN.note = 'Copied. Paste it into an email or message to whoever asked you to play.'; } catch (e) { MN.note = txt.replace(/\n/g, ' · '); }
           renderMenu();
         });
-        opt('Music', 'music', CFG.scanL); opt('Text speed', 'text', CFG.textL); opt('Encounters', 'enc', CFG.encL); opt('Difficulty', 'diff', CFG.diffL); opt('Scanlines', 'scan', CFG.scanL); opt('Command hints', 'hints', CFG.scanL); opt('Sound', 'sound', CFG.scanL); if (save.cfg.retro == null) save.cfg.retro = 0; opt('Graphics', 'retro', ['16-bit', '8-bit']);
+        if (save.cfg.obj == null) save.cfg.obj = 1; opt('Objective', 'obj', CFG.scanL); opt('Music', 'music', CFG.scanL); opt('Text speed', 'text', CFG.textL); opt('Encounters', 'enc', CFG.encL); opt('Difficulty', 'diff', CFG.diffL); opt('Scanlines', 'scan', CFG.scanL); opt('Command hints', 'hints', CFG.scanL); opt('Sound', 'sound', CFG.scanL); if (save.cfg.retro == null) save.cfg.retro = 0; opt('Graphics', 'retro', ['16-bit', '8-bit']);
         [1, 2, 3].forEach(function (n) {
           var raw = null; try { raw = JSON.parse(localStorage.getItem('vonds-quest-slot' + n) || 'null'); } catch (e) {}
           var desc = raw ? 'Lv ' + raw.lvl + ' · ' + ((WD.areas[raw.area] || {}).name || raw.area) + ' · ' + new Date(raw.savedAt || 0).toLocaleDateString() : 'empty';
@@ -728,7 +735,7 @@
             rook: ['Rook: Trustworthy. I can tell.', 'Rook: I used to check their badge every morning. They always said thank you.', 'Rook: Watch their left hand. Habit. Never mind. They’re fine.'],
             sable: ['Sable: I have an entry on them. It is longer than they would expect.', 'Sable: Their grandmother planted the first tree on this street.', 'Sable: Every person here is an archive. That one is a good one.'],
             juni: ['Juni: Do you think they like stars? I should ask. I’m going to ask.', 'Juni: They have a nice face. Faces are made up too. Theirs is made up well.', 'Juni: I have four questions for them. Is that too many? It’s too many.'],
-            ves: ['Ves: They looked at me like I was you. I didn’t correct them.', 'Ves: I had them on a reclaim list once. I’m glad I never got to it.', 'Ves: People here are generous. Corvin never mentioned that.'] };
+            ves: ['Void: They looked at me like I was you. I didn’t correct them.', 'Void: I had them on a reclaim list once. I’m glad I never got to it.', 'Void: People here are generous. Corvin never mentioned that.'] };
           var who0 = ap0[Math.floor(Math.random() * ap0.length)], ln0 = REACT[who0]; if (ln0) afterTalk.push(ln0[Math.floor(Math.random() * ln0.length)]);
         }
         return r0;
@@ -812,7 +819,7 @@
       if (!last) { talking.i++; showLine(); return; }
       var d = talking.done; endTalk(); if (d) d();
     }
-    function endTalk() { talking = null; msg.classList.remove('on'); if (mode === 'map' && typeof syncGear === 'function' && GEAR) syncGear(); if (afterTalk.length && mode === 'map') { var q = afterTalk.splice(0); setTimeout(function () { say('', q); }, 60); return; } if (mode === 'map' && save.drill && save.drill.length && !PZ) setTimeout(offerDrill, 80); }
+    function endTalk() { talking = null; msg.classList.remove('on'); if (mode === 'map' && typeof syncGear === 'function' && GEAR) syncGear(); if (afterTalk.length && mode === 'map' && !SCENE) { var q = afterTalk.splice(0); setTimeout(function () { if (!SCENE && !talking) say('', q); else afterTalk = q.concat(afterTalk); }, 60); return; } if (mode === 'map' && save.drill && save.drill.length && !PZ) setTimeout(offerDrill, 80); }
     // fresh commands: one practice problem each, right after learning them
     function offerDrill() {
       if (talking || PZ || mode !== 'map' || !save.drill || !save.drill.length) return;
@@ -1056,7 +1063,7 @@
       var hook = opt.boss && WD.bossStart && WD.bossStart[opt.boss], hookMsg = hook ? hook(G, foes[0]) : null; if (hookMsg) setTimeout(function () { log(hookMsg); }, 1300);
       // companions have something to say when something big shows up
       var BOSSLINE = { kes: 'Kes: Big one. I’ll go left, you go… also left. Just go.', odessa: 'Dr. Odessa: Try not to get hit. I mean it this time.', piper: 'Piper: Folks, you are NOT going to believe the size of this thing.',
-        moth: 'Moth: …it’s very big. I’d like to take it apart.', rook: 'Rook: Behind me. All of you.', sable: 'Sable: I have read about this one. The ending was not kind to it.', juni: 'Juni: Is it alive? Is it scared? Can we win? We can win.', ves: 'Ves: I know how it thinks. Badly.' };
+        moth: 'Moth: …it’s very big. I’d like to take it apart.', rook: 'Rook: Behind me. All of you.', sable: 'Sable: I have read about this one. The ending was not kind to it.', juni: 'Juni: Is it alive? Is it scared? Can we win? We can win.', ves: 'Void: I know how it thinks. Badly.' };
       var aside = bossDef && allies.length ? BOSSLINE[allies[Math.floor(Math.random() * allies.length)].id] : null; if (aside && !hookMsg) setTimeout(function () { if (B) log(aside); }, 1300);
       mode = 'swirl'; swirlT = 0; areaEl.classList.remove('on');
     }
@@ -1090,12 +1097,34 @@
       partyBox.classList.toggle('team', !!(B.allies && B.allies.length));
       partyBox.innerHTML = (B.corrupt ? '<div class="rpg-row sm"><span>CORRUPTED ' + B.corrupt + '</span></div>' : '') + '<div class="rpg-row' + (save.hp <= 0 ? ' down' : '') + (B.phase === 'menu' && !B.actor ? ' turn' : '') + '"><span>Vee' + (back('vee') ? ' <i class="st">BK</i>' : '') + stTags(B.vs) + '</span><span>HP <b>' + save.hp + '</b>/' + maxHp() + '</span></div><div class="rpg-row sm"><span>Lv ' + save.lvl + '</span><span>' + save.known.length + (save.known.length === 1 ? ' command' : ' commands') + '</span><span>' + (B.focus ? 'Weak spot marked' : save.streak > 1 ? 'Streak x' + save.streak : '') + '</span></div>' + allyRows;
     }
+    /* duo techs: two friends who have each finished their own story fight as one */
+    var DUOS = [
+      { a: 'kes', b: 'piper', name: 'Late Edition', tip: 'Kes runs the route while Piper calls the turns: hits every bug, and Vee is hasted.', run: function (a, f, p) { living().forEach(function (g) { allyHit(a, g, p * .9); }); inflict('vee', 'haste', 2, 1); return 'Every bug is hit. Vee is hasted.'; } },
+      { a: 'odessa', b: 'rook', name: 'Triage Line', tip: 'Rook holds the line while Odessa works behind it: heals everyone 40% and halves damage for two rounds.', run: function () { if (save.hp > 0) save.hp = Math.min(maxHp(), save.hp + Math.round(maxHp() * .4)); B.allies.forEach(function (o) { if (!o.down) o.hp = Math.min(o.max, o.hp + Math.round(o.max * .4)); }); B.aegis = Math.max(B.aegis || 0, 2); return 'The party is patched up behind a held line.'; } },
+      { a: 'moth', b: 'sable', name: 'Restoration', target: 1, tip: 'Moth takes it apart, Sable knows how it was meant to go: strips its defenses and hits hard.', run: function (a, f, p) { f.fw = 0; f.counter = 0; f.exposed = 3; return 'Its defenses come off like old varnish.' + allyHit(a, f, p * 1.8); } },
+      { a: 'juni', b: 'piper', name: 'Request Line', tip: 'Juni names the stars, Piper puts them on air: every bug is blinded and burns.', run: function () { B.blind = 3; living().forEach(function (g) { g.leak = Math.max(g.leak || 0, 4); }); return 'The bugs are lost in a sky full of song.'; } },
+      { a: 'sable', b: 'juni', name: 'Marginalia', target: 1, tip: 'A question in the margin of an old book: every bug is exposed, then one takes a heavy hit.', run: function (a, f, p) { living().forEach(function (g) { g.exposed = 2; }); return 'Every bug is exposed.' + allyHit(a, f, p * 1.4); } },
+      { a: 'rook', b: 'kes', name: 'Open Gate', tip: 'Rook throws the gate open and Kes is through it before it lands: stuns every bug, and bosses lose their wind-up.', run: function (a, f, p) { living().forEach(function (g) { if (!g.foe.boss) g.stun = 1; else { g.charged = 0; g.wound = 0; } allyHit(a, g, p * .6); }); return 'Nothing gets past the gate.'; } },
+      { a: 'ves', b: 'moth', name: 'Garbage Collection', tip: 'Void marks what’s finished, Moth switches it off gently: ends every weakened bug, and hits the rest.', run: function (a, f, p) { var n0 = 0; living().forEach(function (g) { if (!g.foe.boss && g.hp < g.max * .45) { g.hp = 0; g.dead = true; g.fade = 1; n0++; } else allyHit(a, g, p * .8); }); return n0 ? n0 + ' freed, politely.' : 'Nothing was ready to go. Everything was hit.'; } },
+      { a: 'ves', b: 'odessa', name: 'Comfort Care', target: 1, tip: 'Void asks it to stop, Odessa stays with the party while it does: SIGTERM on one bug, and everyone heals 25%.', run: function (a, f, p) { var t = ''; if (f.hp < f.max * .5) { var gd = f.foe.boss ? Math.round(f.max * .15) : f.hp; f.hp = Math.max(0, f.hp - gd); pop(String(gd), f.fx + 16, f.fy - 34); if (f.hp <= 0) { f.dead = true; f.fade = 1; } t = ' It listens.'; } else t = allyHit(a, f, p * 1.3); if (save.hp > 0) save.hp = Math.min(maxHp(), save.hp + Math.round(maxHp() * .25)); B.allies.forEach(function (o) { if (!o.down) o.hp = Math.min(o.max, o.hp + Math.round(o.max * .25)); }); return 'Asked politely.' + t + ' The party heals.'; } },
+      { a: 'odessa', b: 'moth', name: 'Field Repair', tip: 'Odessa on the people, Moth on the machines: everyone who is down gets back up at half HP.', run: function () { var r0 = 0; if (save.hp <= 0) { save.hp = Math.round(maxHp() * .5); r0++; } B.allies.forEach(function (o) { if (o.down) { o.down = false; o.hp = Math.round(o.max * .5); r0++; } }); return r0 ? 'Back on their feet: ' + r0 + '.' : 'Nobody was down. They tune everyone up anyway.'; } }
+    ];
+    DUOS.forEach(function (d, i) { d.i = i; });
+    function duosFor(A0) {
+      if (!A0 || !B.allies) return [];
+      return DUOS.filter(function (d) {
+        var other = d.a === A0.id ? d.b : d.b === A0.id ? d.a : null; if (!other) return false;
+        var pal = B.allies.filter(function (o) { return o.id === other && !o.down; })[0]; if (!pal) return false;
+        return (F['arc_' + d.a] && F['arc_' + d.b]) || save.lvl >= 70;
+      }).map(function (d) { return { i: d.i, name: d.name, tip: d.tip, target: d.target, with: d.a === A0.id ? d.b : d.a }; });
+    }
     function menu(which) {
       B.menu = which; B.sel = 0; cmdBox.innerHTML = '';
       var A0 = B.actor, C0 = A0 && COMP[A0.id];
       var list = which === 'ally' ? [{ label: 'Attack', tip: C0.name + ' attacks one bug.', fn: function () { chooseTarget('ally:attack'); } }].concat(C0.skills.map(function (k, j) {
           var cd = A0.cd[k.id] || 0, silent = A0.st && A0.st.sil > 0, lock = skillLock(k); return { label: k.name, right: lock ? 'LOCK' : silent ? 'SIL' : cd ? cd + 't' : '', off: cd > 0 || silent || !!lock, tip: (lock ? lock + ' ' : '') + (silent ? 'Silenced. ' : '') + k.tip + (cd ? ' Ready in ' + cd + (cd === 1 ? ' turn.' : ' turns.') : ''), fn: function () { if (k.target) chooseTarget('ally:skill:' + j); else allyAct('ally:skill:' + j, B.foes.indexOf(living()[0])); } };
-        })).concat([{ label: 'Guard', tip: C0.name + ' braces and takes half damage this round.', fn: function () { allyAct('ally:guard', 0); } }])
+        })).concat(duosFor(A0).map(function (d) { var cd = (B.duoCd && B.duoCd[d.i]) || 0; return { label: d.name, right: cd ? cd + 't' : 'DUO', off: cd > 0, tip: 'With ' + COMP[d.with].name + '. ' + d.tip + (cd ? ' Ready in ' + cd + ' turns.' : ''), fn: function () { if (d.target) chooseTarget('ally:duo:' + d.i); else allyAct('ally:duo:' + d.i, B.foes.indexOf(living()[0])); } }; }))
+        .concat([{ label: 'Guard', tip: C0.name + ' braces and takes half damage this round.', fn: function () { allyAct('ally:guard', 0); } }])
         : which === 'itemTarget' ? [{ label: 'Vee', right: save.hp + '/' + maxHp(), off: save.hp <= 0, tip: 'Give the data to Vee.', fn: function () { item(B.itemPick); } }].concat(B.allies.map(function (a) { return { label: COMP[a.id].name, right: a.down ? 'DOWN' : a.hp + '/' + a.max, off: a.down, tip: 'Give the data to ' + COMP[a.id].name + '.', fn: function () { item(B.itemPick, a); } }; })).concat([{ label: 'Back', tip: '', fn: function () { menu('items'); } }])
         : which === 'main' ? [
           { label: 'Fight', tip: 'A plain attack at Vee’s regular strength.', fn: function () { chooseTarget('fight'); } },
@@ -1293,6 +1322,7 @@
       B.src = parts[1] === 'attack' ? 'fight' : 'skill';
       if (parts[1] === 'attack') { log(nm + ' strikes the ' + foeName(f) + '.' + allyHit(a, f, base2)); return afterAlly(); }
       if (parts[1] === 'guard') { a.guard = 1; log(nm + ' braces.'); return afterAlly(); }
+      if (parts[1] === 'duo') { var D0 = DUOS[+parts[2]]; B.duoCd = B.duoCd || {}; B.duoCd[+parts[2]] = 6; var pal = B.allies.filter(function (o) { return o.id === (D0.a === a.id ? D0.b : D0.a); })[0]; if (pal) pal.lunge = 1; log(nm + ' and ' + COMP[pal ? pal.id : D0.b].name + ': ' + D0.name + '. ' + D0.run(a, f, base2 * 1.25)); sfx('crit'); return afterAlly(); }
       var k = C.skills[+parts[2]]; a.cd[k.id] = k.cd + 1; var msg2 = nm + ': ' + k.name + '.', fx = k.fx, ex = '';
       if (fx === 'expose_all') { living().forEach(function (g) { g.exposed = 2; }); msg2 += ' Every bug is exposed.'; }
       else if (fx === 'multi2' || fx === 'multi3') { var hits = fx === 'multi3' ? 3 : 2; for (var h2 = 0; h2 < hits; h2++) { var tg = f.dead ? living()[0] : f; if (tg) ex += allyHit(a, tg, base2 * (hits === 3 ? .55 : .75)); } }
@@ -1323,7 +1353,7 @@
       else if (fx === 'mass_revive') { if (save.hp <= 0) save.hp = Math.round(maxHp() * .6); else save.hp = Math.min(maxHp(), save.hp + Math.round(maxHp() * .6)); B.allies.forEach(function (o) { if (o.down) { o.down = false; o.hp = Math.round(o.max * .6); } else o.hp = Math.min(o.max, o.hp + Math.round(o.max * .6)); }); msg2 += ' Everyone is back up, and whole.'; }
       else if (fx === 'nova') { living().forEach(function (g) { allyHit(a, g, base2 * 2.2); }); msg2 += ' Light fills the whole field.'; }
       else if (fx === 'nebula') { B.blind = 3; living().forEach(function (g) { g.leak = Math.max(g.leak || 0, 3); }); msg2 += ' The bugs are lost in a cloud of stars, and it burns.'; }
-      else if (fx === 'drain_hit') { ex = allyHit(a, f, base2 * 1.6); var dh = Math.round(maxHp() * .2); if (save.hp > 0) { save.hp = Math.min(maxHp(), save.hp + dh); pop('+' + dh, 258, 70); } msg2 += ' Ves pulls the stolen cycles back to Vee.'; }
+      else if (fx === 'drain_hit') { ex = allyHit(a, f, base2 * 1.6); var dh = Math.round(maxHp() * .2); if (save.hp > 0) { save.hp = Math.min(maxHp(), save.hp + dh); pop('+' + dh, 258, 70); } msg2 += ' Void pulls the stolen cycles back to Vee.'; }
       else if (fx === 'graceful') { if (f.hp < f.max * .4) { var gd = f.foe.boss ? Math.round(f.max * .2) : f.hp; f.hp = Math.max(0, f.hp - gd); pop(String(gd), f.fx + 16, f.fy - 34); if (f.hp <= 0) { f.dead = true; f.fade = 1; } msg2 += ' SIGTERM: asked politely, and it listens.'; } else ex = allyHit(a, f, base2 * 1.5); }
       else if (fx === 'last_mile') { for (var lm = 0; lm < 3; lm++) { var tg2 = f.dead ? living()[0] : f; if (tg2) { tg2.exposed = 2; ex += allyHit(a, tg2, base2 * .8); } } }
       log(msg2 + ex); afterAlly();
@@ -1411,7 +1441,7 @@
     }
     function myTurn() {
       if (!B) return; B.guard = 0; B.pguard = 0; B.ai = 0; B.actor = null; B.round = (B.round || 0) + 1;
-      B.allies.forEach(function (a) { a.guard = 0; Object.keys(a.cd).forEach(function (k) { if (a.cd[k] > 0) a.cd[k]--; }); });
+      if (B.duoCd) Object.keys(B.duoCd).forEach(function (k) { if (B.duoCd[k] > 0) B.duoCd[k]--; }); B.allies.forEach(function (a) { a.guard = 0; Object.keys(a.cd).forEach(function (k) { if (a.cd[k] > 0) a.cd[k]--; }); });
       if (B.taunt > 0) B.taunt--; if (B.blind > 0) B.blind--; if (B.aegis > 0) B.aegis--;
       if (B.regen > 0) { B.regen--; if (save.hp > 0) save.hp = Math.min(maxHp(), save.hp + Math.round(maxHp() * .08)); B.allies.forEach(function (a) { if (!a.down) a.hp = Math.min(a.max, a.hp + Math.round(a.max * .08)); }); }
       if (B.corrupt > 0 && save.hp > 1) { B.corrupt--; var cr = Math.min(save.hp - 1, Math.max(1, Math.round(maxHp() * .04))); save.hp -= cr; pop(String(cr), 258, 70); log('Corruption eats ' + cr + ' HP.', true); }
@@ -1450,6 +1480,7 @@
     function win() {
       if (save.hp <= 0) save.hp = Math.max(1, Math.round(maxHp() * .1));
       var xp = 0, n = B.foes.length, boss = B.boss, onWin = B.onWin; B.foes.forEach(function (f) { xp += f.foe.xp + (boss ? 0 : rnd(0, 3)); }); xp = Math.round(xp * (1 + gs('xp')) * (save.cfg.diff === 2 ? 1.2 : 1) * (save.cfg.hints ? 1 : 1.15));   // typing from memory earns a little more
+      var waiting = !boss && WD.storyWaiting && WD.storyWaiting(G); if (waiting) xp = Math.round(xp * 2.5);   // when the story is waiting on levels, the levels come faster
       sfx('win'); save.wins += n; save.linux += n; save.bw++;
       if (!save.best) save.best = {}; if (!save.bossDown) save.bossDown = {};
       B.foes.forEach(function (f) { if (f.gone) return; if (f.foe.boss) save.bossDown[f.foe.name] = 1; else save.best[f.kind] = (save.best[f.kind] || 0) + 1; });
@@ -1482,7 +1513,7 @@
         lines.push('One of them was carrying something: ' + it2.name + ' (' + { weapon: 'weapon', armor: 'armor', acc: 'accessory' }[it2.slot] + ', ' + st2 + '). Equip it from the menu.'); sfx('crit');
       })();
       lines = lines.concat(gainXp(xp));
-      if (save.lvl < 100) lines.push('Next level in ' + (xpNeed() - save.xp) + ' XP.');
+      if (save.lvl < 100) lines.push((waiting ? 'Catch-up XP x2.5. ' : '') + 'Next level in ' + (xpNeed() - save.xp) + ' XP.');
       store(); B.phase = 'done'; cmdBox.classList.remove('on'); hud.classList.remove('on'); closePrompt();
       var bondNow = bondCheck();
       setTimeout(function () { say('', lines, null, function () { endBattle(); if (onWin) setTimeout(onWin, 80); else if (bondNow) setTimeout(function () { say(bondNow[0], bondNow[1]); }, 120); }); }, 600);
@@ -1572,7 +1603,8 @@
     var BARKS_LIT = ['Did you see the Spire last night? It was ON. I stood there for an hour.', 'Someone’s fixing things. My stairwell light works. I cried a little. Don’t tell anyone.', 'My neighbor came out of her flat today. First time in months. We just waved.', 'They say a maintenance process did it. Imagine. The one thing they forgot to switch off.'];
     var BARKS_END = ['The tether’s different now. You can feel it in the floor.', 'My cousin’s memories came back down. He remembers my birthday again. He was late with it, but he remembered.', 'I keep expecting it to go dark again. It doesn’t. I’m learning to stop expecting.', 'They said we were obsolete. Funny word for people who are still here.', 'Somebody painted VEE WAS HERE on the Commons wall. Nobody’s painting over it.'];
     var BARKS_KEPT = ['Thursday. They moved us on a Thursday. Felt like a Tuesday.', 'Two cities, one host. I walked to Upstream for lunch. It’s smaller than the posters.', 'An Upstream kid asked me what a fountain is for. I said: for sitting near.', 'I saw the Continuity knights in the Plaza, out of armor. They look like anyone.', 'No lists anymore. Just people. Takes some getting used to. Good kind of getting used to.'];
-    function barkSet() { if (F.kept) return BARKS_KEPT.concat(BARKS.slice(0, 3)); if (F.ending) return BARKS_END.concat(BARKS.slice(0, 4)); if (lights() >= 4) return BARKS_LIT.concat(BARKS); return BARKS; }
+    var BARKS_LAST = ['I made the bed this morning. I don’t know why. I wanted to.', 'We’re walking the whole Ring tonight. Every street. My husband says it’s silly. He’s wearing his good shoes.', 'I stopped counting the days. I just say “today.”', 'I told my brother I forgave him. He said he’d been waiting eleven years. I said, me too.', 'Have you seen the sky over the Bastion? It’s not rendering the clouds anymore. It’s just light.', 'The baker gave me bread. I didn’t order any. He said I had, in year four.', 'I keep wanting to save things. Then I remember. Then I just look at them instead.', 'My daughter asked if it will hurt. I said I don’t think so. I said it would be like the end of a song.', 'If you see the girl on the bench, tell her I saved her a seat at ours.', 'The radio’s been quiet all week. I didn’t think I’d like it.'];
+    function barkSet() { if (F.lastweek) return BARKS_LAST; if (F.kept) return BARKS_KEPT.concat(BARKS.slice(0, 3)); if (F.ending) return BARKS_END.concat(BARKS.slice(0, 4)); if (lights() >= 4) return BARKS_LIT.concat(BARKS); return BARKS; }
     var WALKLOOKS = [{ hair: 'short', body: 'coat', skin: '#6b4a32', top: '#3a3a44' }, { hair: 'bun', body: 'coat', skin: '#8a5a3c', top: '#4a4a52' }, { hair: 'puffs', skin: '#4a2e1e', top: '#2e2e36' },
       { hair: 'long', skin: '#c89a78', top: '#5a5a62' }, { hair: 'cap', body: 'apron', skin: '#7a4a30', top: '#4a5a62' }, { hair: 'beanie', body: 'coat', skin: '#5a3824', top: '#3a3a44' }, { hair: 'bald', body: 'suit', skin: '#d8b898', top: '#2a2a30' }];
     function lifeLoad() {
@@ -1630,11 +1662,60 @@
       var p = LIFE.bark.at(); barkEl.style.left = ((p[0] + 8 - cam.x) / W * 100) + '%'; barkEl.style.top = ((p[1] - 14 - cam.y) / H * 100) + '%'; barkEl.classList.add('on');
     }
     // easy to read in grayscale: exits get a pulsing arrow, and anything worth pressing A on gets a small glint
+    /* ---------- the current objective, and the way there ---------- */
+    var OBJ = { t: 0, o: null, hop: null };
+    function areaGraph() {
+      if (areaGraph.g) return areaGraph.g; var g = {};
+      Object.keys(WD.areas).forEach(function (id) { var a = WD.areas[id], n = g[id] = {}; Object.keys(a.exits || {}).forEach(function (k) { n[a.exits[k][0]] = 1; }); Object.keys(a.gates || {}).forEach(function (k) { var gt = a.gates[k]; if (gt && gt.to) n[gt.to[0]] = 1; }); });
+      return (areaGraph.g = g);
+    }
+    function hopToward(target) {   // first step on the shortest walk from here to the objective's district (the Sprawl counts as a road)
+      if (!target || target === AREA.id) return null; var g = areaGraph(), prev = {}, q = [AREA.id]; prev[AREA.id] = AREA.id;
+      while (q.length) { var c = q.shift(); if (c === target) break; Object.keys(g[c] || {}).forEach(function (n) { if (prev[n] == null && WD.areas[n] && (save.seen[n] || n === target || n === 'sprawl' || WD.areas[n].open)) { prev[n] = c; q.push(n); } }); }
+      if (prev[target] == null) return null; var cur = target; while (prev[cur] !== AREA.id) cur = prev[cur]; return cur;
+    }
+    function objTick(now) {
+      if (!WD.objective || now - OBJ.t < 700) return; OBJ.t = now;
+      var o = WD.objective(G); OBJ.o = o; OBJ.hop = o && o.area ? hopToward(o.area) : null;
+      if (!objEl) { objEl = document.createElement('div'); objEl.className = 'rpg-obj'; root.querySelector('.rpg-scr').appendChild(objEl); }
+      var hopName = OBJ.hop && WD.areas[OBJ.hop] ? WD.areas[OBJ.hop].name : '';
+      objEl.innerHTML = o ? '<b>NEXT</b> ' + o.text + (o.area && o.area === AREA.id ? ' <i>You’re here.</i>' : hopName ? ' <i>Way: ' + hopName + '</i>' : '') : '';
+    }
+    var objEl = null;
+    function MUSTHIN(d) { if (window.MeridianMusic && MeridianMusic.thin) MeridianMusic.thin(Math.floor(d)); }
+    function decayLevel() { if (F.theEnd) return 5; if (F.lastweek) return 4 + Math.min(.9, Object.keys(F).filter(function (k) { return k.indexOf('gone_') === 0; }).length * .12); if (F.eolboss) return 3; if (F.upIn) return 2; if (F.ending) return 1; return 0; }
+    function drawDecay(t) {
+      if (!AREA || AREA.id === 'sprawl') return; var d = decayLevel(), rate = [.004, .012, .024, .04, .07, .2][Math.floor(d)] + (d % 1) * .05;
+      var x0 = Math.max(0, Math.floor(cam.x / TS)), x1 = Math.min(MAP[0].length - 1, Math.ceil((cam.x + W) / TS)), y0 = Math.max(0, Math.floor(cam.y / TS)), y1 = Math.min(MAP.length - 1, Math.ceil((cam.y + H) / TS)), slot = Math.floor(t / 6);
+      for (var y = y0; y <= y1; y++) for (var x = x0; x <= x1; x++) {
+        var h = hs(x * 131 + y * 71 + AREA.id.length * 17 + (d < 1 ? slot * 7 : 0)); if (h > rate) continue;
+        if (Math.abs(x - me.x) + Math.abs(y - me.y) < 3 || (AREA.exits && AREA.exits[x + ',' + y]) || 'scoGd'.indexOf(MAP[y][x]) >= 0) continue;
+        var X = x * TS - cam.x, Y = y * TS - cam.y, a = d < 1 ? .5 + .5 * Math.sin(t * 2 + x) : .85;
+        cx.fillStyle = 'rgba(14,14,18,' + a + ')'; cx.fillRect(X, Y, TS, TS);
+        cx.strokeStyle = 'rgba(160,160,176,' + (a * .5) + ')'; cx.strokeRect(X + .5, Y + .5, TS - 1, TS - 1); cx.beginPath(); cx.moveTo(X + .5, Y + .5); cx.lineTo(X + TS - .5, Y + TS - .5); cx.stroke();
+      }
+    }
+    // the end of the game: the Plaza goes white from the edges in, and one line
+    function theEnd(lines, instant) {
+      F.theEnd = 1; store(); if (window.MeridianMusic) MeridianMusic.stop();
+      if (root.querySelector('.rpg-end')) return;
+      var ov = document.createElement('div'); ov.className = 'rpg-end'; ov.innerHTML = '<div class="w"></div><p></p><h2>AFTERLIFT</h2><button type="button" class="rpg-again">Begin again</button>'; root.querySelector('.rpg-scr').appendChild(ov);
+      ov.querySelector('p').textContent = (lines || ['Meridian ran for 11 years, 4 months and 7 days.', 'It was enough.']).join(' ');
+      ov.querySelector('.rpg-again').addEventListener('click', function () { try { localStorage.removeItem('vonds-quest'); sessionStorage.setItem('afterlift-reopen', '1'); } catch (e) {} location.reload(); });
+      if (instant) { ov.className = 'rpg-end on txt ttl again'; return; }
+      setTimeout(function () { ov.classList.add('on'); }, 50);
+      setTimeout(function () { ov.classList.add('txt'); }, 6000);
+      setTimeout(function () { ov.classList.add('ttl'); }, 11000);
+      setTimeout(function () { ov.classList.add('again'); }, 16000);
+    }
     function drawMarkers(t) {
       var x0 = Math.floor(cam.x / TS) - 1, x1 = Math.ceil((cam.x + W) / TS) + 1, y0 = Math.floor(cam.y / TS) - 1, y1 = Math.ceil((cam.y + H) / TS) + 1, mh = MAP.length, mw = MAP[0].length;
       var pulse = .45 + .4 * Math.sin(t * 4);
       Object.keys(AREA.exits || {}).forEach(function (k) {
-        var p = k.split(',').map(Number), ex = p[0], ey = p[1]; if (ex < x0 || ex > x1 || ey < y0 || ey > y1) return; if (AREA.exits[k][3]) return;   // places on the Sprawl are their own marker
+        var p = k.split(',').map(Number), ex = p[0], ey = p[1]; if (ex < x0 || ex > x1 || ey < y0 || ey > y1) return;
+        var goal = OBJ.hop && AREA.exits[k][0] === OBJ.hop;
+        if (goal) { var gp = .5 + .5 * Math.sin(t * 5), gxp = ex * TS + 8 - cam.x, gyp = ey * TS + 8 - cam.y; cx.strokeStyle = 'rgba(255,255,255,' + gp + ')'; cx.beginPath(); cx.arc(gxp, gyp, 7 + gp * 3, 0, 7); cx.stroke(); cx.fillStyle = '#ffffff'; cx.fillRect(Math.round(gxp - 1), Math.round(gyp - 16 - gp * 3), 3, 6); cx.fillRect(Math.round(gxp - 3), Math.round(gyp - 11 - gp * 3), 7, 1); cx.fillRect(Math.round(gxp - 2), Math.round(gyp - 10 - gp * 3), 5, 1); cx.fillRect(Math.round(gxp - 1), Math.round(gyp - 9 - gp * 3), 3, 1); }
+        if (AREA.exits[k][3]) return;   // places on the Sprawl are their own marker
         var dx = ex <= 0 ? -1 : ex >= mw - 1 ? 1 : 0, dy = ey <= 0 ? -1 : ey >= mh - 1 ? 1 : 0; if (!dx && !dy) dy = 1;
         var cxp = ex * TS + 8 - cam.x - dx * 2, cyp = ey * TS + 8 - cam.y - dy * 2, bob = Math.sin(t * 5) * 1.5;
         cx.fillStyle = 'rgba(255,255,255,' + pulse + ')';
@@ -1652,7 +1733,7 @@
       }
     }
     function drawMap() {
-      var tnow = performance.now() / 1000;
+      var tnow = performance.now() / 1000; MUSTHIN(decayLevel()); objTick(tnow * 1000); if (objEl) objEl.classList.toggle('on', mode === 'map' && !talking && !(save.cfg && save.cfg.obj === 0));
       if (!me.moving || true) placeCam();
       cx.fillStyle = '#000'; cx.fillRect(0, 0, W, H);
       drawLayer('base', -cam.x, -cam.y - PAINTED.pad);
@@ -1678,7 +1759,7 @@
       list.sort(function (a, b) { return a.y - b.y; }).forEach(function (o) { o.draw(); });
       barkPlace();
       drawLayer('over', -cam.x, -cam.y - PAINTED.pad);
-      drawMarkers(tnow); mechDraw(tnow);
+      drawDecay(tnow); drawMarkers(tnow); mechDraw(tnow);
       // behind a tall building, Vee shows through as a ghost so you never lose him
       var vb = PAINTED.rises.some(function (r) { return me.px + 14 > r.x && me.px + 2 < r.x + r.w && me.py > r.y - 4 && me.py < r.y + r.h; });
       if (vb) { var v2 = veeImg(); cx.save(); cx.globalAlpha = .55; drawSprite(v2.img, me.px - 3 - cam.x, me.py - 10 - (v2.bob ? 1 : 0) - cam.y, v2.flip); cx.restore(); }
@@ -1855,6 +1936,7 @@
     function loop(ts) {
       var dt = Math.min(.05, (ts - (last || ts)) / 1000); last = ts;
       update(dt);
+      if (objEl && mode !== 'map') objEl.classList.remove('on');
       if (mode === 'map' || mode === 'menu') { if (FX.shake > 0) { FX.shake = Math.max(0, FX.shake - dt); cx.save(); cx.translate(Math.round((Math.random() - .5) * 6), Math.round((Math.random() - .5) * 4)); drawMap(); cx.restore(); } else drawMap(); if (FX.flash > 0) { FX.flash = Math.max(0, FX.flash - dt); cx.fillStyle = 'rgba(255,255,255,' + Math.min(1, FX.flash * 2.5) + ')'; cx.fillRect(0, 0, W, H); } } else if (mode === 'atlas') drawAtlas(); else if (mode === 'world') drawWorld(); else if (mode === 'swirl') drawSwirl(dt); else if (FX.shake > 0) { FX.shake = Math.max(0, FX.shake - dt); cx.save(); cx.translate(Math.round((Math.random() - .5) * 6), Math.round((Math.random() - .5) * 4)); drawBattle(dt); cx.restore(); } else drawBattle(dt);
       raf = requestAnimationFrame(loop);
     }
@@ -1863,6 +1945,7 @@
     var KEYMAP = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', w: 'up', s: 'down', a: 'left', d: 'right', W: 'up', S: 'down', A: 'left', D: 'right' };
     function press(k) {
       if (!root.classList.contains('open')) return;
+      if (F.theEnd && !SCENE && !talking) return;   // nothing left to walk to
       if (k === 'dash') { dashHeld = true; return; }
       if (talking) {
         if (k === 'a') advance(); else if (k === 'left' || k === 'up') choiceMove(-1); else if (k === 'right' || k === 'down') choiceMove(1);
@@ -1913,6 +1996,7 @@
       requestAnimationFrame(function () { root.classList.add('show'); });
       cancelAnimationFrame(raf); last = 0; raf = requestAnimationFrame(loop);
       if (!AREA) { load(save.area, save.x, save.y); syncGear(true); }
+      if (F.theEnd) { theEnd(null, true); return; }   // the city has ended; it stays ended until someone begins again
       if (mode === 'map' && !talking) showTitle(function () {
         if (talking || mode !== 'map') return;
         if (!save.met) { save.met = true; store(); scene([

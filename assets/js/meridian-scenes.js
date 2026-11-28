@@ -30,11 +30,11 @@
       { actor: 'cur2', p: CITIZEN[1], name: 'Resident', at: [6, 1], dir: 'left' },
       { walk: 'cur1', to: [-1, 1], rel: 1 }, { walk: 'cur2', to: [2, 1], rel: 1 },
       { face: 'vee', who: 'cur1' }, { face: 'vee', who: 'cur2' },
-      { say: ['Resident', ['…You’re from down there. I can tell. You’re rendered at a lower resolution.', 'Is it true the lights are back on? My mother is still down there. She was on the other list.']] },
-      { say: ['Vee', ['The lights are back on. Which district?']] },
-      { say: ['Resident', ['Halflight. Tower nine.', '…Don’t tell her I asked. She’ll think I’m coming home.', 'I might be.']] },
+      { say: ['Resident', ['…You’re from down there. I can tell. You’re rendered at a lower resolution.', 'There’s a bench in the Plaza. Is there still a little girl on it? Left side. She saves the left side.']] },
+      { say: ['Vee', ['Lio. She’s there every day.']] },
+      { say: ['Ilse', ['Lio. Yes.', 'My name is Ilse. I went up on the first list. She was on the other one. I told her I’d be back by dinner.', '…Don’t tell her I asked. She’ll think I’m coming home.', 'I might be.']] },
       { leave: 'cur1' }, { leave: 'cur2' },
-      { say: ['', ['Vee writes it down: Halflight, tower nine. He has a list too, now. It’s a different kind.']] }
+      { say: ['', ['Vee writes it down: Ilse, for Lio. He has a list too, now. It’s a different kind.']] }
     ]);
     return true;
   });
@@ -48,7 +48,7 @@
     rook: ['bastion', 'Rook: My old captain used to inspect this gate. If she ever comes back down, I’ll need you there.'],
     sable: ['stacks', 'Sable: Some of these shelves are me. I’ll explain when you’re ready to hear something hard.'],
     juni: ['observatory', 'Juni: I’m working on a theory about the sky. It’s not a happy one. Ask me when we’re both braver.'],
-    ves: ['anchor', 'Ves: Something in me pulls toward this place. I don’t like it. Not yet, Vee. Not until we’re strong enough.']
+    ves: ['anchor', 'Void: Something in me pulls toward this place. I don’t like it. Not yet, Vee. Not until we’re strong enough.']
   };
   Object.keys(NUDGE).forEach(function (id) {
     var area = NUDGE[id][0];
