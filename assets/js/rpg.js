@@ -65,6 +65,7 @@
     /* ---------- save data ---------- */
     var save = { lvl: 1, xp: 0, hp: 60, mp: 24, items: { bit: 3, byte: 1 }, notes: 2, linux: 0, wins: 0, met: false };
     try { var sv = JSON.parse(localStorage.getItem('vonds-quest') || 'null'); if (sv) for (var k0 in sv) save[k0] = sv[k0]; } catch (e) {}
+    var HAD_SAVE = !!(typeof sv !== 'undefined' && sv && sv.met);   // was there a Meridian to continue when the page loaded
     // healing items: data, in growing sizes
     var ITEMS = [
       { id: 'bit', name: 'Bit', heal: 15, tip: 'The smallest unit of data. Restores 15 HP or 6% of max HP, whichever is more.' },
@@ -95,14 +96,15 @@
     function cAtk(id) { return Math.round((cLv() * 2 + 8 + cLv() * .9) * COMP[id].atk); }
     function cDef(id) { return Math.round((cLv() * .6 + cLv() * .55 * Math.min(1, cLv() / 40) + 2) * COMP[id].def); }
     function cHp(id) { var h = save.party.hp[id]; return h == null ? cMax(id) : Math.min(h, cMax(id)); }
-    function activeParty() { return (save.party.active || []).filter(function (id) { return COMP[id] && inParty(id); }); }
+    var PARTY_MAX = 3;   // Vee plus three: four in a fight
+    function activeParty() { return (save.party.active || []).filter(function (id) { return COMP[id] && inParty(id); }).slice(0, PARTY_MAX); }
     function recruit(id) {
       if (!COMP[id] || inParty(id)) return;
       save.party.has[id] = 1; save.party.hp[id] = cMax(id);
-      var joined = save.party.active.length < 2; if (joined) save.party.active.push(id);
+      var joined = activeParty().length < PARTY_MAX; if (joined) save.party.active.push(id);
       store(); sfx('crit');
       say('', [COMP[id].name + ' joins Vee. (' + COMP[id].role + ': ' + COMP[id].skills.map(function (k) { return k.name; }).join(', ') + '.)',
-        joined ? COMP[id].name + ' is in the party and will fight beside Vee. Up to two companions can come along; swap them in Party in the menu.' : 'The party is full, so ' + COMP[id].name + ' waits on standby. Swap companions in Party in the menu.',
+        joined ? COMP[id].name + ' is in the party and will fight beside Vee. Up to three companions fight beside him; anyone else waits on standby, and you can swap them any time in Party in the menu.' : 'The party is full, so ' + COMP[id].name + ' waits on standby. Swap companions in Party in the menu.',
         'Companions fight at Vee’s level. To talk with one, choose them in Party and pick Talk.']);
     }
     function maxMp() { return 24 + (save.lvl - 1) * 6; }
@@ -210,7 +212,13 @@
         return 'sprawl:' + (tt2 === 'f' ? 'forest' : tt2 === 'x' ? 'wastes' : near('~') || near('r') ? 'shore' : near('M') ? 'ridge' : tt2 === '=' ? 'road' : 'plains'); }
       return BG_AREA[AREA.id] ? AREA.id : AREA.theme;
     }
-    function trackFor(a) { if (!a) return 'city'; if (a.id === 'sprawl') return 'sprawl'; if (a.dungeon) return 'dungeon'; if (['upstream', 'successor', 'tether'].indexOf(a.id) >= 0) return 'upstream'; if (['deep', 'firmware', 'rack', 'console', 'ring0', 'unalloc', 'stacks'].indexOf(a.id) >= 0) return 'deep'; return 'city'; }
+    function trackFor(a) { var M = window.MeridianMusic; if (!a) return 'plaza'; if (F.lastweek && (a.id === 'plaza' || a.id === 'commons')) return 'lastweek'; return M && M.forArea ? M.forArea(a.id) : 'plaza'; }   // every district has its own piece
+    function battleSong(force) {
+      var bd = force && force.boss && WD.bosses[force.boss], k = bd && bd.kind;
+      if (bd) { if (k === 'vesfork' || k === 'ves_lost') return 'void'; if (k === 'eol') return 'eol'; if (k === 'corvin' || (WD.heroes && WD.heroes[k])) return 'corvin'; return 'boss'; }
+      return save.lvl >= 50 ? 'battle2' : 'battle';
+    }
+    if (window.MeridianMusic) MeridianMusic.onplay = function (n) { save.heard = save.heard || {}; if (!save.heard[n]) { save.heard[n] = 1; store(); } };
     function music() { var M = window.MeridianMusic; if (!M) return; if (save.cfg.music == null) save.cfg.music = 1; M.enable(!!save.cfg.music); if (save.cfg.music && !B) M.play(trackFor(AREA)); }
     function zoneAt() { siteHint(); if (!AREA.zone) return; var z = AREA.zone(me.x, me.y, tile(me.x, me.y)); if (!z) return; AREA.lv = z.lv; AREA.lvMax = z.lvMax; AREA.enc.foes = z.foes; AREA.tier = z.tier; }
     function placeCam() {
@@ -226,6 +234,7 @@
     function showArea() { areaEl.querySelector('b').textContent = AREA.name; var lvT = AREA.enc ? ' Bugs: level ' + AREA.lv + (AREA.lvMax && AREA.lvMax !== AREA.lv ? '–' + AREA.lvMax : '') + '.' + (AREA.lv > save.lvl + 2 ? ' DANGER.' : '') : ''; areaEl.querySelector('span').textContent = AREA.sub + lvT; areaEl.classList.add('on'); clearTimeout(areaT); areaT = setTimeout(function () { areaEl.classList.remove('on'); }, 3200); }
     var titled = false;   // the title card, once per visit
     function showTitle(cb) {
+      if (FROM_TITLE) { FROM_TITLE = false; return cb(); }   // the title screen and the descent already said AFTERLIFT
       if (titled) return cb();
       titled = true; areaEl.classList.add('gtitle'); areaEl.querySelector('b').textContent = 'AFTERLIFT';
       areaEl.querySelector('span').textContent = 'What stays running after everyone leaves.';
@@ -317,7 +326,7 @@
       SCENE = { steps: steps, i: 0, done: done }; held = null;
       (function next() {
         if (!SCENE) return;
-        if (SCENE.i >= steps.length) { var d = SCENE.done; SCENE = null; if (afterTalk.length && mode === 'map') { var q0 = afterTalk.splice(0); return say('', q0, null, function () { if (d) d(); }); } return d && d(); }   // anything queued during the scene waits until it ends
+        if (SCENE.i >= steps.length) { var d = SCENE.done, cued = SCENE.cue; SCENE = null; if (cued && mode === 'map' && !F.theEnd) music(); if (afterTalk.length && mode === 'map') { var q0 = afterTalk.splice(0); return say('', q0, null, function () { if (d) d(); }); } return d && d(); }   // anything queued during the scene waits until it ends
         var st = steps[SCENE.i++];
         if (st.say) return say(st.say[0], st.say[1], st.say[2] || null, next);
         if (st.dyn) { var dl = st.dyn(G); return dl ? say(dl[0], dl[1], null, next) : next(); }   // lines decided when the scene gets there
@@ -357,6 +366,7 @@
         if (st.shake) { FX.shake = st.shake; sfx('hurt'); return setTimeout(next, st.wait || 400); }
         if (st.flash) { FX.flash = st.flash; return setTimeout(next, st.wait || 300); }
         if (st.wait) return setTimeout(next, st.wait);
+        if (st.music) { if (window.MeridianMusic && save.cfg.music) { MeridianMusic.play(st.music); SCENE.cue = 1; } return next(); }   // the score follows the story
         if (st.fn) { var r = st.fn(G, next); if (r !== 'async') next(); return; }
         if (st.fight) return startBattle({ onWin: function () { setTimeout(next, 600); } });   // a scripted fight with whatever bugs live here
         if (st.boss) { var cleanup = function () { AREA.npcs = (AREA.npcs || []).filter(function (n3) { return !n3.scene || st.keep; }); }; return startBattle({ boss: st.boss, onWin: function () { setTimeout(next, 600); } }); }
@@ -435,9 +445,9 @@
     menuEl.innerHTML = '<div class="mn-side"></div><div class="mn-main"></div>';
     root.querySelector('.rpg-scr').appendChild(menuEl);
     var mnSide = menuEl.querySelector('.mn-side'), mnMain = menuEl.querySelector('.mn-main');
-    var MN = null, VIEWS = [['home', 'Vee'], ['party', 'Party'], ['grow', 'Level Up'], ['items', 'Items'], ['cmds', 'Commands'], ['equip', 'Equip'], ['status', 'Status'], ['journal', 'Journal'], ['bestiary', 'Bestiary'], ['records', 'Records'], ['map', 'Map'], ['config', 'Config'], ['close', 'Close']];
+    var MN = null, VIEWS = [['home', 'Vee'], ['party', 'Party'], ['grow', 'Level Up'], ['items', 'Items'], ['cmds', 'Commands'], ['equip', 'Equip'], ['status', 'Status'], ['journal', 'Journal'], ['bestiary', 'Bestiary'], ['records', 'Records'], ['music', 'Soundtrack'], ['map', 'Map'], ['config', 'Config'], ['close', 'Close']];
     function openMenu() { MN = { view: 'home', side: 0, focus: 'side', sel: 0, slot: null, confirm: false, detail: -1 }; held = null; areaEl.classList.remove('on'); mode = 'menu'; renderMenu(); menuEl.classList.add('on'); }
-    function closeMenu() { MN = null; menuEl.classList.remove('on'); mode = 'map'; store(); }
+    function closeMenu() { var jb = MN && MN.jukebox; MN = null; menuEl.classList.remove('on'); mode = 'map'; store(); if (jb) music(); }   // leaving the soundtrack puts the district's own song back
     function bar(v, m) { return '<i class="mn-bar"><b style="width:' + Math.max(0, Math.min(100, Math.round(v / m * 100))) + '%"></b></i>'; }
     function pct(v) { return Math.round(v * 100) + '%'; }
     function gearLine(g) {
@@ -473,23 +483,27 @@
             '<div class="mn-row"><span>HP</span>' + bar(cHp(cid), cMax(cid)) + '<em>' + cHp(cid) + ' / ' + cMax(cid) + '</em></div>' +
             '<div class="mn-stats"><div><span>ATK</span><b>' + cAtk(cid) + '</b></div><div><span>DEF</span><b>' + cDef(cid) + '</b></div></div>' +
             C.skills.map(function (k) { var lk = skillLock(k); return '<p' + (lk ? ' class="mn-dim"' : '') + '><b>' + k.name + '</b> <span class="mn-dim">' + (lk ? lk : 'every ' + k.cd + ' turns') + '</span><br><small>' + k.tip + '</small></p>'; }).join('');
-          btn('<span>' + (on ? 'Send to standby' : 'Bring into the party') + '</span><em class="mn-dim">' + act.length + ' of 2 in the party</em>', function () {
+          if (on || act.length < PARTY_MAX) btn('<span>' + (on ? 'Send to standby' : 'Bring into the party') + '</span><em class="mn-dim">' + act.length + ' of ' + PARTY_MAX + ' beside Vee</em>', function () {
             if (on) save.party.active = act.filter(function (x) { return x !== cid; });
-            else if (act.length >= 2) { MN.note = 'The party is full. Send someone to standby first.'; return renderMenu(); }
             else save.party.active = act.concat([cid]);
             store(); renderMenu();
+          });
+          else act.forEach(function (oid) {   // the party is full: swap straight in for someone, keeping their place
+            btn('<span>Swap in for ' + COMP[oid].name + '</span><em class="mn-dim">' + COMP[oid].name + ' goes to standby</em>', function () {
+              save.party.active = act.map(function (x) { return x === oid ? cid : x; }); MN.note = C.name + ' is in. ' + COMP[oid].name + ' waits on standby.'; store(); renderMenu();
+            });
           });
           btn('<span>Row: ' + (save.rows && save.rows[cid] === 'back' ? 'Back' : 'Front') + '</span><em class="mn-dim">Back row: takes a third less, plain attacks hit softer</em>', function () { save.rows = save.rows || {}; save.rows[cid] = save.rows[cid] === 'back' ? 'front' : 'back'; store(); renderMenu(); });
           if (WD.talk[cid]) btn('<span>Talk</span><em class="mn-dim">Hear what ' + C.name + ' has to say</em>', function () { closeMenu(); WD.talk[cid](G); });
           btn('<span>Back</span>', function () { MN.slot = null; MN.sel = 0; renderMenu(); });
         } else {
-          h = '<h4>Party · ' + act.length + ' of 2</h4>';
-          btn('<span>Vee <em class="mn-dim">Row: ' + (save.rows && save.rows.vee === 'back' ? 'Back' : 'Front') + '</em></span><em class="mn-dim">Switch row</em>', function () { save.rows = save.rows || {}; save.rows.vee = save.rows.vee === 'back' ? 'front' : 'back'; store(); renderMenu(); });
+          h = '<h4>Party · Vee + ' + act.length + ' of ' + PARTY_MAX + '</h4>';
+          btn('<span>Vee <em class="mn-dim">Leader · Row: ' + (save.rows && save.rows.vee === 'back' ? 'Back' : 'Front') + '</em></span><em class="mn-dim">Always fights · switch row</em>', function () { save.rows = save.rows || {}; save.rows.vee = save.rows.vee === 'back' ? 'front' : 'back'; store(); renderMenu(); });
           ids.forEach(function (cid) {
             var on = act.indexOf(cid) >= 0;
             btn('<span>' + COMP[cid].name + ' <em class="mn-dim">' + COMP[cid].role + '</em></span><em>' + (on ? 'IN PARTY · ' : 'standby · ') + cHp(cid) + '/' + cMax(cid) + '</em>', function () { MN.slot = cid; MN.sel = 0; renderMenu(); });
           });
-          h += '<!--btns--><p class="mn-dim">Two companions can fight beside Vee. They are always his level. Choose one to swap them or talk.</p>';
+          h += '<!--btns--><p class="mn-dim">Four fight at once: Vee, who can’t be swapped out, and up to three companions. Everyone else waits on standby. Companions are always Vee’s level. Choose one to swap them in or out, or to talk.</p>';
         }
       } else if (v === 'grow') {
         h = '<h4>Level Up</h4><p>' + (save.pts ? '<b class="mn-pts">' + save.pts + '</b> point' + (save.pts > 1 ? 's' : '') + ' to spend.' : 'No points to spend. Vee earns 3 with every level.') + '</p>';
@@ -552,6 +566,14 @@
           '<p class="mn-dim">Base ATK ' + save.lvl * 2 + ', gear +' + gs('atk') + ', classes +' + save.school.atk + '. Base DEF ' + Math.floor(save.lvl * .6) + ', gear +' + gs('def') + ', classes +' + save.school.def + '.</p>' +
           '<p class="mn-dim">Bugs cleared ' + (save.wins || 0) + ' · Battles won ' + (save.bw || 0) + ' · Mara’s logs ' + lg + ' of 10 · Board minutes ' + mins + ' of 4 · Postcards ' + pcs + ' of 3</p>' +
           '<h4>Landmarks</h4>' + WD.anchors.map(function (a) { return '<p>' + (isLit(a.id) ? '[x] ' : '[ ] ') + a.name + ' <em class="mn-dim">' + a.project + '</em></p>'; }).join('');
+      } else if (v === 'music') {
+        var Mu = window.MeridianMusic, heard = save.heard || {}, all = Mu ? Mu.tracks : [], got = all.filter(function (n) { return heard[n]; });
+        h = '<h4>Soundtrack · ' + got.length + ' of ' + all.length + '</h4><p class="mn-dim">Every piece Vee has heard. Choose one to listen.</p><!--btns-->';
+        all.forEach(function (n, i) {
+          var nm = Mu.songs[n].name, on = Mu.now() === n;
+          if (heard[n]) btn('<span>' + (i + 1 < 10 ? '0' : '') + (i + 1) + '  ' + nm + '</span><em class="mn-dim">' + (on ? 'PLAYING' : '') + '</em>', function () { MN.jukebox = 1; save.cfg.music = 1; Mu.enable(true); Mu.play(n); renderMenu(); });
+          else btn('<span class="mn-dim">' + (i + 1 < 10 ? '0' : '') + (i + 1) + '  ???</span><em class="mn-dim">Not heard yet</em>', function () { MN.note = 'Vee hasn’t heard this one yet.'; renderMenu(); });
+        });
       } else if (v === 'records') {
         var bd2 = save.bossDown || {}, bs2 = save.best || {}, nm2 = save.known.filter(mastered).length, logs2 = WD.logOrder.filter(function (k) { return F[k]; }).length, dk = (save.desk && save.desk.done) || 0;
         var R = [
@@ -1031,7 +1053,7 @@
     function rnd(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
     function living() { return B.foes.filter(function (f) { return !f.dead; }); }
     function startBattle(force) {
-      if (window.MeridianMusic && save.cfg.music) MeridianMusic.play(force && force.boss ? 'boss' : 'battle');
+      if (window.MeridianMusic && save.cfg.music) MeridianMusic.play(battleSong(force));
       var PT0 = save.pt = save.pt || { t: {}, f: {}, ko: {}, run: 0, b: {} }; PT0.f[AREA.id] = (PT0.f[AREA.id] || 0) + 1; if (force && force.boss) PT0.b[force.boss] = (PT0.b[force.boss] || 0) + 1;
       sfx('enc'); var opt = typeof force === 'object' ? force : {}, bossDef = opt.boss ? WD.bosses[opt.boss] : null; if (typeof force === 'object') force = 0;
       var enc = AREA.enc || WD.areas.plaza.enc, tier = AREA.tier || 1, kinds = enc.foes || Object.keys(FOES), r = Math.random(), n = force || (r < .3 ? 1 : r < .6 ? 2 : r < .82 ? 3 : r < .94 ? 4 : r < .985 ? 5 : 6);
@@ -1041,7 +1063,7 @@
       var sc = n <= 2 ? 3 : 2, foes = [], soft = [1, 1, .8, .62, .5, .42, .36][n];
       endTalk();
       for (var i = 0; i < n; i++) {
-        var kind = bossDef ? bossDef.kind : (i === 0 && save.lvl >= 5 && Math.random() < .035 ? 'heisenbug' : kinds[Math.floor(Math.random() * kinds.length)]), base0 = FOES[kind], slot = bossDef ? ((bossDef.kind === 'vesfork' || bossDef.kind === 'corvin' || (WD.heroes && WD.heroes[bossDef.kind])) ? [76, 108] : [34, 120]) : SLOTS[i];
+        var kind = bossDef ? bossDef.kind : (i === 0 && save.lvl >= 5 && Math.random() < .035 ? 'heisenbug' : kinds[Math.floor(Math.random() * kinds.length)]), base0 = FOES[kind], slot = bossDef ? ((bossDef.kind === 'vesfork' || bossDef.kind === 'ves_lost' || bossDef.kind === 'corvin' || (WD.heroes && WD.heroes[bossDef.kind])) ? [76, 108] : [34, 120]) : SLOTS[i];
         var lv = (AREA.lv || 1) + Math.floor(Math.random() * ((AREA.lvMax || AREA.lv || 1) - (AREA.lv || 1) + 1)), elite = !bossDef && lv >= 4 && Math.random() < .12;
         if (elite) lv += 2;
         var hm = 1 + .22 * (lv - 1), am = lvAtk(lv) / 7.5, xm = (1 + .3 * (lv - 1) + Math.pow(Math.max(0, lv - 50), 2) * .12) * 1.2;   // the endgame pays better, so the climb to 100 is a climb and not a grind
@@ -1697,7 +1719,7 @@
     }
     // the end of the game: the Plaza goes white from the edges in, and one line
     function theEnd(lines, instant) {
-      F.theEnd = 1; store(); if (window.MeridianMusic) MeridianMusic.stop();
+      F.theEnd = 1; store(); if (window.MeridianMusic && save.cfg.music) MeridianMusic.play('ending');
       if (root.querySelector('.rpg-end')) return;
       var ov = document.createElement('div'); ov.className = 'rpg-end'; ov.innerHTML = '<div class="w"></div><p></p><h2>AFTERLIFT</h2><button type="button" class="rpg-again">Begin again</button>'; root.querySelector('.rpg-scr').appendChild(ov);
       ov.querySelector('p').textContent = (lines || ['Meridian ran for 11 years, 4 months and 7 days.', 'It was enough.']).join(' ');
@@ -1821,7 +1843,7 @@
       var lmT = 'LANDMARKS ' + lights() + ' OF 6'; ART.text(cx, lmT, W - 8 - ART.textW(lmT), 22, '#c0c0cc'); ART.text(cx, 'PRESS ANY KEY', W - 8 - ART.textW('PRESS ANY KEY'), 32, Math.floor(tnow * 2) % 2 ? '#ffffff' : '#6a6a76');
       drawScan();
     }
-    function allyPos(a) { var vx0 = 250 - (B ? B.vx : 0) * 34 + (back(a.id) ? 14 : 0); return a.slot === 0 ? [vx0 + 30, 104 - 20] : [vx0 + 30, 104 + 18]; }
+    function allyPos(a) { var vx0 = 250 - (B ? B.vx : 0) * 34 + (back(a.id) ? 14 : 0); return a.slot === 0 ? [vx0 + 22, 104 - 26] : a.slot === 1 ? [vx0 + 22, 104 + 15] : [Math.min(vx0 + 44, 294), 104 - 12]; }   // FF-style stagger around Vee: above, below, and one further up
     function drawBattle(dt) {
       var tt = performance.now() / 1000, hy = 64 + BOFF;
       drawBackdrop((B && B.bg) || (B && B.theme) || (AREA && AREA.theme) || 'plaza', tt, hy);
@@ -1833,12 +1855,12 @@
       order.forEach(function (f) {
         f.shake = Math.max(0, f.shake - dt * 3); f.flash = Math.max(0, f.flash - dt * 4); f.lunge = Math.max(0, (f.lunge || 0) - dt * 3);
         if (f.dead) { f.fade = Math.max(0, f.fade - dt * 1.6); if (f.fade <= 0) return; }
-        var PEOPLE = { vesfork: WD.heroes && WD.heroes.ves, corvin: WD.heroes && (WD.heroes.corvin_suit || WD.heroes.corvin) }; /* Corvin fights in the Continuity Suite */ if (WD.heroes && WD.heroes[f.kind] && !PEOPLE[f.kind]) PEOPLE[f.kind] = WD.heroes[f.kind];   // the rivals are people, not bugs: their own sprites, facing Vee
-        var img = PEOPLE[f.kind] ? hdv(SP.hero(PEOPLE[f.kind], 'side', f.lunge > .3 ? 'point' : (Math.floor(B.t * 2) % 2 ? 'idle2' : 'idle'))) : (SP.bugHD && !(save.cfg && save.cfg.retro) ? SP.bugHD : SP.bug)(f.kind, Math.floor((B.t + f.ph) * 4)), sc = f.sc / (img.hd || 1), w = img.width * sc, h = img.height * sc;   // sc here is per drawn pixel; drawSprite takes the per-world-pixel scale   // 16-bit sprites by default; img.hd says how much finer they're drawn
+        var PEOPLE = { vesfork: WD.heroes && WD.heroes.ves, ves_lost: WD.heroes && WD.heroes.ves, corvin: WD.heroes && (WD.heroes.corvin_suit || WD.heroes.corvin) }; /* Corvin fights in the Continuity Suite */ if (f.foe.boss && WD.heroes && WD.heroes[f.kind] && !PEOPLE[f.kind]) PEOPLE[f.kind] = WD.heroes[f.kind]; if (!f.foe.boss) PEOPLE = {};   /* a moth bug is a bug, even though Moth is also a person */ var fsc = PEOPLE[f.kind] ? 1 : f.sc;   /* people are people-sized: the same scale as Vee */   // the rivals are people, not bugs: their own sprites, facing Vee
+        var img = PEOPLE[f.kind] ? hdv(SP.hero(PEOPLE[f.kind], 'side', f.lunge > .3 ? 'point' : (Math.floor(B.t * 2) % 2 ? 'idle2' : 'idle'))) : (SP.bugHD && !(save.cfg && save.cfg.retro) ? SP.bugHD : SP.bug)(f.kind, Math.floor((B.t + f.ph) * 4)), sc = fsc / (img.hd || 1), w = img.width * sc, h = img.height * sc;   // sc here is per drawn pixel; drawSprite takes the per-world-pixel scale   // 16-bit sprites by default; img.hd says how much finer they're drawn
         var bx = f.fx + (f.shake ? Math.sin(B.t * 80) * 3 * f.shake : 0) + f.lunge * 10, by = f.fy - h + (f.kind === 'moth' || f.kind === 'virus' ? -6 + Math.sin(B.t * 3 + f.ph) * 1.5 : 0);
         cx.fillStyle = 'rgba(0,0,0,.35)'; cx.beginPath(); cx.ellipse(f.fx + w / 2, f.fy + 1, w * .42, 3, 0, 0, 7); cx.fill();
         cx.save(); if (f.dead) cx.globalAlpha = f.fade * (B.t % .16 < .08 ? 1 : .3); if (f.flash > .5) cx.filter = 'brightness(3)';
-        drawSprite(img, bx, by, !PEOPLE[f.kind], f.sc); cx.restore();
+        drawSprite(img, bx, by, !PEOPLE[f.kind], fsc); cx.restore();
         if (!f.dead) { var tags = []; if (f.stun) tags.push('LOCK'); if (f.exposed) tags.push('EXP'); if (f.slow) tags.push('SLOW'); if (f.leak) tags.push('LEAK');
           if (f.foe.lv) { var lt = 'LV' + f.foe.lv, lw = ART.textW(lt); cx.fillStyle = 'rgba(0,0,0,.55)'; cx.fillRect(Math.round(bx + w / 2 - lw / 2 - 2), Math.round(f.fy + 2), lw + 4, 7); ART.text(cx, lt, Math.round(bx + w / 2 - lw / 2), Math.round(f.fy + 3), f.foe.lv > save.lvl + 2 ? '#ffffff' : '#a8a8b4'); }
           if (tags.length) { cx.font = '5px "Press Start 2P", monospace'; cx.fillStyle = 'rgba(0,0,0,.6)'; cx.fillText(tags.join(' '), bx + 1, by - 2); cx.fillStyle = '#f4f4f6'; cx.fillText(tags.join(' '), bx, by - 3); } }
@@ -1862,7 +1884,7 @@
       if (B.focus) { cx.strokeStyle = 'rgba(240,240,244,' + (.35 + Math.sin(B.t * 5) * .15) + ')'; cx.lineWidth = 1; cx.strokeRect(vx - 3.5, vfy - 27.5, 29, 30); }
       if (save.hp <= 0) { cx.save(); cx.globalAlpha = .45; drawSprite(hdv(SP.frame('fall')), vx, vfy - 25, true, 1); cx.restore(); } else drawSprite(hdv(SP.frame(pose)), vx, vfy - 25, true, 1);
       // the companions stand behind Vee, one above and one below
-      (B.allies || []).forEach(function (a) {
+      (B.allies || []).slice().sort(function (p, q) { return allyPos(p)[1] - allyPos(q)[1]; }).forEach(function (a) {
         a.lunge = Math.max(0, a.lunge - dt * 3); a.hurt = Math.max(0, a.hurt - dt * 3);
         var p2 = allyPos(a), img2 = hdv(SP.hero(COMP[a.id].look, 'side', a.down ? 'fall' : B.actor === a || a.lunge > .3 ? 'point' : (Math.floor(B.t * 2 + a.slot) % 2 ? 'idle2' : 'idle'))), ax = p2[0] - a.lunge * 10 + (a.hurt ? Math.sin(B.t * 70) * 2 : 0), ay = p2[1];
         cx.fillStyle = 'rgba(0,0,0,.4)'; cx.beginPath(); cx.ellipse(ax + 11, ay, 8, 2.2, 0, 0, 7); cx.fill();
@@ -1945,6 +1967,8 @@
     var KEYMAP = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', w: 'up', s: 'down', a: 'left', d: 'right', W: 'up', S: 'down', A: 'left', D: 'right' };
     function press(k) {
       if (!root.classList.contains('open')) return;
+      if (root.querySelector('.rpg-descent:not(.off)')) return;   // mid-descent
+      if (TS0) { if (k === 'up' || k === 'left') TS0.move(-1); else if (k === 'down' || k === 'right') TS0.move(1); else if (k === 'a') TS0.pick(); else if (k === 'b' && TS0.confirm) { TS0.sel = 0; TS0.pick(); } return; }
       if (F.theEnd && !SCENE && !talking) return;   // nothing left to walk to
       if (k === 'dash') { dashHeld = true; return; }
       if (talking) {
@@ -1996,6 +2020,96 @@
       requestAnimationFrame(function () { root.classList.add('show'); });
       cancelAnimationFrame(raf); last = 0; raf = requestAnimationFrame(loop);
       if (!AREA) { load(save.area, save.x, save.y); syncGear(true); }
+      root.querySelector('.rpg-x').focus({ preventScroll: true });
+      if (!TITLE_DONE && (!navigator.webdriver || /[?&]title=1/.test(location.search))) return titleScreen();
+      play();
+    }
+    /* ---------- the title screen: Continue (the default) or New, which asks before it wipes ---------- */
+    var TITLE_DONE = false, TS0 = null, FROM_TITLE = false;
+    function titleScreen() {
+      var ov = document.createElement('div'); ov.className = 'rpg-title-scr'; root.querySelector('.rpg-scr').appendChild(ov);
+      TS0 = { el: ov, sel: 0, confirm: false };
+      if (window.MeridianMusic && save.cfg && save.cfg.music !== 0) { MeridianMusic.enable(true); MeridianMusic.play('title'); }
+      function opts() {
+        if (TS0.confirm) return [{ label: 'No', fn: function () { TS0.confirm = false; TS0.sel = 0; draw(); } }, { label: 'Yes', fn: function () {
+          try { localStorage.removeItem('vonds-quest'); sessionStorage.setItem('afterlift-reopen', '1'); } catch (e) {} location.reload(); } }];
+        return HAD_SAVE ? [{ label: 'Continue', note: 'Level ' + save.lvl + ' · ' + (AREA ? AREA.name : 'Meridian'), fn: function () { leave(); } }, { label: 'New', note: 'Boot a fresh Meridian', fn: function () { TS0.confirm = true; TS0.sel = 0; draw(); } }]
+          : [{ label: 'New', note: 'Boot Meridian', fn: function () { leave(); } }];
+      }
+      function draw() {
+        var o = opts(); TS0.list = o;
+        ov.innerHTML = '<div class="tt"><h1>AFTERLIFT</h1><p class="sub">Meridian · maintenance process 1205</p></div>' +
+          (TS0.confirm ? '<p class="q">Do you want to wipe this current version of Meridian?<br><span>Every street, every name, everything Vee has fixed will be freed. A new Meridian boots in its place, and this one will not be remembered.</span></p>' : '') +
+          '<div class="opts">' + o.map(function (x, i) { return '<button type="button" class="' + (i === TS0.sel ? 'on' : '') + '" data-i="' + i + '"><span>' + x.label + '</span>' + (x.note ? '<em>' + x.note + '</em>' : '') + '</button>'; }).join('') + '</div>' +
+          '<p class="hint">' + (coarse ? 'Tap to choose' : 'Arrows to choose · Enter to select') + '</p>';
+        [].forEach.call(ov.querySelectorAll('button'), function (b) { b.addEventListener('click', function () { TS0.sel = +b.getAttribute('data-i'); TS0.list[TS0.sel].fn(); }); b.addEventListener('mouseenter', function () { TS0.sel = +b.getAttribute('data-i'); mark(); }); });
+        var on = ov.querySelector('button.on'); if (on) on.focus({ preventScroll: true });
+      }
+      function mark() { [].forEach.call(ov.querySelectorAll('button'), function (b, i) { b.className = i === TS0.sel ? 'on' : ''; }); }
+      function leave() { TITLE_DONE = true; TS0 = null; FROM_TITLE = true; descend(ov, function () { play(); }); }
+      TS0.move = function (d) { TS0.sel = (TS0.sel + d + TS0.list.length) % TS0.list.length; mark(); var b = ov.querySelectorAll('button')[TS0.sel]; if (b) b.focus({ preventScroll: true }); };
+      TS0.pick = function () { TS0.list[TS0.sel].fn(); };
+      draw();
+    }
+    /* Continue: the site's step-inside descent — the shaft draws itself, the frames rush up, a depth gauge counts down into Meridian — then a white fade lands Vee where he left off */
+    function descend(ov, done) {
+      var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var sh = document.createElement('div'); sh.className = 'rpg-descent'; sh.innerHTML = '<canvas></canvas><div class="pit"></div><div class="lt"></div><div class="gauge"><span class="gl">Depth</span><span class="gv">0000</span><span class="gu">m</span><i></i></div><div class="wh"></div>';
+      root.querySelector('.rpg-scr').appendChild(sh); ov.classList.add('out'); setTimeout(function () { if (ov.parentNode) ov.parentNode.removeChild(ov); }, 500);
+      var c = sh.querySelector('canvas'), g = c.getContext('2d'), gv = sh.querySelector('.gv'), wh = sh.querySelector('.wh'), lt = sh.querySelector('.lt'), pit = sh.querySelector('.pit'), W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
+      function size() { var r = sh.getBoundingClientRect(); W = r.width; H = r.height; c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); g.setTransform(dpr, 0, 0, dpr, 0, 0); }
+      size();
+      function ez(t) { t = t < 0 ? 0 : t > 1 ? 1 : t; return 1 - Math.pow(1 - t, 3); }
+      function well(b, d, tw) {   // the site's well, turned into a wormhole: the grid draws in, then its frames rush past faster and faster, and the whole shaft slowly twists
+        var cx0 = W / 2, cy0 = H / 2, f = 420, zmax = 2200, hw = W / 2, hh = H / 2, k, z, sc2, a, fa = ez((b - 0.12) / 0.45);
+        g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H); g.lineWidth = 1;
+        g.translate(cx0, cy0); g.rotate(tw || 0); g.translate(-cx0, -cy0);
+        function P(x, y, zz) { var q = f / (f + zz); return [cx0 + x * q, cy0 + y * q]; }
+        // the long lines of the grid: from the mouth of the tunnel to its vanishing point
+        var cols = [], rows = [], x, y;
+        for (x = -hw - hw % 120; x <= hw + 120; x += 120) cols.push(x);
+        for (y = -hh - hh % 120; y <= hh + 120; y += 120) rows.push(y);
+        function rail(x0, y0, rel) {
+          var lp = b >= 1 ? 1 : ez((b - rel * 0.28) / 0.32); if (lp <= 0) return;
+          var p0 = P(x0, y0, 0), p1 = P(x0, y0, zmax * lp), gr = g.createLinearGradient(p0[0], p0[1], p1[0], p1[1]);
+          gr.addColorStop(0, 'rgba(255,255,255,.26)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+          g.strokeStyle = gr; g.beginPath(); g.moveTo(p0[0], p0[1]); g.lineTo(p1[0], p1[1]); g.stroke();
+          // light streaking along the rail toward Vee: the sense of speed
+          if (fa > 0) for (var s1 = 0; s1 < 3; s1++) {
+            var zz = zmax - ((d * 2.2 + s1 * 733 + (x0 * 7 + y0 * 13)) % zmax); if (zz < 30) continue;
+            var len = Math.min(380, 40 + (d > 0 ? d * .05 : 0)), qa = P(x0, y0, zz), qb = P(x0, y0, Math.max(0, zz - len));
+            var al = fa * .55 * Math.min(1, (zmax - zz) / 500) * Math.min(1, zz / 300);
+            g.strokeStyle = 'rgba(255,255,255,' + al.toFixed(3) + ')'; g.beginPath(); g.moveTo(qa[0], qa[1]); g.lineTo(qb[0], qb[1]); g.stroke();
+          }
+        }
+        cols.forEach(function (x0) { var r = Math.abs(x0) / hw; rail(x0, -hh, r); rail(x0, hh, r); });
+        rows.forEach(function (y0) { var r = Math.abs(y0) / hh; rail(-hw, y0, r); rail(hw, y0, r); });
+        if (fa <= 0) return;
+        // the frames of the tunnel, coming up out of the depth and past
+        var o1 = (d * 1.4) % 90;
+        for (k = 1; k * 90 - o1 < zmax; k++) { z = k * 90 - o1; sc2 = f / (f + z); a = fa * 0.12 * (1 - z / zmax) * Math.min(1, z / 60); g.strokeStyle = 'rgba(255,255,255,' + a.toFixed(3) + ')'; g.strokeRect(cx0 - hw * sc2 + .5, cy0 - hh * sc2 + .5, W * sc2, H * sc2); }
+        var o2 = (d * 1.4) % 270;
+        for (k = 0; k * 270 - o2 < zmax; k++) { z = k * 270 - o2 + 135; if (z < 0) continue; sc2 = f / (f + z); a = fa * 0.65 * Math.min(1, z / 140) * Math.min(1, (zmax - z) / 700); g.strokeStyle = 'rgba(255,255,255,' + a.toFixed(3) + ')'; g.strokeRect(cx0 - hw * sc2 + .5, cy0 - hh * sc2 + .5, W * sc2, H * sc2); }
+      }
+      // the timeline, in seconds: the well draws itself (0–1.8), the fall speeds up, a light opens at the bottom of the shaft (1.4) and grows until it is all there is (4.2);
+      // Vee lands under the white, it holds a breath, then recedes slowly over the city (4.6–6.2)
+      var FALL = reduce ? .3 : 4.2, t0 = performance.now(), endT = 0;
+      requestAnimationFrame(function () { sh.classList.add('on'); });
+      (function frame(now) {
+        if (!sh.parentNode) return;
+        var s0 = (now - t0) / 1000, t = s0 / FALL, b = Math.min(1, s0 / 1.8), depth = Math.max(0, s0 - .5) * 260 + Math.pow(Math.max(0, s0 - .9), 2.6) * 420;   // falling, and falling faster
+        well(b, depth, Math.pow(Math.max(0, s0 - .8), 2) * .055); gv.textContent = ('0000' + Math.min(9999, Math.round(depth * 0.73))).slice(-4);
+        // the dark at the bottom of the shaft becomes a light: a single white point at the vanishing point that swells until it is the whole screen
+        var l = Math.max(0, Math.min(1, (s0 - 1.2) / (FALL - 1.2))), le = l * l * (3 - 2 * l);
+        lt.style.opacity = Math.min(1, l * 8).toFixed(3); lt.style.transform = 'translate(-50%,-50%) scale(' + (0.012 * Math.pow(600, le)).toFixed(4) + ')';   // ~2px to several screens wide
+        pit.style.opacity = Math.max(0, 1 - l * 4).toFixed(3); gv.parentNode.style.opacity = Math.max(0, 1 - Math.max(0, l - .45) * 3).toFixed(3);
+        wh.style.opacity = (l > .62 ? Math.pow((l - .62) / .38, 1.6) : 0).toFixed(3);   // the whole screen brightens with it, so the light never shows an edge
+        if (t < 1) return requestAnimationFrame(frame);
+        if (!endT) { endT = now; wh.style.opacity = 1; sh.classList.add('land');
+          setTimeout(function () { done(); setTimeout(function () { sh.classList.add('off'); setTimeout(function () { if (sh.parentNode) sh.parentNode.removeChild(sh); }, 1700); }, reduce ? 100 : 400); }, 60); }
+      })(t0);
+    }
+    function play() {
       if (F.theEnd) { theEnd(null, true); return; }   // the city has ended; it stays ended until someone begins again
       if (mode === 'map' && !talking) showTitle(function () {
         if (talking || mode !== 'map') return;
@@ -2011,7 +2125,6 @@
         ], function () { endScene(); showArea(); }); }
         else say('', ['Vee reconnects. ' + AREA.name + '. Level ' + save.lvl + '.'], null, showArea);
       });
-      root.querySelector('.rpg-x').focus({ preventScroll: true });
     }
     function close() {
       if (window.MeridianMusic) MeridianMusic.stop();

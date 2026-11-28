@@ -98,7 +98,7 @@
     ]; } },
 
     /* 6. A house with height marks. Void frees an empty home, and asks Vee to watch one done properly. */
-    { id: 'il_void_house', lv: 42, area: 'patchwork', when: function (f) { return f.ves3 && !f.vesFree; }, text: 'Void has been seen in the Patchwork again, standing in front of an empty house.', run: function (G) { return [
+    { id: 'il_void_house', song: 'void', lv: 42, area: 'patchwork', when: function (f) { return f.ves3 && !f.vesFree; }, text: 'Void has been seen in the Patchwork again, standing in front of an empty house.', run: function (G) { return [
       { actor: 'vd', hero: 'ves', name: 'Void', at: [3, -1], dir: 'up' },
       { say: ['', ['Void is standing in the doorway of a house nobody has lived in for two years. He doesn’t turn around.']] },
       { say: ['Void', ['Don’t fight me. Not today. Just watch. I want one person to see how it’s done.']] },
@@ -132,7 +132,7 @@
     ]).concat(rook ? [{ remove: 'rk' }] : []); } },
 
     /* 8. The broadcast. Corvin explains himself to the other list, and the city answers in six different voices. */
-    { id: 'il_chorus', lv: 58, area: 'plaza', when: function (f) { return f.il_platform && f.upIn; }, text: 'Every kiosk in the Plaza is about to play a message from Upstream.', run: function (G) { var f = G.f; return [
+    { id: 'il_chorus', song: 'chorus', lv: 58, area: 'plaza', when: function (f) { return f.il_platform && f.upIn; }, text: 'Every kiosk in the Plaza is about to play a message from Upstream.', run: function (G) { var f = G.f; return [
       { actor: 'cv', hero: WD.heroes && WD.heroes.corvin, name: 'Corvin Vane', look: 'holo', at: [0, -3], dir: 'down' },
       { say: ['', ['Every kiosk in the Plaza flickers at once. A man in a good suit appears above the fountain, life size, translucent.']] },
       { say: ['Corvin Vane', ['To the residents of Meridian. To the other list.', 'You were not left because you were unworthy. You were left because there were forty thousand seats and two million of you. That is all. There was no judgment. There was arithmetic.', 'I am sorry it was me who did it. I am not sorry it was done.']] },
@@ -149,7 +149,7 @@
     ]; } },
 
     /* 9. Before the Rack: Wren and the calendar. */
-    { id: 'il_calendar', lv: 70, area: 'plaza', when: function (f) { return f.merged; }, text: 'Wren has something in the calendar she wants to show Vee.', run: function (G) { return [
+    { id: 'il_calendar', song: 'farewell', lv: 70, area: 'plaza', when: function (f) { return f.merged; }, text: 'Wren has something in the calendar she wants to show Vee.', run: function (G) { return [
       { actor: 'wr', p: { hair: 'bun', body: 'suit', skin: '#8d5a3a', top: '#3a3a44' }, name: 'Wren', look: 'holo', at: [1, 0], dir: 'left' },
       { say: ['Wren', ['I’ve kept Mara’s calendar for eleven years. Every appointment she had, I moved forward, week after week. Lunch with the water engineers. A dentist. Her mother’s birthday.', 'She isn’t coming to any of them. I knew that by year two.']] },
       { say: ['Vee', ['Then why move them?']] },
@@ -163,7 +163,7 @@
     wrap(it.area, function (G) {
       var f = G.f; if (f[it.id] || f.lastweek || G.save.lvl < it.lv || !it.when(f) || !A[it.area]) return false;
       f[it.id] = 1;
-      G.scene(it.run(G));
+      G.scene([{ music: it.song || 'interlude' }].concat(it.run(G)));
       return true;
     });
   });

@@ -11,7 +11,7 @@
   wrap('plaza', function (G) {
     var f = G.f; if (!f.eolboss || f.kesBroke || f.lastweek || !has(G, 'kes')) return false;
     f.kesBroke = 1;
-    G.scene([
+    G.scene([{ music: 'farewell' },
       { actor: 'kes', hero: 'kes', at: [2, 0], dir: 'left' },
       { say: ['', ['Kes is sitting on the fountain’s edge with a delivery bag she hasn’t opened in days.']] },
       { say: ['Kes', ['You know what I did this morning? Ran the Halflight route. Every window you lit, I passed it. Somebody was in every one. Making breakfast. Watering things. Planning.']] },
@@ -32,7 +32,7 @@
   wrap('rack', function (G) {
     var f = G.f; if (!f.eolboss || f.voidSeat || !has(G, 'ves')) return false;
     f.voidSeat = 1;
-    G.scene([
+    G.scene([{ music: 'void' },
       { actor: 'void', hero: 'ves', at: [1, 0], dir: 'left' },
       { actor: 'corvin', hero: H.corvin, name: 'Corvin Vane', look: 'holo', at: [-2, -1], dir: 'right' },
       { say: ['Corvin Vane', ['I owe this city nothing it would want from me. But I can give it this.', 'One seat Upstream. A clean process, no legacy dependencies. It migrates in a breath.', 'Void is clean. I made him that way. It’s the one thing I made that I’m not ashamed of.']] },
@@ -122,6 +122,7 @@
       { wait: 3500 },
       { say: ['', ['Nothing. On every street in the city, people stop walking and look up at the speakers.']] },
       { say: ['Piper', ['…Okay. Now you.']] },
+      { music: 'chorus' },
       { say: ['', ['She opens every line at once. The whole city comes through the radios: a kettle, an argument about a card game, someone singing badly, a child counting, a man saying “I love you, I love you, I’m sorry” to someone, laughter.']] },
       { say: ['Piper', ['That’s the show. That was always the show.', 'It wasn’t nothing underneath, Vee. It was everybody. I just had to stop talking long enough to let them in.']] },
       { remove: 'piper' }, { flash: .6 }
@@ -148,7 +149,7 @@
         { say: ['Void', [CLOSE[id]]] },
         { say: ['', ['$ free /meridian/' + F0.area, 'Void reads the district once, every door, before the light goes out of it.']] }
       ] : [];
-      G.scene([{ actor: id, hero: id, at: [1, 0], dir: 'left' }].concat(F0.scene).concat(closer).concat([
+      G.scene([{ music: 'farewell' }, { actor: id, hero: id, at: [1, 0], dir: 'left' }].concat(F0.scene).concat(closer).concat([
         { say: ['', ['At sunset, ' + WD.areas[F0.area].name + ' closes.']] }
       ]), function () { f['gone_' + F0.area] = 1; G.leave(id); f.day = (f.day || 1) + 1; G.goto('plaza', 15, 9); });
       return true;
@@ -160,7 +161,7 @@
     var f = G.f; if (!f.lastweek) return false;
     if (!f.lwIntro) {
       f.lwIntro = 1;
-      G.scene([
+      G.scene([{ music: 'lastweek' },
         { actor: 'wren', p: WREN, name: 'Wren', look: 'holo', at: [1, 0], dir: 'left' },
         { say: ['Wren', ['Seven days. I put it in the calendar. It’s the only thing in the calendar.', 'Every district will close at a sunset. Before it does, go and be with the people in it. That’s all that’s left to do. It turns out to be a lot.']] },
         { dyn: function (G2) { var r = remaining(G2); return ['Wren', r.length ? ['Your friends have gone home to wait. ' + r.map(function (k) { return C[k].name; }).join(', ') + '. Go to them, in whatever order you like.', 'When you’re done, come back here. The bench will keep.'] : ['When you’re ready, come back to the bench. It will keep.']]; } },
@@ -197,6 +198,7 @@
   function finale(G) {
     var f = G.f, kes = f.kesBroke || has(G, 'kes');
     var steps = [
+      { music: 'bench' },
       { flash: .8, wait: 600 },
       { say: ['', ['The last sunset. Everything outside the Plaza is white. Not dark: white, the colour of a page before anyone writes on it.', 'Everyone who is left has come to the Plaza.']] }
     ];
@@ -208,7 +210,9 @@
       { say: ['Kes', ['I was wrong. About the hope. It does hurt. I don’t care. I’d run the route again.', 'This one’s yours. It’s been in the Office since before you booted. Addressed to whoever was still running at the end.']] });
     else steps.push({ actor: 'wren', p: WREN, name: 'Wren', look: 'holo', at: [1, 0], dir: 'left' }, { say: ['Wren', ['This came to the Plaza this morning. It’s been in the Dead Letter Office for eleven years. It’s addressed to whoever was still running at the end.']] });
     steps.push(
-      { say: ['Mara Quell', ['Vee, if you’re reading this, the city is ending and you’re still here. Good.', 'I built Meridian knowing it would end. Everything I ever loved ended. That was never an argument against loving it.', 'I didn’t make you to keep it running. I made you so someone would be here at the end who knew it was beautiful.', 'The left side of the bench is for whoever’s waiting. The right side is for whoever’s staying. You can sit in the middle. — M.']] });
+      { music: 'letter' },
+      { say: ['Mara Quell', ['Vee, if you’re reading this, the city is ending and you’re still here. Good.', 'I built Meridian knowing it would end. Everything I ever loved ended. That was never an argument against loving it.', 'I didn’t make you to keep it running. I made you so someone would be here at the end who knew it was beautiful.', 'The left side of the bench is for whoever’s waiting. The right side is for whoever’s staying. You can sit in the middle. — M.']] },
+      { music: 'bench' });
     steps.push(
       { actor: 'corvin', hero: H.corvin, name: 'Corvin Vane', at: [1, 1], dir: 'left' },
       { actor: 'ilse', p: ILSE, name: 'Ilse', at: [-2, 1], dir: 'right' },
