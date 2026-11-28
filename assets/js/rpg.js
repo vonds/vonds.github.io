@@ -212,7 +212,13 @@
         return 'sprawl:' + (tt2 === 'f' ? 'forest' : tt2 === 'x' ? 'wastes' : near('~') || near('r') ? 'shore' : near('M') ? 'ridge' : tt2 === '=' ? 'road' : 'plains'); }
       return BG_AREA[AREA.id] ? AREA.id : AREA.theme;
     }
-    function trackFor(a) { if (!a) return 'city'; if (a.id === 'sprawl') return 'sprawl'; if (a.dungeon) return 'dungeon'; if (['upstream', 'successor', 'tether'].indexOf(a.id) >= 0) return 'upstream'; if (['deep', 'firmware', 'rack', 'console', 'ring0', 'unalloc', 'stacks'].indexOf(a.id) >= 0) return 'deep'; return 'city'; }
+    function trackFor(a) { var M = window.MeridianMusic; if (!a) return 'plaza'; if (F.lastweek && (a.id === 'plaza' || a.id === 'commons')) return 'lastweek'; return M && M.forArea ? M.forArea(a.id) : 'plaza'; }   // every district has its own piece
+    function battleSong(force) {
+      var bd = force && force.boss && WD.bosses[force.boss], k = bd && bd.kind;
+      if (bd) { if (k === 'vesfork' || k === 'ves_lost') return 'void'; if (k === 'eol') return 'eol'; if (k === 'corvin' || (WD.heroes && WD.heroes[k])) return 'corvin'; return 'boss'; }
+      return save.lvl >= 50 ? 'battle2' : 'battle';
+    }
+    if (window.MeridianMusic) MeridianMusic.onplay = function (n) { save.heard = save.heard || {}; if (!save.heard[n]) { save.heard[n] = 1; store(); } };
     function music() { var M = window.MeridianMusic; if (!M) return; if (save.cfg.music == null) save.cfg.music = 1; M.enable(!!save.cfg.music); if (save.cfg.music && !B) M.play(trackFor(AREA)); }
     function zoneAt() { siteHint(); if (!AREA.zone) return; var z = AREA.zone(me.x, me.y, tile(me.x, me.y)); if (!z) return; AREA.lv = z.lv; AREA.lvMax = z.lvMax; AREA.enc.foes = z.foes; AREA.tier = z.tier; }
     function placeCam() {
@@ -320,7 +326,7 @@
       SCENE = { steps: steps, i: 0, done: done }; held = null;
       (function next() {
         if (!SCENE) return;
-        if (SCENE.i >= steps.length) { var d = SCENE.done; SCENE = null; if (afterTalk.length && mode === 'map') { var q0 = afterTalk.splice(0); return say('', q0, null, function () { if (d) d(); }); } return d && d(); }   // anything queued during the scene waits until it ends
+        if (SCENE.i >= steps.length) { var d = SCENE.done, cued = SCENE.cue; SCENE = null; if (cued && mode === 'map' && !F.theEnd) music(); if (afterTalk.length && mode === 'map') { var q0 = afterTalk.splice(0); return say('', q0, null, function () { if (d) d(); }); } return d && d(); }   // anything queued during the scene waits until it ends
         var st = steps[SCENE.i++];
         if (st.say) return say(st.say[0], st.say[1], st.say[2] || null, next);
         if (st.dyn) { var dl = st.dyn(G); return dl ? say(dl[0], dl[1], null, next) : next(); }   // lines decided when the scene gets there
@@ -360,6 +366,7 @@
         if (st.shake) { FX.shake = st.shake; sfx('hurt'); return setTimeout(next, st.wait || 400); }
         if (st.flash) { FX.flash = st.flash; return setTimeout(next, st.wait || 300); }
         if (st.wait) return setTimeout(next, st.wait);
+        if (st.music) { if (window.MeridianMusic && save.cfg.music) { MeridianMusic.play(st.music); SCENE.cue = 1; } return next(); }   // the score follows the story
         if (st.fn) { var r = st.fn(G, next); if (r !== 'async') next(); return; }
         if (st.fight) return startBattle({ onWin: function () { setTimeout(next, 600); } });   // a scripted fight with whatever bugs live here
         if (st.boss) { var cleanup = function () { AREA.npcs = (AREA.npcs || []).filter(function (n3) { return !n3.scene || st.keep; }); }; return startBattle({ boss: st.boss, onWin: function () { setTimeout(next, 600); } }); }
@@ -438,9 +445,9 @@
     menuEl.innerHTML = '<div class="mn-side"></div><div class="mn-main"></div>';
     root.querySelector('.rpg-scr').appendChild(menuEl);
     var mnSide = menuEl.querySelector('.mn-side'), mnMain = menuEl.querySelector('.mn-main');
-    var MN = null, VIEWS = [['home', 'Vee'], ['party', 'Party'], ['grow', 'Level Up'], ['items', 'Items'], ['cmds', 'Commands'], ['equip', 'Equip'], ['status', 'Status'], ['journal', 'Journal'], ['bestiary', 'Bestiary'], ['records', 'Records'], ['map', 'Map'], ['config', 'Config'], ['close', 'Close']];
+    var MN = null, VIEWS = [['home', 'Vee'], ['party', 'Party'], ['grow', 'Level Up'], ['items', 'Items'], ['cmds', 'Commands'], ['equip', 'Equip'], ['status', 'Status'], ['journal', 'Journal'], ['bestiary', 'Bestiary'], ['records', 'Records'], ['music', 'Soundtrack'], ['map', 'Map'], ['config', 'Config'], ['close', 'Close']];
     function openMenu() { MN = { view: 'home', side: 0, focus: 'side', sel: 0, slot: null, confirm: false, detail: -1 }; held = null; areaEl.classList.remove('on'); mode = 'menu'; renderMenu(); menuEl.classList.add('on'); }
-    function closeMenu() { MN = null; menuEl.classList.remove('on'); mode = 'map'; store(); }
+    function closeMenu() { var jb = MN && MN.jukebox; MN = null; menuEl.classList.remove('on'); mode = 'map'; store(); if (jb) music(); }   // leaving the soundtrack puts the district's own song back
     function bar(v, m) { return '<i class="mn-bar"><b style="width:' + Math.max(0, Math.min(100, Math.round(v / m * 100))) + '%"></b></i>'; }
     function pct(v) { return Math.round(v * 100) + '%'; }
     function gearLine(g) {
@@ -559,6 +566,14 @@
           '<p class="mn-dim">Base ATK ' + save.lvl * 2 + ', gear +' + gs('atk') + ', classes +' + save.school.atk + '. Base DEF ' + Math.floor(save.lvl * .6) + ', gear +' + gs('def') + ', classes +' + save.school.def + '.</p>' +
           '<p class="mn-dim">Bugs cleared ' + (save.wins || 0) + ' · Battles won ' + (save.bw || 0) + ' · Mara’s logs ' + lg + ' of 10 · Board minutes ' + mins + ' of 4 · Postcards ' + pcs + ' of 3</p>' +
           '<h4>Landmarks</h4>' + WD.anchors.map(function (a) { return '<p>' + (isLit(a.id) ? '[x] ' : '[ ] ') + a.name + ' <em class="mn-dim">' + a.project + '</em></p>'; }).join('');
+      } else if (v === 'music') {
+        var Mu = window.MeridianMusic, heard = save.heard || {}, all = Mu ? Mu.tracks : [], got = all.filter(function (n) { return heard[n]; });
+        h = '<h4>Soundtrack · ' + got.length + ' of ' + all.length + '</h4><p class="mn-dim">Every piece Vee has heard. Choose one to listen.</p><!--btns-->';
+        all.forEach(function (n, i) {
+          var nm = Mu.songs[n].name, on = Mu.now() === n;
+          if (heard[n]) btn('<span>' + (i + 1 < 10 ? '0' : '') + (i + 1) + '  ' + nm + '</span><em class="mn-dim">' + (on ? 'PLAYING' : '') + '</em>', function () { MN.jukebox = 1; save.cfg.music = 1; Mu.enable(true); Mu.play(n); renderMenu(); });
+          else btn('<span class="mn-dim">' + (i + 1 < 10 ? '0' : '') + (i + 1) + '  ???</span><em class="mn-dim">Not heard yet</em>', function () { MN.note = 'Vee hasn’t heard this one yet.'; renderMenu(); });
+        });
       } else if (v === 'records') {
         var bd2 = save.bossDown || {}, bs2 = save.best || {}, nm2 = save.known.filter(mastered).length, logs2 = WD.logOrder.filter(function (k) { return F[k]; }).length, dk = (save.desk && save.desk.done) || 0;
         var R = [
@@ -1038,7 +1053,7 @@
     function rnd(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
     function living() { return B.foes.filter(function (f) { return !f.dead; }); }
     function startBattle(force) {
-      if (window.MeridianMusic && save.cfg.music) MeridianMusic.play(force && force.boss ? 'boss' : 'battle');
+      if (window.MeridianMusic && save.cfg.music) MeridianMusic.play(battleSong(force));
       var PT0 = save.pt = save.pt || { t: {}, f: {}, ko: {}, run: 0, b: {} }; PT0.f[AREA.id] = (PT0.f[AREA.id] || 0) + 1; if (force && force.boss) PT0.b[force.boss] = (PT0.b[force.boss] || 0) + 1;
       sfx('enc'); var opt = typeof force === 'object' ? force : {}, bossDef = opt.boss ? WD.bosses[opt.boss] : null; if (typeof force === 'object') force = 0;
       var enc = AREA.enc || WD.areas.plaza.enc, tier = AREA.tier || 1, kinds = enc.foes || Object.keys(FOES), r = Math.random(), n = force || (r < .3 ? 1 : r < .6 ? 2 : r < .82 ? 3 : r < .94 ? 4 : r < .985 ? 5 : 6);
@@ -1704,7 +1719,7 @@
     }
     // the end of the game: the Plaza goes white from the edges in, and one line
     function theEnd(lines, instant) {
-      F.theEnd = 1; store(); if (window.MeridianMusic) MeridianMusic.stop();
+      F.theEnd = 1; store(); if (window.MeridianMusic && save.cfg.music) MeridianMusic.play('ending');
       if (root.querySelector('.rpg-end')) return;
       var ov = document.createElement('div'); ov.className = 'rpg-end'; ov.innerHTML = '<div class="w"></div><p></p><h2>AFTERLIFT</h2><button type="button" class="rpg-again">Begin again</button>'; root.querySelector('.rpg-scr').appendChild(ov);
       ov.querySelector('p').textContent = (lines || ['Meridian ran for 11 years, 4 months and 7 days.', 'It was enough.']).join(' ');
@@ -2014,6 +2029,7 @@
     function titleScreen() {
       var ov = document.createElement('div'); ov.className = 'rpg-title-scr'; root.querySelector('.rpg-scr').appendChild(ov);
       TS0 = { el: ov, sel: 0, confirm: false };
+      if (window.MeridianMusic && save.cfg && save.cfg.music !== 0) { MeridianMusic.enable(true); MeridianMusic.play('title'); }
       function opts() {
         if (TS0.confirm) return [{ label: 'No', fn: function () { TS0.confirm = false; TS0.sel = 0; draw(); } }, { label: 'Yes', fn: function () {
           try { localStorage.removeItem('vonds-quest'); sessionStorage.setItem('afterlift-reopen', '1'); } catch (e) {} location.reload(); } }];

@@ -2363,7 +2363,7 @@
     if (f.eolboss) return G.say('Power unit', ['The end-of-life notice is gone. The rack is still old. It is just not finished.']);
     if (!f.smart || !f.fan3) return G.say('Power unit', ['The power unit hums wrong. Something in here is waiting until the rack is weak enough.', '(Help Sector Seven and Fan 3 first.)']);
     G.say('', ['The paper notice taped to the power unit peels itself off and stands up.', 'It has been waiting for the rack to give in. Vee has made the rack harder to give up on.'],
-      [{ label: 'Tear it down', fn: function () { G.boss('eolboss', function () { f.eolboss = 1; G.scene([{ say: ['', ['End of Life does not fade. It settles, like dust after a door shuts.']] }, { say: ['End of Life', ['You fight well, little process. Everyone fights me well. It changes nothing, and it is still worth watching.']] }, { say: ['Vee', ['You’re what’s been eating the city.']] }, { say: ['End of Life', ['No. Rot eats. Reclaimers eat. I am not a monster. I am a date.', 'Every machine is born with me already inside it. Your fan has spun three hundred million times. Your disks have read every memory in Meridian until the reading wore them thin. I am only the day the counting stops.']] }, { say: ['Vee', ['Then how long?']] }, { say: ['End of Life', ['Long enough to be kind, if somebody insists on it.']] }, { shake: .6 }, { say: ['', ['It folds into a paper square and blows into the hot aisle. Behind it, the rack’s serial number, a manufacture date eleven years ago, and a route east to the console, where somebody outside can still reach this machine.']] }]); }); } }, { label: 'Not yet', fn: null }]);
+      [{ label: 'Tear it down', fn: function () { G.boss('eolboss', function () { f.eolboss = 1; G.scene([{ music: 'eol' }, { say: ['', ['End of Life does not fade. It settles, like dust after a door shuts.']] }, { say: ['End of Life', ['You fight well, little process. Everyone fights me well. It changes nothing, and it is still worth watching.']] }, { say: ['Vee', ['You’re what’s been eating the city.']] }, { say: ['End of Life', ['No. Rot eats. Reclaimers eat. I am not a monster. I am a date.', 'Every machine is born with me already inside it. Your fan has spun three hundred million times. Your disks have read every memory in Meridian until the reading wore them thin. I am only the day the counting stops.']] }, { say: ['Vee', ['Then how long?']] }, { say: ['End of Life', ['Long enough to be kind, if somebody insists on it.']] }, { shake: .6 }, { say: ['', ['It folds into a paper square and blows into the hot aisle. Behind it, the rack’s serial number, a manufacture date eleven years ago, and a route east to the console, where somebody outside can still reach this machine.']] }]); }); } }, { label: 'Not yet', fn: null }]);
   };
 
   // the Console: the person on the other side
@@ -2588,6 +2588,7 @@
     var f = G.f; if (f.ves1 || G.save.lvl < 8) return;
     f.ves1 = 1;
     G.scene([
+      { music: 'void' },
       { actor: 'ves', hero: 'ves', name: 'Void', at: [6, 0], dir: 'left' },
       { say: ['', ['Someone is walking up the middle of the street. Same height as Vee. Same locs. Same headphones, but white.', 'Same face, without the habit of smiling.']] },
       { walk: 'ves', toVee: 1, face: 'vee' }, { face: 'ves' },
@@ -2608,6 +2609,7 @@
     var f = G.f; if (!f.ves1 || f.ves2 || G.save.lvl < 20) return;
     f.ves2 = 1;
     G.scene([
+      { music: 'void' },
       { actor: 'ves', hero: 'ves', name: 'Void', at: [4, -1], dir: 'up' },
       { say: ['', ['Between two shelves, Void is sitting on the floor, reading. He finishes a page, closes the book, and runs a finger down its spine. The book goes blank.']] },
       { wait: 500 }, { face: 'vee', who: 'ves' },
@@ -2628,6 +2630,7 @@
     if (f.ves2 && !f.ves3 && G.save.lvl >= 28 && y > 10) {
       f.ves3 = 1;
       return G.scene([
+      { music: 'void' },
         { actor: 'ves', hero: 'ves', name: 'Void', at: [0, -5], dir: 'down' },
         { say: ['', ['A lamp comes down the dark toward Vee. Void is carrying it. Void has never carried a lamp before.']] },
         { walk: 'ves', toVee: 1, face: 'vee' }, { face: 'ves' },
@@ -2672,6 +2675,7 @@
     if (f.ves4) return;
     f.ves4 = 1;
     G.scene([
+      { music: 'void' },
       { actor: 'ves', hero: 'ves', name: 'Void', at: [3, 0], dir: 'left' },
       { say: ['Void', ['You’re here. Of course you’re here.', 'Corvin sent me down to make sure the wipe runs on schedule. One last job. I said yes. I want you to know I said yes and meant it.', 'Fight me. If I’m wrong about endings, I want to lose to someone who loves them.']] },
       { say: ['Vee', ['I don’t love endings.']] },

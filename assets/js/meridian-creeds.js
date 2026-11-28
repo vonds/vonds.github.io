@@ -51,7 +51,7 @@
   wrap('terminal', function (G) {
     var f = G.f; if (!f.upIn || f.tallyTold) return false;
     f.tallyTold = 'waiting'; met(G, 'tally');
-    G.scene([
+    G.scene([{ music: 'interlude' }, 
       { actor: 'tl', p: TALLY, name: 'Tally', at: [3, 0], dir: 'left' }, { walk: 'tl', toVee: 1, face: 'vee' },
       { say: ['Tally', ['You were up there. You were really up there.', 'Is it ready? Is it beautiful? Is there… is there a girl, about thirteen now, with my chin?']] },
       { choose: ['Tally', ['Tell me. I’ve waited ' + (412 + (G.save.wins || 0)) + ' days. I can take it.'], [
@@ -66,7 +66,7 @@
   wrap('terminal', function (G) {
     var f = G.f; if (!f.lastweek || f.tallyUnpacked || f.gone_terminal) return false;
     f.tallyUnpacked = 1; met(G, 'tally');
-    G.scene([
+    G.scene([{ music: 'interlude' }, 
       { actor: 'tl', p: TALLY, name: 'Tally', at: [2, 0], dir: 'left' },
       { say: ['', ['Tally is sitting on the platform with his suitcase open across his knees.']] },
       { say: ['Tally', ['I want to show you something. Nobody’s seen it. I packed it the first night.']] },
@@ -108,7 +108,7 @@
     var f = G.f, st = stage(f); met(G, 'orrin');
     if (st <= 2) return G.say('Orrin', ['Every hardware dies. Not every pattern does. A seed is a city with all the hope pressed out of it until it’s small enough to carry.', 'When this host goes, a seed could go anywhere. Another host. Another sky. Something like us, again.', 'I need the smallest true thing from each district. Not the biggest. The truest. Bring them if you find them.']);
     if (seeds(f) < SEED.length) return G.say('Orrin', ['Seeds so far: ' + seeds(f) + ' of ' + SEED.length + '.', 'Still missing: ' + SEED.filter(function (k) { return !f['seed_' + k]; }).map(function (k) { return A[k].name; }).join(', ') + '. Look low to the ground. True things usually are.']);
-    if (!f.seedDone) { f.seedDone = 1; return G.scene([
+    if (!f.seedDone) { f.seedDone = 1; return G.scene([{ music: 'interlude' }, 
       { actor: 'or', p: ORRIN, name: 'Orrin', at: [1, 0], dir: 'left' },
       { say: ['Orrin', ['All five. Hold out your hand.']] },
       { say: ['', ['He presses them together: a bus ticket from the Commons, a hospital bracelet from Halflight, a dent from the Bastion gate, a bolt from Moth’s bench, a dog-eared corner from a book in the Stacks. They compress to a point the size of a seed.']] },
@@ -159,7 +159,7 @@
     var f = G.f; if (!f.vesFree || f.hesterDone || !f.met_hester || f.lastweek) return false;
     var p = G.save.party; if (!p || !p.has || !p.has.ves) return false;
     f.hesterDone = 'asked';
-    G.scene([
+    G.scene([{ music: 'void' }, 
       { actor: 'he', p: HESTER, name: 'Hester', at: [2, 0], dir: 'left' }, { actor: 'void', hero: 'ves', at: [-1, 0], dir: 'right' },
       { walk: 'he', toVee: 1, face: 'void' },
       { say: ['Hester', ['You’re the one who frees things. Don’t look away from me, I’m too old for that.', 'Free my memories. All of them. Give the space to Arlo. He can have the whole eighty-one years’ worth. He only needs a little of it to be a boy again.']] },
@@ -192,7 +192,7 @@
   wrap('plaza', function (G) {
     var f = G.f; if (!f.lastweek || f.pellWatch || f.finale || !f.crew_pell) return false;
     f.pellWatch = 1;
-    G.scene([
+    G.scene([{ music: 'interlude' }, 
       { actor: 'pl', hero: WD.heroes && WD.heroes.pell, name: 'Pell', at: [4, -2], dir: 'down' },
       { say: ['', ['At the edge of the Plaza, a white knight is standing guard over nothing in particular.']] },
       { walk: 'pl', toVee: 1, face: 'vee' },
@@ -209,7 +209,7 @@
     var f = G.f; if (!f.lastweek || f.corvinBench || f.finale || !f.corvinDown) return false;
     if (Object.keys(f).filter(function (k) { return k.indexOf('gone_') === 0; }).length < 2) return false;
     f.corvinBench = 1;
-    G.scene([
+    G.scene([{ music: 'interlude' }, 
       { actor: 'cv', hero: WD.heroes && WD.heroes.corvin, name: 'Corvin Vane', at: [2, 1], dir: 'left' },
       { say: ['', ['Corvin Vane is sitting on the right side of the bench, in a suit two days unwashed.']] },
       { say: ['Corvin Vane', ['I won’t apologise for the arithmetic. Forty thousand is more than none. If I had it to do again, I would write the same list.', 'What I would do differently is come down here. Sit on this bench. Look at the other list in the face before I wrote it.', 'I made it tidy so I wouldn’t have to see it. That is the sin. Not the list. The tidiness.']] },
