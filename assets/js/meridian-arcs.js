@@ -18,7 +18,7 @@
   B.arc_ostrava = { kind: 'ostrava', name: 'Captain Ostrava', lv: 26, hp: 2600, atk: [46, 60], xp: 4200, move: 'files Rook’s desertion with the flat of her blade', sc: 1 };
   B.arc_purge = { kind: 'rogue_gc', name: 'The Purge', lv: 28, hp: 2900, atk: [52, 66], xp: 5200, move: 'decides a shelf of records was never needed', sc: 4 };
   B.arc_skybox = { kind: 'hashcoll', name: 'The Skybox', lv: 24, hp: 2300, atk: [40, 52], xp: 3400, move: 'paints over a star', sc: 4 };
-  B.arc_backdoor = { kind: 'ves_lost', name: 'Ves (backdoored)', lv: 44, hp: 4200, atk: [92, 112], xp: 22000, move: 'runs Corvin’s last instruction through Ves’s hands', sc: 1 };
+  B.arc_backdoor = { kind: 'ves_lost', name: 'Void (backdoored)', lv: 44, hp: 4200, atk: [92, 112], xp: 22000, move: 'runs Corvin’s last instruction through Void’s hands', sc: 1 };
   WD.bossMech.arc_dispatch = { counter: 3, status: ['slow'] };
   WD.bossMech.arc_fever = { status: ['psn'], phase: 1 };
   WD.bossMech.arc_silencer = { status: ['sil'], firewall: 1 };
@@ -28,7 +28,7 @@
   WD.bossMech.arc_skybox = { status: ['daze'], summon: ['moth', 'moth'] };
   WD.bossMech.arc_backdoor = { counter: 2, phase: 1, firewall: 1, status: ['sil', 'daze'] };
   WD.bossStart = WD.bossStart || {};
-  WD.bossStart.arc_backdoor = function (G, foe) { if (!G.f.vesTalk) return null; foe.hp = Math.round(foe.hp * .6); return 'Vee keeps talking through the whole fight. Some of it gets through: Ves’s hands keep hesitating. (The backdoor starts at 60% HP.)'; };
+  WD.bossStart.arc_backdoor = function (G, foe) { if (!G.f.vesTalk) return null; foe.hp = Math.round(foe.hp * .6); return 'Vee keeps talking through the whole fight. Some of it gets through: Void’s hands keep hesitating. (The backdoor starts at 60% HP.)'; };
   WD.bossStart.arc_fever = function (G, foe) { if (!G.f.odessaVee) return null; foe.exposed = 99; return 'The fever is inside Vee now, which means Vee knows exactly where it is. It takes extra damage the whole fight.'; };
 
   var ARCS = {
@@ -147,22 +147,22 @@
       { say: ['Juni', ['I have one million more questions. Most of them are about these stars. Good.']] },
       { say: ['', ['Juni’s story is settled. Juni learns SUPERNOVA: a huge hit to every bug.']] }
     ]; } },
-    ves: { area: 'anchor', lv: 42, hint: 'Take Ves to the Anchor, level 42 or higher.', story: 'Backdoor', scene: function (G) { return [
+    ves: { area: 'anchor', lv: 42, hint: 'Take Void to the Anchor, level 42 or higher.', story: 'Backdoor', scene: function (G) { return [
       { actor: 'ves', hero: 'ves', at: [1, 0], dir: 'left' },
-      { say: ['Ves', ['Vee. Something’s wrong with my hands.', 'There’s a line in me I didn’t write. Corvin left it. A trigger: when I reach the Anchor, I finish the job.']] },
+      { say: ['Void', ['Vee. Something’s wrong with my hands.', 'There’s a line in me I didn’t write. Corvin left it. A trigger: when I reach the Anchor, I finish the job.']] },
       { shake: .6 }, { flash: .5 },
       { remove: 'ves' },
-      { actor: 'ves_lost', hero: 'ves_lost', name: 'Ves', at: [1, 0], dir: 'left' },
-      { say: ['Ves', ['RECLAIM 1205. RECLAIM 1205.', '…run, Vee… RECLAIM…']] },
+      { actor: 'ves_lost', hero: 'ves_lost', name: 'Void', at: [1, 0], dir: 'left' },
+      { say: ['Void', ['RECLAIM 1205. RECLAIM 1205.', '…run, Vee… RECLAIM…']] },
       { choose: ['', ['Vee could fight his way through. Or keep talking, and hope the line Corvin wrote is quieter than he is.'], [
-        { label: 'Talk him down.', fn: function (G) { G.f.vesTalk = 1; }, then: [{ say: ['Vee', ['Ves. Left foot, right foot. You copied that from me. Copy this too: you don’t have to run what he wrote.']] }, { say: ['Ves', ['RECLAIM… re… keep. Keep talking. Don’t stop talking.']] }] },
-        { label: 'Hold him off.', then: [{ say: ['Vee', ['Hold on, Ves. I’m going to hit you until he lets go.']] }] }]] },
+        { label: 'Talk him down.', fn: function (G) { G.f.vesTalk = 1; }, then: [{ say: ['Vee', ['Void. Left foot, right foot. You copied that from me. Copy this too: you don’t have to run what he wrote.']] }, { say: ['Void', ['RECLAIM… re… keep. Keep talking. Don’t stop talking.']] }] },
+        { label: 'Hold him off.', then: [{ say: ['Vee', ['Hold on, Void. I’m going to hit you until he lets go.']] }] }]] },
       { boss: 'arc_backdoor' },
       { remove: 'ves_lost' },
       { actor: 'ves', hero: 'ves', at: [1, 0], dir: 'left' },
-      { say: ['Ves', ['…it’s gone. You found the line and you didn’t delete it. You commented it out.', 'So it’s still in me. Just not running.', 'That’s us, isn’t it. All the things Corvin wrote in us. Still there. Not running.']] },
-      { say: ['Ves', ['Next time someone tells me to end a thing, I’ll ask nicely first.', 'SIGTERM. Not SIGKILL. Give it a chance to save its work.']] },
-      { say: ['', ['Ves’s story is settled. Ves learns KILL -15: ends a weakened bug, or takes a fifth off a boss.']] }
+      { say: ['Void', ['…it’s gone. You found the line and you didn’t delete it. You commented it out.', 'So it’s still in me. Just not running.', 'That’s us, isn’t it. All the things Corvin wrote in us. Still there. Not running.']] },
+      { say: ['Void', ['Next time someone tells me to end a thing, I’ll ask nicely first.', 'SIGTERM. Not SIGKILL. Give it a chance to save its work.']] },
+      { say: ['', ['Void’s story is settled. Void learns KILL -15: ends a weakened bug, or takes a fifth off a boss.']] }
     ]; } }
   };
   WD.arcs = ARCS;
@@ -195,7 +195,7 @@
     if (has('rook')) L.push(f.arc_rook ? 'Rook stands at the Bastion gate, guarding the right side. Captain Ostrava visits twice a year to inspect him. She never finds anything wrong, and never says so.' : 'Rook still opens the Bastion gate every morning, for whoever is still here. Everyone is still here.');
     if (has('sable')) L.push(f.arc_sable ? (f.sableSelf ? 'Every night, Sable writes one lost birth record back from memory. She is on record three hundred and twelve. She expects to finish in nine years, and is not angry anymore.' : 'The Stacks are whole. Above Sable’s desk, half a poem about a lighthouse is pinned to the shelf. Visitors keep offering endings. She keeps every one.') : 'Sable is cataloguing the new host. She says it smells like fresh paper. It doesn’t smell like anything. She insists.');
     if (has('juni')) L.push(f.arc_juni ? 'Juni’s star catalogue has two cities in it now: every lit window, named, with notes. She has questions about all of them.' : 'Juni has found the edge of the new sky. She is choosing not to mention it.');
-    if (has('ves')) L.push(f.arc_ves ? (f.vesTalk ? 'Ves still carries Corvin’s line, commented out. Some nights Ves reads it, the way you’d read an old letter. Then goes to sleep.' : 'Ves walks left foot, right foot, and has started to whistle. Ves says it’s a bug. Nobody is fixing it.') : 'Ves walks the city with Vee’s face and a different smile. People have stopped mixing them up.');
+    if (has('ves')) L.push(f.arc_ves ? (f.vesTalk ? 'Void still carries Corvin’s line, commented out. Some nights Void reads it, the way you’d read an old letter. Then goes to sleep.' : 'Void walks left foot, right foot, and has started to whistle. Void says it’s a bug. Nobody is fixing it.') : 'Void walks the city with Vee’s face and a different smile. People have stopped mixing them up.');
     var crew = ['pell', 'dray', 'null', 'lux', 'gauge', 'acknak', 'morrow', 'kessler', 'halcyon', 'root'].filter(function (k) { return f['crew_' + k]; }).length;
     var NUM = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'];
     if (crew) L.push(crew === 10 ? 'All ten of the Continuity Crew came back down, one by one, out of the white. Nadia reads the Registry aloud on Sundays. Halcyon’s sister still keeps a light on, and now someone comes home to it.' : NUM[crew] + ' of the Continuity Crew came back down for good. The rest are still Upstream, waiting for someone to take the oath back. Someone will.');

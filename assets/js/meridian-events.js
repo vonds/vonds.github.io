@@ -18,8 +18,8 @@
     [function (f) { return f.reclaimed; }, 'Cross the Quiet to the Lift Terminal. Whatever is eating the city is there.', 'terminal'],
     [function (f) { return f.ending; }, 'The tether console is on. Decide what happens to it.', 'terminal'],
     [function (f, G) { return f.ves1 || G.save.lvl < 8; }, 'Someone with Vee’s face was seen in the Patchwork.', 'patchwork'],
-    [function (f, G) { return f.ves2 || G.save.lvl < 20; }, 'Ves is erasing books in the Stacks, below Cold Storage.', 'stacks'],
-    [function (f, G) { return f.ves3 || G.save.lvl < 28; }, 'Ves went down into the Deep, under the Undercroft.', 'deep'],
+    [function (f, G) { return f.ves2 || G.save.lvl < 20; }, 'Void is erasing books in the Stacks, below Cold Storage.', 'stacks'],
+    [function (f, G) { return f.ves3 || G.save.lvl < 28; }, 'Void went down into the Deep, under the Undercroft.', 'deep'],
     [function (f, G) { return f.rootprime || G.save.lvl < 36; }, 'Something in the Deep’s west room is wearing Vee’s name.', 'deep'],
     [function (f, G) { return f.watchdog || G.save.lvl < 44; }, 'The Board’s Watchdog guards the Anchor gate, past the Terminal.', 'anchor'],
     [function (f) { return f.ratchet || !f.watchdog; }, 'Climb the tether. Something at the top only lets things go up.', 'tether'],
@@ -28,10 +28,10 @@
     [function (f) { return f.corvinDown || !f.upIn; }, 'Three vouches. The Annex hall is open. Corvin is waiting.', 'upstream'],
     [function (f) { return f.sorter || !f.upIn; }, 'Stop the Sorter in the core of the Successor.', 'successor'],
     [function (f) { return f.merged || !f.upIn; }, 'Merge the lists at the Successor’s core.', 'successor'],
-    [function (f, G) { return f.vesFree || !f.ves3 || G.save.lvl < 76; }, 'Ves is in Firmware, below Ring 0. So is the wipe schedule.', 'firmware'],
+    [function (f, G) { return f.vesFree || !f.ves3 || G.save.lvl < 76; }, 'Void is in Firmware, below Ring 0. So is the wipe schedule.', 'firmware'],
     [function (f, G) { return f.hypervisor || G.save.lvl < 76 || !f.merged; }, 'Correct the Hypervisor in Firmware.', 'firmware'],
     [function (f, G) { return (f.smart && f.fan3 && f.eolboss) || G.save.lvl < 84 || !f.merged; }, 'The Rack is failing. Save the disk, the fan, and face End of Life.', 'rack'],
-    [function (f, G) { return f.kept || G.save.lvl < 90 || !f.merged; }, 'The Wipe has started early. Stop it at the Console.', 'console']
+    [function (f, G) { return f.lastweek || G.save.lvl < 90 || !f.merged; }, 'The Wipe has started early. Stop it at the Console.', 'console']
   ];
   WD.objective = function (G) {
     var f = G.f;

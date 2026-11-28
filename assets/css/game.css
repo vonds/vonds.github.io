@@ -370,3 +370,10 @@
 /* the current objective, top left of the map */
 .rpg-obj{position:absolute;left:2%;top:2.5%;max-width:62%;font-size:.62em;line-height:1.5;color:#e8e8f0;background:rgba(6,6,9,.78);border:1px solid #5a5a66;padding:5px 8px;pointer-events:none;opacity:0;transition:opacity .4s}
 .rpg-obj.on{opacity:1}.rpg-obj b{background:#e8e8f0;color:#000;padding:0 4px;margin-right:4px;font-weight:400}.rpg-obj i{display:block;font-style:normal;color:#9a9aa6;margin-top:2px}
+/* the end: white from the edges in, one line, the title */
+.rpg-end{position:absolute;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
+.rpg-end .w{position:absolute;inset:0;background:#fff;opacity:0;transition:opacity 5s ease;-webkit-mask:radial-gradient(circle at 50% 55%,transparent 0,transparent 0,#000 0);mask:radial-gradient(circle at 50% 55%,transparent 0,#000 0)}
+.rpg-end.on .w{opacity:1}
+.rpg-end p,.rpg-end h2{position:relative;color:#000;opacity:0;transition:opacity 3s;text-align:center;max-width:80%;line-height:1.8;font:400 10px/2.2 'Press Start 2P',ui-monospace,monospace}
+.rpg-end h2{font:400 18px/1.4 'Press Start 2P',ui-monospace,monospace;letter-spacing:.3em;margin-top:2em}
+.rpg-end.txt p,.rpg-end.ttl h2{opacity:1}
