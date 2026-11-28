@@ -377,3 +377,6 @@
 .rpg-end p,.rpg-end h2{position:relative;color:#000;opacity:0;transition:opacity 3s;text-align:center;max-width:80%;line-height:1.8;font:400 10px/2.2 'Press Start 2P',ui-monospace,monospace}
 .rpg-end h2{font:400 18px/1.4 'Press Start 2P',ui-monospace,monospace;letter-spacing:.3em;margin-top:2em}
 .rpg-end.txt p,.rpg-end.ttl h2{opacity:1}
+.rpg-end .rpg-again{position:relative;margin-top:3em;opacity:0;pointer-events:none;transition:opacity 3s;background:none;border:1px solid #000;color:#000;padding:.9em 1.4em;font:400 9px/1 'Press Start 2P',ui-monospace,monospace;cursor:pointer}
+.rpg-end.again .rpg-again{opacity:1;pointer-events:auto}
+.rpg-end .rpg-again:hover,.rpg-end .rpg-again:focus-visible{background:#000;color:#fff;outline:none}

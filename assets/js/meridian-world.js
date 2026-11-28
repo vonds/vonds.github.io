@@ -2315,7 +2315,7 @@
   GEAR.heatsink = { slot: 'acc', name: 'Fan 3’s Bearing', hp: 220, crit: .16, xp: .12, desc: 'Fan 3 kept spinning all year with no one to thank. It still spins in Vee’s pocket.' };
   GEAR.uid0 = { slot: 'weapon', name: 'uid=0', atk: 125, crit: .25, desc: 'Root. Vee never asked for it. He uses it to make sure nobody else gets it either.' };
   GEAR_FROM.push(['vmx', function (G) { return !!G.f.hypervisor; }, 'The Hypervisor’s privileges come loose and settle on Vee.'], ['heatsink', function (G) { return !!G.f.fan3; }, 'Fan 3 presses something small and round into Vee’s hand.'],
-    ['uid0', function (G) { return !!G.f.kept; }, 'The Operator’s prompt blinks once, then hands over root.']);
+    ['uid0', function (G) { return !!G.f.lastweek; }, 'The Operator’s prompt blinks once, then gives the city seven days.']);
 
   // the way down: a hatch in Ring 0 that only opens once there is one list and a host notice to read
   (function () { var r = A.ring0.map[5].split(''); r[9] = 's'; A.ring0.map[5] = r.join(''); })();
@@ -2404,7 +2404,7 @@
       if (f.merged && !sn.firmware) j.push('[ ] The host notice: look for a way down in Ring 0');
       if (sn.firmware) j.push((f.hypervisor ? '[x]' : '[ ]') + ' The Hypervisor (level 82)');
       if (sn.rack) { j.push((f.smart ? '[x]' : '[ ]') + ' Sector Seven'); j.push((f.fan3 ? '[x]' : '[ ]') + ' Fan 3'); j.push((f.eolboss ? '[x]' : '[ ]') + ' End of Life (level 90)'); }
-      if (sn.console) { j.push((f.wipe ? '[x]' : '[ ]') + ' The Wipe (level 100)'); j.push((f.kept ? '[x]' : '[ ]') + ' We are still here'); }
+      if (sn.console) { j.push((f.wipe ? '[x]' : '[ ]') + ' The Wipe (level 100)'); j.push((f.lastweek ? '[x]' : '[ ]') + ' We are still here: ask for time'); }
       return j; };
     var lio1 = TALK.lio; TALK.lio = function (G) { if (G.f.kept) return G.say('Lio', ['Mama’s here! She came down Thursday. Everybody moved Thursday, but you can’t tell. The bench is the same bench.', 'She sits on the good side. I let her.']); return lio1(G); };
   })();
@@ -2631,7 +2631,7 @@
         { actor: 'ves', hero: 'ves', name: 'Void', at: [0, -5], dir: 'down' },
         { say: ['', ['A lamp comes down the dark toward Vee. Void is carrying it. Void has never carried a lamp before.']] },
         { walk: 'ves', toVee: 1, face: 'vee' }, { face: 'ves' },
-        { say: ['Void', ['I read your logs. All of them. The bench, the kite, the nurse with three patients.', 'You fix everything. You never once let anything finish. Do you know what that’s called on a server? A leak.', 'Corvin wants to save four hundred and delete the rest. You want to save everyone and delete nothing. I think you’re both hoarders. He just has a smaller house.']] },
+        { say: ['Void', ['I read your logs. All of them. The bench, the kite, the nurse with three patients.', 'You fix everything. You never once let anything finish. Do you know what that’s called on a server? A leak.', 'Corvin saved forty thousand and would delete the rest. You want to save everyone and delete nothing. I think you’re both hoarders. He just has a smaller house.']] },
         { say: ['Vee', ['And you?']] },
         { say: ['Void', ['I think everything should be allowed to end. I think that’s the kind thing. Hit me with everything and tell me I’m wrong.']] },
         { flash: .4 }, { boss: 'ves3' },

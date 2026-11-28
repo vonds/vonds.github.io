@@ -33,6 +33,11 @@
     [function (f, G) { return (f.smart && f.fan3 && f.eolboss) || G.save.lvl < 84 || !f.merged; }, 'The Rack is failing. Save the disk, the fan, and face End of Life.', 'rack'],
     [function (f, G) { return f.lastweek || G.save.lvl < 90 || !f.merged; }, 'The Wipe has started early. Stop it at the Console.', 'console']
   ];
+  WD.storyWaiting = function (G) {   // every story step that's open is waiting on Vee's level
+    var f = G.f; if (f.lastweek || f.theEnd) return false;
+    for (var i = 0; i < LADDER.length; i++) if (!LADDER[i][0](f, G)) return false;
+    return !!nextArea(G) || G.save.lvl < 90;
+  };
   WD.objective = function (G) {
     var f = G.f;
     for (var i = 0; i < LADDER.length; i++) if (!LADDER[i][0](f, G)) return { text: LADDER[i][1], area: LADDER[i][2] };

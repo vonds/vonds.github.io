@@ -14,7 +14,12 @@
     }
     return a.spawn;
   }
-  function place(area, id, name, p, dx, dy) { if (!A[area]) return; var s = spot(area, dx, dy); A[area].npcs.push({ id: id, p: p, x: s[0], y: s[1], name: name, solid: 1 }); }
+  // placed by hand where each of them would be standing; they appear once the story has introduced them
+  var AT = { tally: [14, 7], amelie: [7, 11], gus: [4, 5], marguerite: [29, 12], orrin: [22, 15], hester: [19, 12], arlo: [20, 12] };
+  function place(area, id, name, p, dx, dy) {
+    if (!A[area]) return; var at = AT[id], row = at && A[area].map[at[1]], s = row && '.,='.indexOf(row.charAt(at[0])) >= 0 ? at : spot(area, dx, dy);
+    A[area].npcs.push({ id: id, p: p, x: s[0], y: s[1], name: name, solid: 1, still: 1, need: 'met_' + id, dir: id === 'tally' ? 'up' : 'down' });
+  }
   function met(G, id) { G.f['met_' + id] = 1; }
 
   var TALLY = { hair: 'slick', body: 'coat', skin: '#9a6a48', top: '#5a5a64', gray: 1 },
@@ -51,7 +56,7 @@
       { say: ['Tally', ['You were up there. You were really up there.', 'Is it ready? Is it beautiful? Is there… is there a girl, about thirteen now, with my chin?']] },
       { choose: ['Tally', ['Tell me. I’ve waited ' + (412 + (G.save.wins || 0)) + ' days. I can take it.'], [
         { label: 'It’s beautiful. It’s ready.', then: [{ say: ['Vee', ['It’s beautiful. There are gardens.']] }, { say: ['Tally', ['Gardens. She’d like gardens.']] }, { fn: function (G2) { G2.f.tallyTold = 'kind'; } }, { say: ['', ['Tally goes back to the platform smiling. Vee has never lied to anyone before. It weighs about what he expected.']] }] },
-        { label: 'It’s unfinished.', then: [{ say: ['Vee', ['It’s unfinished. Grey boxes. Placeholder trees. Four hundred people in a city built for millions.']] }, { wait: 900 }, { say: ['Tally', ['…Then they’ll need hands. Won’t they.', 'Don’t look at me like that. I know what you’re telling me. I’m just not going to hear it yet.']] }, { fn: function (G2) { G2.f.tallyTold = 'truth'; } }] },
+        { label: 'It’s unfinished.', then: [{ say: ['Vee', ['It’s unfinished. Grey boxes. Placeholder trees. Forty thousand people in a city built for millions.']] }, { wait: 900 }, { say: ['Tally', ['…Then they’ll need hands. Won’t they.', 'Don’t look at me like that. I know what you’re telling me. I’m just not going to hear it yet.']] }, { fn: function (G2) { G2.f.tallyTold = 'truth'; } }] },
         { label: 'Ilse asked about her daughter.', then: [{ say: ['Vee', ['I didn’t meet Bette. But I met a mother up there who asked about her daughter on the bench. They do ask. They remember.']] }, { say: ['Tally', ['They ask.', 'That’s enough. That’s enough for a year.']] }, { fn: function (G2) { G2.f.tallyTold = 'asked'; } }] }]] },
       { leave: 'tl' }
     ]);
@@ -207,7 +212,7 @@
     G.scene([
       { actor: 'cv', hero: WD.heroes && WD.heroes.corvin, name: 'Corvin Vane', at: [2, 1], dir: 'left' },
       { say: ['', ['Corvin Vane is sitting on the right side of the bench, in a suit two days unwashed.']] },
-      { say: ['Corvin Vane', ['I won’t apologise for the arithmetic. Four hundred is more than none. If I had it to do again, I would write the same list.', 'What I would do differently is come down here. Sit on this bench. Look at the other list in the face before I wrote it.', 'I made it tidy so I wouldn’t have to see it. That is the sin. Not the list. The tidiness.']] },
+      { say: ['Corvin Vane', ['I won’t apologise for the arithmetic. Forty thousand is more than none. If I had it to do again, I would write the same list.', 'What I would do differently is come down here. Sit on this bench. Look at the other list in the face before I wrote it.', 'I made it tidy so I wouldn’t have to see it. That is the sin. Not the list. The tidiness.']] },
       { choose: ['Corvin Vane', ['I don’t expect you to forgive me.'], [
         { label: 'I don’t.', then: [{ say: ['Vee', ['I don’t.']] }, { say: ['Corvin Vane', ['Good. Someone should hold the line. I’ll sit here anyway, if that’s allowed.']] }] },
         { label: 'Sit, then.', then: [{ say: ['Vee', ['Sit, then. That’s what the bench is for.']] }, { say: ['Corvin Vane', ['…It’s very uncomfortable.']] }, { say: ['Vee', ['You get used to it.']] }] }]] },

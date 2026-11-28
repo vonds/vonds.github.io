@@ -8,7 +8,7 @@ async def page(b, flags, errs):
     await pg.goto('http://localhost:8771/?c=2'); await pg.wait_for_timeout(1200)
     await pg.evaluate("window.VondsPick('afterlift')"); await pg.wait_for_timeout(3500)
     await drain(pg, 200)
-    await pg.evaluate(f"(()=>{{const s={Q}.state(); s.save.lvl=100; s.save.met=true; Object.assign(s.save.flags,{json.dumps(flags)}); s.save.party={{has:{{}},active:[]}}; {json.dumps(ALL)}.forEach(k=>s.save.party.has[k]=1); s.save.party.active={json.dumps(ALL[:3])};}})()")
+    await pg.evaluate(f"(()=>{{const s={Q}.state(); s.save.lvl=100; s.save.met=true; Object.assign(s.save.flags,{json.dumps(flags)}); s.save.party={{has:{{}},active:[],hp:{{}}}}; {json.dumps(ALL)}.forEach(k=>s.save.party.has[k]=1); s.save.party.active={json.dumps(ALL[:3])};}})()")
     return pg
 async def drain(pg, n, log=None, puzzle=None):
     idle=0
