@@ -10,28 +10,28 @@
     return best;
   }
   var LADDER = [
-    [function (f) { return f.metWren; }, 'Find Wren, the hologram in the Plaza.', 'plaza'],
-    [function (f, G) { return G.lit('ledger'); }, 'Prove you’re real at the Ledger Hall in the Commons, west of the Plaza.', 'commons'],
-    [function (f, G) { return G.lit('wagon'); }, 'Wake the old wagon in the Glasshouse, north of the Plaza.', 'gardens'],
-    [function (f, G) { return G.lit('exit0'); }, 'Restore the exit beacon down in the Undercroft, south of the Plaza.', 'undercroft'],
-    [function (f, G) { return G.lit('keep'); }, 'Five landmarks answer. Go through the Plaza’s east gate and wake the Keep in the Bastion.', 'bastion'],
-    [function (f) { return f.reclaimed; }, 'Cross the Quiet to the Lift Terminal. Whatever is eating the city is there.', 'terminal'],
-    [function (f) { return f.ending; }, 'The tether console is on. Decide what happens to it.', 'terminal'],
-    [function (f, G) { return f.ves1 || G.save.lvl < 8; }, 'Someone with Vee’s face was seen in the Patchwork.', 'patchwork'],
-    [function (f, G) { return f.ves2 || G.save.lvl < 20; }, 'Void is erasing books in the Stacks, below Cold Storage.', 'stacks'],
+    [function (f) { return f.metWren; }, 'Talk to Wren, the hologram in the Plaza.', 'plaza'],
+    [function (f, G) { return G.lit('ledger'); }, 'Wake the first landmark: the Ledger Hall, in the Commons west of the Plaza.', 'commons'],
+    [function (f, G) { return G.lit('wagon'); }, 'Lio wants the music wagon in the Glasshouse moving again. It’s a landmark too. North of the Plaza.', 'gardens'],
+    [function (f, G) { return G.lit('exit0'); }, 'Wake the exit beacon in the Undercroft, south of the Plaza.', 'undercroft'],
+    [function (f, G) { return G.lit('keep'); }, 'The east gate is open. Go to the Bastion and wake the Keep.', 'bastion'],
+    [function (f) { return f.reclaimed; }, 'Cross the Quiet to the Lift Terminal. Whatever is switching the city off is there.', 'terminal'],
+    [function (f) { return f.ending; }, 'The tether console at the Terminal is free. Decide what to do with it.', 'terminal'],
+    [function (f, G) { return f.ves1 || G.save.lvl < 8; }, 'People say someone with Vee’s face is in the Patchwork, west of the Line.', 'patchwork'],
+    [function (f, G) { return f.ves2 || G.save.lvl < 20; }, 'Piper says books are going blank in the Stacks, below Cold Storage.', 'stacks'],
     [function (f, G) { return f.ves3 || G.save.lvl < 28; }, 'Void went down into the Deep, under the Undercroft.', 'deep'],
-    [function (f, G) { return f.rootprime || G.save.lvl < 36; }, 'Something in the Deep’s west room is wearing Vee’s name.', 'deep'],
-    [function (f, G) { return f.watchdog || G.save.lvl < 44; }, 'The Board’s Watchdog guards the Anchor gate, past the Terminal.', 'anchor'],
-    [function (f) { return f.ratchet || !f.watchdog; }, 'Climb the tether. Something at the top only lets things go up.', 'tether'],
+    [function (f, G) { return f.rootprime || G.save.lvl < 36; }, 'There’s something in the Deep’s west room using Vee’s name. Find out what.', 'deep'],
+    [function (f, G) { return f.watchdog || G.save.lvl < 44; }, 'Get past the Board’s Watchdog at the Anchor, beyond the Terminal.', 'anchor'],
+    [function (f) { return f.ratchet || !f.watchdog; }, 'Climb the tether to Upstream.', 'tether'],
     [function (f) { return f.upIn || !f.watchdog; }, 'Open the Arrivals hatch at the top of the tether.', 'tether'],
     [function (f) { return (f.up1 && f.up2 && f.up3) || !f.upIn; }, 'Find three people in Upstream who will vouch for Vee.', 'upstream'],
-    [function (f) { return f.corvinDown || !f.upIn; }, 'Three vouches. The Annex hall is open. Corvin is waiting.', 'upstream'],
+    [function (f) { return f.corvinDown || !f.upIn; }, 'Corvin will see you now, in the Annex.', 'upstream'],
     [function (f) { return f.sorter || !f.upIn; }, 'Stop the Sorter in the core of the Successor.', 'successor'],
-    [function (f) { return f.merged || !f.upIn; }, 'Merge the lists at the Successor’s core.', 'successor'],
-    [function (f, G) { return f.vesFree || !f.ves3 || G.save.lvl < 76; }, 'Void is in Firmware, below Ring 0. So is the wipe schedule.', 'firmware'],
+    [function (f) { return f.merged || !f.upIn; }, 'Join the two lists into one, at the Successor’s core.', 'successor'],
+    [function (f, G) { return f.vesFree || !f.ves3 || G.save.lvl < 76; }, 'Head down to Firmware, below Ring 0. Void is there, and so is the wipe schedule.', 'firmware'],
     [function (f, G) { return f.hypervisor || G.save.lvl < 76 || !f.merged; }, 'Correct the Hypervisor in Firmware.', 'firmware'],
-    [function (f, G) { return (f.smart && f.fan3 && f.eolboss) || G.save.lvl < 84 || !f.merged; }, 'The Rack is failing. Save the disk, the fan, and face End of Life.', 'rack'],
-    [function (f, G) { return f.lastweek || G.save.lvl < 90 || !f.merged; }, 'The Wipe has started early. Stop it at the Console.', 'console']
+    [function (f, G) { return (f.smart && f.fan3 && f.eolboss) || G.save.lvl < 84 || !f.merged; }, 'The Rack, the machine itself, is failing. Save the disk and the fan.', 'rack'],
+    [function (f, G) { return f.lastweek || G.save.lvl < 90 || !f.merged; }, 'The wipe has started early. Stop it at the Console.', 'console']
   ];
   WD.storyWaiting = function (G) {   // every story step that's open is waiting on Vee's level
     var f = G.f; if (f.lastweek || f.theEnd) return false;
@@ -76,21 +76,21 @@
       { actor: 'pell', hero: PELL, name: '???', at: [-7, -2], dir: 'right' },
       { say: ['', ['Across the Glasshouse, someone in white armor is walking the rows, counting the trees under their breath.']] },
       { walk: 'pell', to: [-2, -2], rel: 1 }, { face: 'vee', who: 'pell' }, { wait: 600 },
-      { say: ['???', ['Four hundred and twelve trees. Eleven credits a tree. You’ve made them more expensive, 1205.', 'We’ll meet properly. I’m still counting.']] },
+      { say: ['???', ['Four hundred and twelve trees. Every one of them costs money to keep drawn. You just made that number go up.', 'We’ll meet properly some other time.']] },
       { leave: 'pell' },
-      { say: ['', ['On the comms, Wren, quietly: “That was one of Upstream’s. They don’t come down for nothing.”', '“The Undercroft’s exit beacon is next. Fast, before they decide you cost too much.”']] }
+      { say: ['', ['Wren, on the comms: “That armour’s from Upstream. Someone up there is keeping an eye on you.”', '“The beacon in the Undercroft is next.”']] }
     ] },
     { id: 'ev_surge', area: 'undercroft', when: function (f, G) { return G.lit('exit0') && !G.lit('keep'); }, scene: [
       { shake: .9, wait: 700 }, { flash: .5 },
       { say: ['', ['The beacon draws more power than the Undercroft has. Every light in the tunnels dims at once, and something in the dark notices.']] },
       { fight: 1 }, { shake: .4 }, { fight: 1 },
-      { say: ['', ['The lights steady. The bugs scatter back into the pipes.', 'Above, in the Plaza, five landmarks are answering. Somewhere east, a gate that hasn’t moved in a year shifts on its hinges.']] }
+      { say: ['', ['The lights steady. The bugs scatter back into the pipes.', 'Back in the Plaza, every kiosk starts flickering at once.']] }
     ] },
-    { id: 'ev_gate', area: 'plaza', when: function (f, G) { return G.lights() >= 5 && !G.lit('keep'); }, scene: [
+    { id: 'ev_gate', area: 'plaza', when: function (f, G) { return f.cv1 && G.lights() >= 5 && !G.lit('keep'); }, scene: [
       { shake: 1.2, wait: 1000 }, { flash: .8 },
       { say: ['', ['The east gate of the Plaza grinds open. Behind it there’s the road to the Bastion, and a light on in the guardhouse.']] },
       { actor: 'wren', p: WREN, name: 'Wren', look: 'holo', at: [2, 0], dir: 'left' },
-      { say: ['Wren', ['Five. I watched every one of them come on.', 'The Bastion’s keeper is Ash. Ash held the east blocks for Mara as long as Sentinel could. Ash will test you. Ash tests everyone.', 'Vee. Whatever’s past the Bastion is what took her. Be careful with yourself.']] },
+      { say: ['Wren', ['So now we know who. Not what, though. Something is out there doing the switching off for them.', 'The east gate goes to the Bastion. A guard called Ash lives there. Ash will test you before letting you past.', 'Be careful, Vee.']] },
       { remove: 'wren' }
     ] },
     { id: 'ev_quiet', area: 'bastion', when: function (f, G) { return G.lit('keep') && !f.reclaimed; }, scene: [
@@ -108,25 +108,25 @@
       { leave: 'c1' }, { leave: 'c2' }, { leave: 'c3' },
       { say: ['', ['Every kiosk in the Plaza blinks once, as if something far away has made a note.']] }
     ] },
-    { id: 'ev_broadcast1', area: 'commons', when: function (f, G) { return f.ending && G.save.lvl >= 14 && !f.ves2; }, scene: [
-      { say: ['Radio Meridian', ['…if you’re hearing this, Piper here, on a frequency nobody owns. News from the far districts:', 'The Stacks are going blank. Somebody with a familiar face is walking the shelves. The Registry is closing names. The Margin is selling memories.', 'If you’re the maintenance process everyone’s talking about: the city’s bigger than the six landmarks. Go see it.']] },
+    { id: 'ev_broadcast1', area: 'commons', when: function (f, G) { return f.ending && f.ves1 && G.save.lvl >= 14 && !f.ves2; }, scene: [
+      { say: ['Radio Meridian', ['…if you can hear this, it’s Piper, on a frequency nobody owns.', 'Word from the Stacks: books are going blank. Whole shelves. People say the one doing it looks a lot like our maintenance process.', 'Vee, if that’s not you, you might want to go and have a look.']] },
       { shake: .2 }
     ] },
-    { id: 'ev_knightcall', area: 'cold', when: function (f, G) { return f.ending && G.save.lvl >= 18 && !f.crew_null; }, scene: [
+    { id: 'ev_knightcall', area: 'cold', when: function (f, G) { return f.ending && f.ves1 && G.save.lvl >= 18 && !f.crew_null; }, scene: [
       { actor: 'k1', hero: WD.heroes && WD.heroes.null, name: 'Sister Null', at: [-5, 0], dir: 'right' },
       { walk: 'k1', to: [-2, 0], rel: 1 }, { face: 'vee', who: 'k1' },
-      { say: ['Sister Null', ['Shh. You are on our list now, 1205. All of us carry it.', 'Ten of us came down out of the white to keep the city quiet. You will meet each of us. I keep the Registry.', 'Come and be forgotten.']] },
+      { say: ['Sister Null', ['Shh. Keep your voice down. People are trying to forget in peace.', 'The Board sent ten of us down to keep the city calm while it closes. I’m Sister Null. I look after the Registry, the list of everyone who lives here.', 'You’re on it. You’ll meet the rest of us soon.']] },
       { leave: 'k1' }
     ] },
     { id: 'ev_corvin2', area: 'plaza', when: function (f, G) { return f.ves2 && G.save.lvl >= 30 && !f.watchdog; }, scene: [
       { flash: .5 }, { shake: .3 },
-      { say: ['Corvin Vane', ['1205. You beat my fork twice. You keep lighting things I scheduled to go dark.', 'There is a gate at the Anchor. Past it is a cable to a world you were never meant to see. I’ve put my Watchdog on it.', 'Please don’t make me watch it bite you.']] },
+      { say: ['Corvin Vane', ['1205. You’ve beaten Void twice now. I didn’t think that was possible.', 'If you’re thinking about coming up here, don’t. The only way up is the tether, and it starts at the Anchor, past the Terminal. I’ve put the Board’s Watchdog on it.', 'Please don’t make me watch it hurt you.']] },
       { say: ['Vee', ['Then don’t watch.']] },
       { say: ['', ['The kiosks go back to counting. POPULATION: 1,204. Somebody has scratched a 5 over the 4.']] }
     ] },
     { id: 'ev_watchdog', area: 'terminal', when: function (f, G) { return f.ending && G.save.lvl >= 40 && !f.watchdog; }, scene: [
       { shake: 1, wait: 800 },
-      { say: ['', ['Something barks, far off, past the Terminal. The tether shivers all the way up.', 'Wren, over the comms: “That’s the Anchor. The Board left its dog on the only way up.”']] },
+      { say: ['', ['Something barks, far off, past the Terminal. The tether shivers all the way up.', 'Wren, on the comms: “That’s the Watchdog, at the Anchor. Corvin wasn’t bluffing.”']] },
       { say: ['Vee', ['Then that’s the way up.']] }
     ] },
     { id: 'ev_upstream_notice', area: 'upstream', when: function (f) { return f.upSeen && !f.corvinDown && (f.up1 || f.up2 || f.up3); }, scene: [
@@ -137,9 +137,9 @@
     ] },
     { id: 'ev_wipe_notice', area: 'successor', when: function (f) { return !!f.merged; }, scene: [
       { shake: 1.2, wait: 900 }, { flash: .9 },
-      { say: ['', ['The merged list scrolls past: two cities, one roll, every name. Then the screen goes red, which in grayscale is very, very white.', 'SCHEDULED: wipe --all. TARGET: meridian-host-01. STATUS: moved forward.']] },
-      { say: ['Vee', ['Corvin didn’t write that one. Someone above him did.', 'Down, then. All the way down.']] },
-      { say: ['', ['The way to the wipe runs through Ring 0, into Firmware, through the Rack, to the Console.']] }
+      { say: ['', ['The joined list scrolls past: both cities, every name. Then the screen goes white and a single line appears.', 'SCHEDULED: wipe --all. TARGET: meridian-host-01. STATUS: moved forward.']] },
+      { say: ['Vee', ['That’s not Corvin’s. Someone above him is going to erase everything. Both cities.', 'It runs from the Console. All the way down at the bottom.']] },
+      { say: ['', ['The way down: Ring 0, then Firmware, then the Rack, then the Console.']] }
     ] }
   ];
   var running = 0;
