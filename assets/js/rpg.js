@@ -2026,28 +2026,32 @@
     }
     /* ---------- the title screen: Continue (the default) or New, which asks before it wipes ---------- */
     var TITLE_DONE = false, TS0 = null, FROM_TITLE = false;
-    function titleScreen() {
-      var ov = document.createElement('div'); ov.className = 'rpg-title-scr'; root.querySelector('.rpg-scr').appendChild(ov);
+    function titleScreen() {   // built like the site's hero: a pale veil over a portrait (Vee, in pixels), a folio, the name in wide Dosis, a rule, the line, two buttons
+      var ov = document.createElement('div'); ov.className = 'rpg-title-scr'; root.appendChild(ov); root.classList.add('titling');
       TS0 = { el: ov, sel: 0, confirm: false };
       if (window.MeridianMusic && save.cfg && save.cfg.music !== 0) { MeridianMusic.enable(true); MeridianMusic.play('title'); }
+      var face = ''; try { if (window.VondsSprite) face = window.VondsSprite.front(false).toDataURL(); } catch (e) {}
       function opts() {
-        if (TS0.confirm) return [{ label: 'No', fn: function () { TS0.confirm = false; TS0.sel = 0; draw(); } }, { label: 'Yes', fn: function () {
+        if (TS0.confirm) return [{ label: 'No, keep it', cls: 'solid', fn: function () { TS0.confirm = false; TS0.sel = 0; draw(); } }, { label: 'Yes, wipe it', cls: 'line', fn: function () {
           try { localStorage.removeItem('vonds-quest'); sessionStorage.setItem('afterlift-reopen', '1'); } catch (e) {} location.reload(); } }];
-        return HAD_SAVE ? [{ label: 'Continue', note: 'Level ' + save.lvl + ' · ' + (AREA ? AREA.name : 'Meridian'), fn: function () { leave(); } }, { label: 'New', note: 'Boot a fresh Meridian', fn: function () { TS0.confirm = true; TS0.sel = 0; draw(); } }]
-          : [{ label: 'New', note: 'Boot Meridian', fn: function () { leave(); } }];
+        return HAD_SAVE ? [{ label: 'Continue', cls: 'solid dive', note: 'Level ' + save.lvl + ' · ' + (AREA ? AREA.name : 'Meridian'), fn: function () { leave(); } }, { label: 'New', cls: 'line', fn: function () { TS0.confirm = true; TS0.sel = 0; draw(); } }]
+          : [{ label: 'Begin', cls: 'solid dive', fn: function () { leave(); } }];
       }
       function draw() {
         var o = opts(); TS0.list = o;
-        ov.innerHTML = '<div class="tt"><h1>AFTERLIFT</h1><p class="sub">Meridian · maintenance process 1205</p></div>' +
-          (TS0.confirm ? '<p class="q">Do you want to wipe this current version of Meridian?<br><span>Every street, every name, everything Vee has fixed will be freed. A new Meridian boots in its place, and this one will not be remembered.</span></p>' : '') +
-          '<div class="opts">' + o.map(function (x, i) { return '<button type="button" class="' + (i === TS0.sel ? 'on' : '') + '" data-i="' + i + '"><span>' + x.label + '</span>' + (x.note ? '<em>' + x.note + '</em>' : '') + '</button>'; }).join('') + '</div>' +
-          '<p class="hint">' + (coarse ? 'Tap to choose' : 'Arrows to choose · Enter to select') + '</p>';
-        [].forEach.call(ov.querySelectorAll('button'), function (b) { b.addEventListener('click', function () { TS0.sel = +b.getAttribute('data-i'); TS0.list[TS0.sel].fn(); }); b.addEventListener('mouseenter', function () { TS0.sel = +b.getAttribute('data-i'); mark(); }); });
+        ov.innerHTML = '<div class="ph"' + (face ? ' style="background-image:url(' + face + ')"' : '') + '></div><div class="veil"></div>' +
+          '<div class="hd"><p class="folio">Meridian · Process 1205</p><h1>Afterlift</h1><div class="rule"></div>' +
+          (TS0.confirm ? '<p class="role">Do you want to wipe this current version of Meridian?</p><p class="pitch">Every street, every name, everything Vee fixed goes with it. A new Meridian starts in its place. This one won’t be remembered.</p>'
+                       : '') +
+          '<div class="buttons">' + o.map(function (x, i) { return '<button type="button" class="btn ' + x.cls + (i === TS0.sel ? ' on' : '') + '" data-i="' + i + '">' + (/dive/.test(x.cls) ? '<span class="dv-well" aria-hidden="true"><i></i><i></i><i></i><i></i></span>' : '') + '<span>' + x.label + '</span></button>'; }).join('') + '</div>' +
+          (o[0].note && !TS0.confirm ? '<p class="note">' + o[0].note + '</p>' : '') + '</div>' +
+          '<p class="credit">Afterlift</p><p class="hint">' + (coarse ? 'Tap to choose' : 'Arrows to choose · Enter to select') + '</p>';
+        [].forEach.call(ov.querySelectorAll('.buttons button'), function (b) { b.addEventListener('click', function () { TS0.sel = +b.getAttribute('data-i'); TS0.list[TS0.sel].fn(); }); b.addEventListener('mouseenter', function () { TS0.sel = +b.getAttribute('data-i'); mark(); }); });
         var on = ov.querySelector('button.on'); if (on) on.focus({ preventScroll: true });
       }
-      function mark() { [].forEach.call(ov.querySelectorAll('button'), function (b, i) { b.className = i === TS0.sel ? 'on' : ''; }); }
-      function leave() { TITLE_DONE = true; TS0 = null; FROM_TITLE = true; descend(ov, function () { play(); }); }
-      TS0.move = function (d) { TS0.sel = (TS0.sel + d + TS0.list.length) % TS0.list.length; mark(); var b = ov.querySelectorAll('button')[TS0.sel]; if (b) b.focus({ preventScroll: true }); };
+      function mark() { [].forEach.call(ov.querySelectorAll('.buttons button'), function (b, i) { b.classList.toggle('on', i === TS0.sel); }); }
+      function leave() { TITLE_DONE = true; TS0 = null; FROM_TITLE = true; descend(ov, function () { root.classList.remove('titling'); play(); }); }
+      TS0.move = function (d) { TS0.sel = (TS0.sel + d + TS0.list.length) % TS0.list.length; mark(); var b = ov.querySelectorAll('.buttons button')[TS0.sel]; if (b) b.focus({ preventScroll: true }); };
       TS0.pick = function () { TS0.list[TS0.sel].fn(); };
       draw();
     }
@@ -2055,7 +2059,7 @@
     function descend(ov, done) {
       var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
       var sh = document.createElement('div'); sh.className = 'rpg-descent'; sh.innerHTML = '<canvas></canvas><div class="pit"></div><div class="lt"></div><div class="gauge"><span class="gl">Depth</span><span class="gv">0000</span><span class="gu">m</span><i></i></div><div class="wh"></div>';
-      root.querySelector('.rpg-scr').appendChild(sh); ov.classList.add('out'); setTimeout(function () { if (ov.parentNode) ov.parentNode.removeChild(ov); }, 500);
+      root.appendChild(sh); setTimeout(function () { if (ov.parentNode) ov.parentNode.removeChild(ov); }, 600);   // the title stays until the portal has fully covered it, so the game never shows through
       var c = sh.querySelector('canvas'), g = c.getContext('2d'), gv = sh.querySelector('.gv'), wh = sh.querySelector('.wh'), lt = sh.querySelector('.lt'), pit = sh.querySelector('.pit'), W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
       function size() { var r = sh.getBoundingClientRect(); W = r.width; H = r.height; c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); g.setTransform(dpr, 0, 0, dpr, 0, 0); }
       size();

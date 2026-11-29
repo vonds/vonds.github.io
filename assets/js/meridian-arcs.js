@@ -78,7 +78,7 @@
       { shake: .4 },
       { boss: 'arc_silencer' },
       { choose: ['Piper', ['…Testing. Testing. Is this thing on?', 'It’s on. It’s ON. Okay. Vee. Every radio in the city is listening right now. What do I say?'], [
-        { label: 'Tell them the truth.', then: [{ say: ['Piper', ['Meridian, it’s Piper. Here’s what I know.', 'There were forty thousand seats and two million of us. They knew the math the day they sold the first ticket.', 'You weren’t left behind. You were left. There’s a difference, and the difference is that it wasn’t your fault.']] }, { say: ['Piper', ['…Vee. That’s the first thing I’ve ever said on air that I was scared to say.']] }] },
+        { label: 'Tell them the truth.', then: [{ say: ['Piper', ['Meridian, it’s Piper. Here’s what I know.', 'There were forty thousand seats and two million of us. They knew the math the day they sold the first ticket.', 'None of you did anything wrong. It wasn’t a test. It was a seat count.']] }, { say: ['Piper', ['…Vee. That’s the first thing I’ve ever said on air that I was scared to say.']] }] },
         { label: 'Play them a song.', then: [{ say: ['Piper', ['Meridian, it’s Piper. I had a whole speech. I’m not doing the speech.', 'This is the song they played the night the Lift opened. The one we all danced to, before we found out.', 'We get to have it back.']] }, { say: ['', ['Across the Ring, in the windows of the owners’ district, someone turns the volume up.']] }, { say: ['Piper', ['…Vee. People are singing. Down there. I can hear them on the return feed.']] }] }]] },
       { say: ['Piper', ['Encore?']] },
       { say: ['', ['Piper’s story is settled. She learns ENCORE: Vee is hasted and everyone’s next hit is critical.']] }
@@ -91,14 +91,14 @@
       { say: ['LARK-1', ['MOTH. MOTH. YOU CAME BACK. I KEPT THE WORKSHOP CLEAN.', 'I FIXED EVERYTHING. I FIXED THE PIPES. I FIXED THE BUGS. I FIXED THE PEOPLE WHO WERE BROKEN.']] },
       { say: ['Moth', ['…my sister built it. Lark. Before the Lift took her.', 'It has her voice. It doesn’t have her… knowing when to stop.', 'It’s been “fixing” the Undercroft. The people down here are scared of it.']] },
       { choose: ['LARK-1', ['YOU ARE BROKEN TOO, MOTH. YOU DON’T TALK. I CAN FIX THAT.'], [
-        { label: 'Moth isn’t broken.', then: [{ say: ['Vee', ['Moth isn’t broken. Moth is careful. You were built by someone who knew the difference.']] }, { say: ['LARK-1', ['…CAREFUL. CAREFUL IS SLOW. SLOW IS BROKEN.']] }] },
+        { label: 'Moth isn’t broken.', then: [{ say: ['Vee', ['Moth isn’t broken. She just takes her time. Whoever built you should’ve known that.']] }, { say: ['LARK-1', ['…CAREFUL. CAREFUL IS SLOW. SLOW IS BROKEN.']] }] },
         { label: '(Let Moth answer.)', then: [{ say: ['Moth', ['I talk. I talk to the pipes and the fans and the little robots and Vee. I just don’t talk to people who aren’t listening.', 'You stopped listening, Lark-bot. She never did.']] }, { say: ['LARK-1', ['…THAT WAS A LONG SENTENCE, MOTH.']] }] }]] },
       { shake: .4 },
       { boss: 'arc_lark' },
       { say: ['Moth', ['I’m going to switch you off now. Not forever. Just until I can teach you the part she forgot.', 'The part about leaving things alone when they work, even if they’re quiet.']] },
       { say: ['LARK-1', ['…OKAY, MOTH. GOODNIGHT, MOTH.']] },
       { remove: 'lark' },
-      { say: ['Moth', ['Vee. I talk to machines because they don’t mind when I take a long time to say a thing.', 'You never minded either. So. Thank you. That’s the whole sentence.']] },
+      { say: ['Moth', ['Vee. I talk to machines because they don’t mind when I take a long time to say a thing.', 'You never minded either. So. Thanks.']] },
       { say: ['', ['Moth’s story is settled. Moth learns PATCH TUESDAY: tears down a firewall and a counter stance.']] }
     ]; } },
     rook: { area: 'bastion', lv: 24, hint: 'Walk Rook into the Bastion, level 24 or higher.', story: 'Desertion', scene: function (G) { return [
@@ -111,7 +111,7 @@
         { label: 'Step between them.', then: [{ walk: 'vee', path: '' }, { say: ['Vee', ['He didn’t desert. He’s the only one who stayed at his post.']] }, { say: ['Captain Ostrava', ['And what are you, process?']] }, { say: ['Vee', ['His post.']] }, { say: ['Rook', ['…Vee. Let me.']] }] },
         { label: '(Let Rook answer.)', then: [] }]] },
       { walk: 'rook', path: 'R', face: 'ostrava' },
-      { say: ['Rook', ['Captain, I swore to protect Meridian. Not the Board. You taught me the difference. You just forgot it first.']] },
+      { say: ['Rook', ['Captain, I swore to protect Meridian. Not the Board. You taught me that. Then you got on the Lift.']] },
       { shake: .5 },
       { boss: 'arc_ostrava' },
       { say: ['Captain Ostrava', ['…You always did guard the left side too much.', 'Fine. I’ll file it as reassignment. Sergeant Rook, permanently posted to Meridian. Indefinitely.']] },
