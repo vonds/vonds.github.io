@@ -433,3 +433,11 @@
 .rpg-descent.off .lt{opacity:0!important;transition:opacity 1.6s ease}
 .rpg-descent.off .wh{opacity:0!important;transition:opacity 1.6s cubic-bezier(.4,0,.2,1)}
 @media (max-width:760px){.rpg-descent .gauge{right:14px;bottom:14px}.rpg-descent .gauge .gv{font-size:24px}}
+/* chapter cards */
+.rpg-chap{position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;pointer-events:none;opacity:0;transition:opacity .7s ease;color:#fff;font-family:'Press Start 2P',monospace}
+.rpg-chap i{position:absolute;inset:0;z-index:-1;background:rgba(6,6,8,.86)}
+.rpg-chap small{font-size:9px;letter-spacing:.4em;color:#9a9aa6;text-transform:uppercase}
+.rpg-chap b{font-size:20px;font-weight:400;letter-spacing:.12em;text-shadow:3px 3px 0 #000}
+.rpg-chap p{max-width:34em;margin:6px 24px 0;font-size:9px;line-height:2;color:#c8c8d0}
+.rpg-chap.on{opacity:1}
+@media (max-width:760px){.rpg-chap b{font-size:14px}.rpg-chap p{font-size:8px}}

@@ -306,10 +306,11 @@
       if (f.ending) return G.say('Wren', f.ending === 'cut' ? ['The tether’s gone. The city sounds different. Smaller.', 'Like a room after the party, when you can finally hear the people you came with.'] : ['It’s so bright. I keep telling myself bright is good.', 'She wouldn’t have wanted it this way. She also wouldn’t have wanted it the other way. She was difficult like that.']);
       if (!f.metWren) {
         f.metWren = 1;
-        return G.say('Wren', ['You’re still running. I thought I was the last process awake.', 'I’m Wren. I kept the architect’s calendar. Then her front desk. Now I keep whatever’s left.',
-          'When the owners took the Lift Upstream, they ran the numbers. Repairing Meridian cost more than replacing it. So they replaced it.',
-          'Six landmarks hold the city’s memory. Two still answer: the Spire and the Archive. Wake the others and the signal might come back.',
-          'Start west, in the Commons. There’s a verifier at the Ledger Hall. She’ll want proof you’re real. Most of us would.']);
+        return G.say('Wren', ['Oh. You’re still running. I thought I was the last one awake.', 'I’m Wren. I used to keep the calendar for Mara, the woman who built this city. Now I just keep an eye on things.',
+          'A year ago the owners left on the Lift. They took forty thousand people up with them, to a new city called Upstream. Everyone else stayed.',
+          'Ever since, things go dark. A shop nobody visits, a street nobody walks. Somebody switches them off, and the people who lived there start forgetting.',
+          'The city runs on a few old landmarks. Most of them have gone dark too. Two still work: the Spire, which can patch you up, and the Archive, which has a map.',
+          'If you can wake the rest, the lights might stay on. Start in the Commons, west of here. The Ledger Hall.']);
       }
       var n = G.lights();
       if (G.lit('keep')) return G.say('Wren', f.F4 ? ['Past the Bastion is the Quiet, and past the Quiet, the Terminal.', 'The Reclaimer. She knew about it. She told me to forget, so I did. I’m very good at doing what she said.', 'Go. Whatever you find at the tether, I’d like to know it was you who found it.'] : ['Past the Bastion is the Quiet. I don’t have a map of it. Nobody does.', 'Whatever is eating the city is on the other side.']);
@@ -2570,22 +2571,24 @@
   var plazaSteps0 = STEPS.plaza;
   STEPS.plaza = function (G, x, y) {
     if (plazaSteps0) plazaSteps0(G, x, y);
-    var f = G.f; if (f.cv1 || !G.lit('spire')) return;
+    var f = G.f; if (f.cv1 || G.lights() < 5 || G.lit('keep')) return;
     f.cv1 = 1;
     G.scene([
       { shake: .3 }, { flash: .4 },
-      { say: ['', ['Every kiosk in the Plaza flickers at once. For a moment the screens show a face instead of a population count: a man in a good suit, in an office with a window full of someone else’s sky.']] },
-      { say: ['Corvin Vane', ['Maintenance process 1205. I’m Corvin Vane, Continuity Officer for the Board.', 'You lit a landmark. That draws power, and power draws attention, and attention is my job.', 'This city was decommissioned by a vote. Seven to one. Everything since is just the lights taking a while to go out.']] },
-      { say: ['Vee', ['The lights aren’t going out. Somebody’s turning them off.']] },
-      { say: ['Corvin Vane', ['From up here, those look exactly the same.', 'Please stop teaching them to get used to the light, 1205. It makes the end crueler.']] },
+      { say: ['', ['Every kiosk in the Plaza flickers at once. Instead of the usual population count, the screens show a man in a good suit, sitting in a bright office.']] },
+      { say: ['Corvin Vane', ['Is this thing on? Right. You’re the maintenance process. 1205.', 'My name’s Corvin Vane. I work for the Board. We own Meridian. Owned.']] },
+      { say: ['Corvin Vane', ['I’ll be straight with you. When we left, the Board voted to shut this city down. It costs more to run than it’s worth.', 'The shops going dark, the streets going grey. That’s us. That’s the shutdown. It was meant to be slow, so it wouldn’t hurt.']] },
+      { say: ['Vee', ['There are still people living in those streets.']] },
+      { say: ['Corvin Vane', ['I know. Every landmark you switch back on, I have to pay for, and they get used to the light again. Then it goes off anyway.', 'Please stop. You’re making the end worse for them, not better.']] },
       { flash: .3 },
-      { say: ['', ['The face is gone. The kiosks say MERIDIAN. POPULATION 1,204.', 'It has never looked so much like a choice.']] }
+      { say: ['', ['The screens go back to the count: MERIDIAN. POPULATION 1,204.']] },
+      { say: ['Vee', ['…No.']] }
     ]);
   };
 
   // 2. the first duel: in the Patchwork, someone with Vee's face
   STEPS.patchwork = function (G, x, y) {
-    var f = G.f; if (f.ves1 || G.save.lvl < 8) return;
+    var f = G.f; if (f.ves1 || G.save.lvl < 8 || !f.ending) return;
     f.ves1 = 1;
     G.scene([
       { music: 'void' },

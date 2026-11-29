@@ -232,6 +232,13 @@
     var koEl = document.createElement('div'); koEl.className = 'rpg-ko'; koEl.innerHTML = '<b>PROCESS TERMINATED</b><i></i><pre></pre><span></span><em></em>'; root.querySelector('.rpg-scr').appendChild(koEl);
     var areaT = 0;
     function showArea() { areaEl.querySelector('b').textContent = AREA.name; var lvT = AREA.enc ? ' Bugs: level ' + AREA.lv + (AREA.lvMax && AREA.lvMax !== AREA.lv ? '–' + AREA.lvMax : '') + '.' + (AREA.lv > save.lvl + 2 ? ' DANGER.' : '') : ''; areaEl.querySelector('span').textContent = AREA.sub + lvT; areaEl.classList.add('on'); clearTimeout(areaT); areaT = setTimeout(function () { areaEl.classList.remove('on'); }, 3200); }
+    /* chapter cards: the screen dims, the chapter's name and its one question, then back to the street */
+    var chapEl = document.createElement('div'); chapEl.className = 'rpg-chap'; chapEl.innerHTML = '<i></i><small></small><b></b><p></p>'; root.querySelector('.rpg-scr').appendChild(chapEl);
+    function chapterCard(num, title, q, cb) {
+      chapEl.querySelector('small').textContent = num; chapEl.querySelector('b').textContent = title; chapEl.querySelector('p').textContent = q || '';
+      chapEl.classList.add('on'); sfx && sfx('menu');
+      setTimeout(function () { chapEl.classList.remove('on'); setTimeout(function () { if (cb) cb(); }, 700); }, 4600);
+    }
     var titled = false;   // the title card, once per visit
     function showTitle(cb) {
       if (FROM_TITLE) { FROM_TITLE = false; return cb(); }   // the title screen and the descent already said AFTERLIFT
@@ -267,7 +274,8 @@
       f: F, save: save,
       recruit: function (id) { recruit(id); }, inParty: function (id) { return inParty(id); },
       leave: function (id) { if (!save.party) return; if (save.party.has) delete save.party.has[id]; save.party.active = (save.party.active || []).filter(function (q) { return q !== id; }); store(); },
-      goto: function (a, x, y) { travel([a, x, y]); }, theEnd: function (lines) { theEnd(lines); },
+      goto: function (a, x, y) { travel([a, x, y]); },
+      chapter: function (num, title, q, cb) { chapterCard(num, title, q, cb); }, theEnd: function (lines) { theEnd(lines); },
       say: function (who, lines, choices, done) { say(who, lines, choices, done); },
       boss: function (id, onWin) { FX.shake = .5; held = null; startBattle({ boss: id, onWin: onWin }); },
       puzzle: function (title, steps, done) { openPuzzle(title, steps, done); },
@@ -598,7 +606,9 @@
         h += '<h4>Named bugs · ' + bdown.length + ' of ' + bn.length + '</h4>' + (bdown.length ? '<p>' + bdown.join(' · ') + '</p>' : '<p class="mn-dim">None yet.</p>');
       } else if (v === 'journal') {
         var jr = WD.journal ? WD.journal(G) : [];
-        h = '<h4>Journal</h4>' + (jr.length ? jr.map(function (x) { return '<p>' + x + '</p>'; }).join('') : '<p class="mn-dim">Nothing yet. Talk to people. Everybody here wants something, and most of it is reasonable.</p>');
+        var cn = WD.chapterNow ? WD.chapterNow(G) : null, esc = function (t) { return String(t).replace(/</g, '&lt;'); };
+        h = '<h4>Journal</h4>' + (cn ? '<p class="mn-dim">' + cn.num + ' · ' + esc(cn.title) + '</p><p><b>Now:</b> ' + esc(cn.q) + '</p><h4>The story so far</h4>' + cn.all.map(function (c) { return '<p><b>' + c.num + ' · ' + esc(c.title) + '.</b> ' + esc(c.so) + '</p>'; }).join('') + '<h4>To do</h4>' : '') +
+          (jr.length ? jr.map(function (x) { return '<p>' + x + '</p>'; }).join('') : '<p class="mn-dim">Nothing yet. Talk to people.</p>');
       } else if (v === 'config') {
         h = '<h4>Configuration</h4>';
         function opt(label, k, labels) { btn('<span>' + label + '</span><em>‹ ' + labels[save.cfg[k]] + ' ›</em>', function (dir) { save.cfg[k] = ((save.cfg[k] || 0) + (dir || 1) + labels.length) % labels.length; store(); if (k === 'music') music(); renderMenu(); }, 'cfg'); }
@@ -2118,13 +2128,14 @@
       if (mode === 'map' && !talking) showTitle(function () {
         if (talking || mode !== 'map') return;
         if (!save.met) { save.met = true; store(); scene([
-          { say: ['', ['Meridian was built to be the most beautiful place on the network. Two million people lived here. For a while, it was everything it promised.', 'Then the people who owned it built a newer world called Upstream, and sorted every account onto one of two lists.', 'CURRENT: forty thousand, who rode the Lift up. OBSOLETE: everyone else.', 'Nothing obsolete is maintained. A year later, the city is going dark one district at a time.']] },
+          { say: ['', ['Meridian was built to be the most beautiful place on the network. Two million people lived here.', 'A year ago, the people who owned it left for a newer city called Upstream. Forty thousand people went with them.', 'Everyone else stayed. Since then, Meridian has been going dark, one street at a time.']] },
           { flash: .6, wait: 500 },
           { say: ['', ['boot: maintenance process 1205 ........ ok', '$ whoami', 'maintenance']] },
           { face: 'left' }, { wait: 300 }, { face: 'right' }, { wait: 300 }, { face: 'down' },
           { shake: .7, wait: 700 },
-          { say: ['', ['Across the Plaza, the Spire’s signal stutters, holds, and goes out. Somewhere a kiosk quietly updates a number.']] },
+          { say: ['', ['Across the Plaza, a lamp flickers and goes out. Nobody comes to fix it.']] },
           { say: ['Vee', ['…That’s my job, then.']] },
+          { say: ['', ['Someone is standing by the fountain. She’s flickering too.']] },
           { say: ['', ['You are Vee. You know five commands so far: whoami, pwd, ls, cd and cat. Every level teaches you more.', coarse ? 'Use the pad to move, A to talk and B for the menu.' : 'Arrow keys to move. Hold Shift to dash (on a phone, tap DASH to toggle it). Enter or Z to talk. X for the menu.']] }
         ], function () { endScene(); showArea(); }); }
         else say('', ['Vee reconnects. ' + AREA.name + '. Level ' + save.lvl + '.'], null, showArea);
