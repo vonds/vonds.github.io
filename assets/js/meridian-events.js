@@ -41,7 +41,7 @@
   WD.objective = function (G) {
     var f = G.f;
     for (var i = 0; i < LADDER.length; i++) if (!LADDER[i][0](f, G)) return { text: LADDER[i][1], area: LADDER[i][2] };
-    if (f.kept) return { text: 'Meridian is kept. Walk it. Finish what’s left: companions, Crew, dungeons.', area: null };
+    if (f.kept) return { text: 'Seven days. Spend them with your people.', area: null };
     var nx = nextArea(G);
     if (nx) return { text: 'Grow stronger. ' + A[nx].name + ' hasn’t been explored, and its bugs are Vee’s level.', area: nx };
     var p = G.party(); for (var k = 0; k < p.length; k++) { var arc = WD.arcs && WD.arcs[p[k]]; if (arc && !f['arc_' + p[k]] && G.save.lvl >= arc.lv) return { text: WD.companions[p[k]].name + '’s story is waiting in ' + A[arc.area].name + '.', area: arc.area }; }
@@ -88,21 +88,21 @@
     ] },
     { id: 'ev_gate', area: 'plaza', when: function (f, G) { return G.lights() >= 5 && !G.lit('keep'); }, scene: [
       { shake: 1.2, wait: 1000 }, { flash: .8 },
-      { say: ['', ['The east gate of the Plaza unseals with a sound like a held breath. Behind it: the road to the Bastion, and a light in the guardhouse.']] },
+      { say: ['', ['The east gate of the Plaza grinds open. Behind it there’s the road to the Bastion, and a light on in the guardhouse.']] },
       { actor: 'wren', p: WREN, name: 'Wren', look: 'holo', at: [2, 0], dir: 'left' },
       { say: ['Wren', ['Five. I watched every one of them come on.', 'The Bastion’s keeper is Ash. Ash held the east blocks for Mara as long as Sentinel could. Ash will test you. Ash tests everyone.', 'Vee. Whatever’s past the Bastion is what took her. Be careful with yourself.']] },
       { remove: 'wren' }
     ] },
     { id: 'ev_quiet', area: 'bastion', when: function (f, G) { return G.lit('keep') && !f.reclaimed; }, scene: [
       { shake: .6 },
-      { say: ['', ['From the Bastion wall, Vee can see east into the Quiet. As he watches, a street at its edge flickers, greys, and is gone. Not destroyed. Unrendered.', 'Past it, very small, the Lift Terminal. The tether runs from its roof straight up into the dark.']] },
+      { say: ['', ['From the Bastion wall Vee can see east into the Quiet. While he watches, a street at the edge flickers, goes grey, and stops being drawn.', 'Past it, very small, the Lift Terminal. The tether runs from its roof straight up into the dark.']] },
       { say: ['Vee', ['That’s where it’s going. All of it. Up.']] }
     ] },
     { id: 'ev_morning', area: 'plaza', when: function (f) { return !!f.ending; }, scene: [
       { flash: .6, wait: 400 },
       { actor: 'c1', p: RES[1], name: 'Resident', at: [-5, 2], dir: 'right' }, { actor: 'c2', p: RES[2], name: 'Resident', at: [5, 2], dir: 'left' }, { actor: 'c3', p: RES[3], name: 'Resident', at: [0, 4], dir: 'up' },
       { walk: 'c1', to: [-2, 1], rel: 1 }, { walk: 'c2', to: [2, 1], rel: 1 }, { walk: 'c3', to: [0, 2], rel: 1 },
-      { say: ['', ['The morning after, people come to the Plaza. Not many. More than Vee has ever seen in one place.']] },
+      { say: ['', ['The next morning people come to the Plaza. Not a crowd, but more than Vee has ever seen there.']] },
       { say: ['Resident', ['Is it true? The Reclaimer’s gone?', 'My brother came back. His memories, I mean. He knew my name this morning.']] },
       { say: ['Vee', ['It’s gone. Something sent it, though. Something will notice.']] },
       { leave: 'c1' }, { leave: 'c2' }, { leave: 'c3' },

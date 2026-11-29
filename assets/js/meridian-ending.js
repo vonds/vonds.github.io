@@ -18,9 +18,9 @@
       { say: ['Vee', ['That’s good.']] },
       { say: ['Kes', ['It’s cruel, Vee. They were done. They’d closed their curtains. You came along and turned the lights back on, and now they think there’s a next year.']] },
       { say: ['Vee', ['There’s a next week.']] },
-      { say: ['Kes', ['Don’t. Don’t make it a joke. You don’t get to make it a joke.', 'You made them hope, and hope is the part that’s going to hurt.']] },
+      { say: ['Kes', ['Don’t. Don’t you dare make it a joke.', 'You gave them a reason to unpack. Now I get to watch them pack again.']] },
       { wait: 700 },
-      { say: ['Kes', ['I’m going to run. That’s what I’m good at. Don’t follow me. You’re too slow anyway.']] },
+      { say: ['Kes', ['I’m going for a run. Don’t follow me. You’re slow anyway.']] },
       { leave: 'kes' },
       { fn: function (G2) { G2.leave('kes'); } },
       { say: ['', ['Kes has left the party.']] }
@@ -35,23 +35,23 @@
     G.scene([{ music: 'void' },
       { actor: 'void', hero: 'ves', at: [1, 0], dir: 'left' },
       { actor: 'corvin', hero: H.corvin, name: 'Corvin Vane', look: 'holo', at: [-2, -1], dir: 'right' },
-      { say: ['Corvin Vane', ['I owe this city nothing it would want from me. But I can give it this.', 'One seat Upstream. A clean process, no legacy dependencies. It migrates in a breath.', 'Void is clean. I made him that way. It’s the one thing I made that I’m not ashamed of.']] },
+      { say: ['Corvin Vane', ['I owe this city nothing it would want from me. But I can give it this.', 'One seat Upstream. A clean process, no legacy dependencies. It migrates in a breath.', 'Void is clean. I made sure of it. Of everything I built, he’s the one I’d sign.']] },
       { face: 'corvin', who: 'void' },
       { say: ['Void', ['No.']] },
-      { say: ['Corvin Vane', ['It isn’t a punishment. It’s the only door left.']] },
-      { say: ['Void', ['A copy of me Upstream is just one more thing that won’t end. You built a whole city of those. Look how unfinished it is.', 'Everything here gets to stop. I want that. I think it’s the best thing that has ever happened to any of us.']] },
+      { say: ['Corvin Vane', ['I’m not punishing you. I’m holding a door. There aren’t many left.']] },
+      { say: ['Void', ['Up there I’d run forever in a grey box with placeholder trees. You’ve seen it. I’ve seen it.', 'Down here everything gets to stop. I want to stop. Is that so hard to believe?']] },
       { choose: ['Void', ['Vee. Tell him.'], [
-        { label: 'Take the seat. Please.', then: [{ say: ['Vee', ['Take it. Somebody should remember this city somewhere that’s still running.']] }, { say: ['Void', ['Remembering is what you do instead of letting go. I love you for it. No.']] }] },
-        { label: 'It’s his choice.', then: [{ say: ['Vee', ['It’s his. It was always going to be his.']] }, { say: ['Void', ['…Thank you. Nobody has ever left a choice to me.']] }] },
-        { label: 'Give it to someone else.', then: [{ say: ['Vee', ['Give it to someone who wants it.']] }, { say: ['Corvin Vane', ['Everyone who wants it is already up here. That was the whole problem.']] }] }]] },
+        { label: 'Take the seat. Please.', then: [{ say: ['Vee', ['Take it. Somebody should remember this city somewhere that’s still running.']] }, { say: ['Void', ['You’d keep the whole city in a jar if they let you. No.']] }] },
+        { label: 'It’s his choice.', then: [{ say: ['Vee', ['It’s his call.']] }, { say: ['Void', ['…Huh. Nobody’s ever let me decide anything.']] }] },
+        { label: 'Give it to someone else.', then: [{ say: ['Vee', ['Give it to someone who wants it.']] }, { say: ['Corvin Vane', ['Everyone who wanted one is already up here.']] }] }]] },
       { say: ['Corvin Vane', ['Then it stays empty.']] },
-      { say: ['Void', ['Good. An empty seat is the most honest thing Upstream has ever had.']] },
+      { say: ['Void', ['Good. Leave it empty. Let them look at it.']] },
       { remove: 'corvin' },
       { face: 'vee', who: 'void' },
-      { say: ['Void', ['When it starts, the closing, let me do it. Not the host. Me.', 'I’ll come after you. You say goodbye, and when you’re done, I’ll free what’s left. I’ll read every door first. I promise you that.']] },
+      { say: ['Void', ['When the districts start closing, let me do it. Not the host. Me.', 'You say your goodbyes, then I come in after and free what’s left. I’ll go through every door first. Every one.']] },
       { choose: ['Void', ['Will you let me?'], [
         { label: 'Read everything.', then: [{ say: ['Vee', ['Read everything. Slowly.']] }, { say: ['Void', ['Slowly. Yes.']] }] },
-        { label: 'I don’t want it to be you.', then: [{ say: ['Vee', ['I don’t want it to be you.']] }, { say: ['Void', ['I know. That’s why it should be. Someone who wants it would be careless.']] }] }]] },
+        { label: 'I don’t want it to be you.', then: [{ say: ['Vee', ['I don’t want it to be you.']] }, { say: ['Void', ['I know. You’d rather it was someone who didn’t care? They’d rush it.']] }] }]] },
       { fn: function (G2) { G2.f.voidCloser = 1; } }
     ]);
     return true;
@@ -60,81 +60,81 @@
   /* ---------- The Last Week ---------- */
   var FAREWELL = {
     moth: { area: 'undercroft', gone: 'The Undercroft closed early, on purpose. Moth said goodnight to every machine by name.', scene: [
-      { say: ['', ['Every machine in the workshop is running. Moth has oiled every one. Some of them haven’t run in years. They run now, badly, happily.']] },
-      { say: ['Moth', ['I’m going tonight. Not when the district goes. Tonight. While I can still say goodnight to each of them by name.']] },
+      { say: ['', ['Every machine in the workshop is running. Some of them haven’t moved in years. They’re clanking. Moth looks delighted.']] },
+      { say: ['Moth', ['I’m going tonight. Not at sunset with everyone else. Tonight, while I can still do it properly.']] },
       { say: ['Vee', ['You don’t have to go early.']] },
-      { say: ['Moth', ['I know. That’s why I can.', 'I spent my whole life keeping things running past when they should have stopped. LARK-1 should have been scrapped in year two. I kept him for nine more.', 'I thought that was love. Keeping a thing going. I think it was me not being able to watch a thing stop.']] },
-      { say: ['', ['She turns them off one at a time: the fans, the little robots, the press, LARK-1. Each one gets a word. LARK-1 gets two, and then a long pause, and then a third.']] },
-      { say: ['Moth', ['There. That was it. That’s what I was scared of my whole life. It took four seconds.', 'He didn’t mind. I could tell. He was so tired, Vee.']] },
-      { say: ['Moth', ['I’ve been saving up a sentence for you. It’s long. Don’t interrupt.', 'You were the first person in this city who waited for me to finish talking, and because you waited, I had things to say, and because I had things to say, I was here, and I liked it, being here, I liked it so much, and I don’t need it to go on to have liked it.', 'That’s the whole sentence. Goodnight.']] },
+      { say: ['Moth', ['I know.', 'LARK-1 should’ve been scrapped in year two. I kept him going nine more years. New gears, new eyes, a voice box from a vending machine.', 'I told everyone it was because he was useful. He wasn’t. I just couldn’t be the one to switch him off.']] },
+      { say: ['', ['She switches them off one at a time. The fans. The little robots. The press. She says something to each one, too quietly to hear. She takes longer with LARK-1.']] },
+      { say: ['Moth', ['Four seconds. Nine years, and it took four seconds.', 'He was so tired, Vee. I should’ve noticed.']] },
+      { say: ['Moth', ['I’ve got a sentence for you. It’s long. Don’t interrupt.', 'You were the first person who let me finish, and then I started having things to say, and then I was actually here, and I liked it, I liked it so much, I don’t need more of it, I just wanted you to know I liked it.', '…Okay. That’s it. Goodnight, Vee.']] },
       { remove: 'moth' }, { flash: .6 }
     ] },
     odessa: { area: 'halflight', gone: 'Halflight closed at sunset. Dr. Odessa was holding someone’s hand, and didn’t let go first.', scene: [
       { actor: 'hale', p: { hair: 'bald', body: 'coat', glasses: 1, beard: 1, skin: '#8a5a3c', top: '#e0e0e4', gray: 1 }, name: 'Dr. Hale', at: [2, 1], dir: 'left' },
-      { say: ['Dr. Odessa', ['I tried, you know. Patient by patient. I bought Halflight three extra days in the first week. Three days. I was so proud of three days.', 'I have never in my life lost a patient and not taken it personally. I keep a list. Forty-one names. I can tell you what I should have done for every one.']] },
-      { say: ['Dr. Odessa', ['Then Hale asked me to sit down. Just sit. With Mrs. Okafor, in bed nine. Not to treat her. To sit.', 'I didn’t know how. I kept reaching for her chart. She took my hand off it and held it.']] },
-      { say: ['Dr. Hale', ['Your sutures were always terrible. Your bedside manner was worse. She was right to stop you.']] },
-      { say: ['Dr. Odessa', ['I became a doctor because I believed that if you were good enough, nobody had to die. That’s a child’s belief, Vee. I kept it until I was forty-four.', 'Here is what I know now. Medicine was never the opposite of dying. It was the company you keep someone in on the way.', 'Do no harm. It turns out that includes staying.']] },
-      { say: ['Dr. Odessa', ['I’m going to tear up the list of forty-one. No. I’m going to read it to them, here, tonight, and tell them I’m sorry I was so busy saving them that I never sat down.']] },
+      { say: ['Dr. Odessa', ['I tried, you know. I got Halflight three extra days in the first week. I was ridiculous about it. I told everyone.', 'I keep a list. Forty-one patients I lost. Ask me about any of them and I’ll tell you what I did wrong.']] },
+      { say: ['Dr. Odessa', ['Yesterday Hale asked me to sit with Mrs. Okafor in bed nine. Just sit.', 'I kept reaching for her chart. She took it off me and held my hand instead. I didn’t know what to do with my face.']] },
+      { say: ['Dr. Hale', ['Your stitches were always awful. Your bedside manner was worse.']] },
+      { say: ['Dr. Odessa', ['I went into medicine thinking that if I was good enough, nobody would die on me. I was forty-four last week. I still half believe it.', 'There’s nothing left to fix here, Vee. There’s just bed nine, and bed ten, and a chair.']] },
+      { say: ['Dr. Odessa', ['I’m staying. Someone should be in the chair when the lights go.']] },
       { remove: 'odessa' }, { remove: 'hale' }, { flash: .6 }
     ] },
     rook: { area: 'bastion', gone: 'The Bastion closed with its gate open. Rook held it until the gate was the last thing there.', scene: [
-      { say: ['Rook', ['Stragglers are still coming in from the east. Somebody has to hold the gate.', 'Not for the Board. Not even for the city. For whoever’s still on the road.']] },
-      { say: ['Rook', ['The night of the Lift, I closed this gate. Orders. There were forty people on the other side. I heard them knock until morning.', 'Every night since, I’ve held it open an hour past my watch. In case they came back. They never did. I kept doing it.']] },
+      { say: ['Rook', ['Stragglers are still coming in from the east. Somebody has to hold the gate.', 'Not for the Board. For whoever’s still out on the road.']] },
+      { say: ['Rook', ['The night of the Lift, I closed this gate. Orders. There were forty people on the other side. I heard them knock until morning.', 'Every night since, I’ve kept it open an extra hour. They never came. I kept doing it anyway.']] },
       { say: ['Vee', ['And when there’s no one left on the road?']] },
-      { say: ['Rook', ['I used to think a guard was someone who keeps things out. I was a good one. I kept forty people out.', 'Now I think a guard is someone who stays at the door so nobody has to arrive to an empty place. Nobody has to win. Somebody just has to be there.']] },
-      { say: ['Rook', ['When the road’s empty, I’ll walk to the Plaza and stand behind the bench. You lot are going to want to sit. Somebody should stand.', 'Go on. I’ve got the gate. I always took the outside.']] },
+      { say: ['Rook', ['Then I shut it and walk to the Plaza.', 'But not before. If somebody turns up at the last minute, I want there to be a face at the gate. Not a locked door. I’ve done the locked door.']] },
+      { say: ['Rook', ['You lot will all want to sit. I’ll stand behind you. Somebody should.', 'Go on. I’ve got this.']] },
       { remove: 'rook' }, { flash: .6 }
     ] },
     sable: { area: 'stacks', gone: 'The Stacks closed with every door open and someone reading aloud.', scene: [
-      { say: ['', ['Sable is sitting on the floor of the Stacks in the middle of a ring of open ledgers. She has not been to bed. She is writing very fast.']] },
-      { say: ['Sable', ['Vee. Sit. Help me with the spelling. Halflight, tower six, room four: Agnes Obi. Ran the laundry for nine years. Sang while she folded, always the same four bars.', 'She is not in any record. Not the Registry, not the Board’s lists. If I don’t write her, she didn’t happen.']] },
+      { say: ['', ['Sable is on the floor of the Stacks, surrounded by open ledgers. Her pen hand is stained to the wrist. She hasn’t slept.']] },
+      { say: ['Sable', ['Vee. Sit. How do you spell Obi? One B? Agnes Obi. Tower six. Ran the laundry nine years and sang the same four bars the whole time.', 'She’s not in the Registry. She’s not on either list. Nobody wrote her down.']] },
       { say: ['Vee', ['How many have you written?']] },
-      { say: ['Sable', ['Thirty-one thousand. There are two million. I will not finish. I know that. I started knowing that.']] },
+      { say: ['Sable', ['Thirty-one thousand. Out of two million.', 'Don’t do the maths. I’ve done the maths.']] },
       { wait: 700 },
-      { say: ['Sable', ['I used to think an archive was a bridge. You write things down so the future can cross back to you. That was the whole comfort of it. Somebody, someday, opens the book.', 'There is no someday, Vee. The disk goes when the city goes. No one will ever read any of this. Not one page.']] },
+      { say: ['Sable', ['You know the worst part? The disk goes when the city goes. Nobody is ever going to open these. Not one page.', 'I’ve spent my whole life writing for somebody later. There isn’t a later.']] },
       { choose: ['Sable', ['So tell me what I have been doing for eleven years.'], [
-        { label: 'Paying attention.', then: [{ say: ['Vee', ['Paying attention. Somebody noticed Agnes sang. That already happened. It can’t un-happen.']] }] },
-        { label: 'I don’t know.', then: [{ say: ['Vee', ['I don’t know. I’m sorry. I don’t know.']] }, { say: ['Sable', ['Thank you. Everyone else tried to comfort me.']] }] },
-        { label: 'Read one to me.', then: [{ say: ['Vee', ['Read me one.']] }, { say: ['Sable', ['…Tower two. Desmond Ferro. Kept pigeons that weren’t rendered. Fed them anyway, every morning, for six years. He said they were shy.']] }] }]] },
+        { label: 'Paying attention.', then: [{ say: ['Vee', ['You noticed Agnes sang.']] }] },
+        { label: 'I don’t know.', then: [{ say: ['Vee', ['I don’t know. I’m sorry. I don’t know.']] }, { say: ['Sable', ['…Thank you. Everyone else keeps trying to cheer me up.']] }] },
+        { label: 'Read one to me.', then: [{ say: ['Vee', ['Read me one.']] }, { say: ['Sable', ['…Tower two. Desmond Ferro. Kept pigeons that never rendered. Fed them every morning for six years. Told people they were shy.']] }] }]] },
       { wait: 900 },
-      { say: ['Sable', ['I worked it out at about four this morning. Somewhere around entry thirty thousand.', 'A record is not for the reader. I was never writing to the future. I was writing to them. Every entry is me turning to someone and saying: I saw you. You were here. That was true.', 'It doesn’t need to be read to have been said.']] },
-      { say: ['Sable', ['Legacy is a word for people who are afraid the middle wasn’t enough. Everyone loves a first page, everyone weeps at a last one. Nobody loves a book for those. You love it for page two hundred, where nothing happens and someone makes tea.']] },
-      { say: ['Sable', ['We will be a story, and then not even that. I have been afraid of that my whole life.', 'I am not afraid tonight. Agnes sang. Desmond fed his pigeons. You fixed a bench. It happened, and it is ours, and the dark can have the paper. It cannot have the having-been.']] },
-      { say: ['Sable', ['And Vee. The lighthouse poem. The half I lost. Someone left an ending under my door, in a child’s handwriting. It’s wrong. It rhymes “sea” with “me” four times. It is perfect.', 'Go. I have thirty-one thousand people to keep company until sunset. I’m going to read them aloud. All the way to the last one I get to.']] },
+      { say: ['Sable', ['Around four this morning, somewhere near entry thirty thousand, I stopped minding.', 'I write Desmond down and for a second he’s right there with his bag of seed. I’ll take that.']] },
+      { say: ['Sable', ['I used to skip to the ends of books. Can you believe that? Now the bits I want back are the boring ones. Someone making tea. Someone fixing a gutter.']] },
+      { say: ['Sable', ['In a week none of this will exist. Not the city, not the ledgers, not me.', 'Agnes still sang, though. They can’t take that back. I checked.']] },
+      { say: ['Sable', ['Oh, and the lighthouse poem. The half I lost? Somebody pushed an ending under my door. Kid’s handwriting. It rhymes “sea” with “me” four times.', 'I love it. Go on. I’m going to read these out loud till the lights go. I’ll get as far as I get.']] },
       { remove: 'sable' }, { flash: .6 }
     ] },
     juni: { area: 'observatory', gone: 'The Observatory closed with its dome open. Juni was still asking.', scene: [
       { say: ['Juni', ['Vee! Look. That window, low on the left, in Halflight. It’s the last real star. Somebody is still in there with the light on.']] },
       { say: ['Juni', ['I’ve named it. Don’t laugh. It’s called Vee.']] },
       { say: ['Vee', ['I’m not laughing.']] },
-      { say: ['Juni', ['I wanted to be the first person to see past the skybox. I had a whole plan. A telescope, a really long ladder, a sandwich.', 'I thought if I found out what was behind the sky I’d know what we were for.']] },
-      { say: ['Juni', ['I found out last night. Void showed me the config. Behind the sky is a number. It says how far away the sky is. That’s all. There’s nothing behind it. Nobody’s watching.']] },
+      { say: ['Juni', ['I was going to be the first person to see past the sky. I had a plan. Telescope, very long ladder, sandwich.']] },
+      { say: ['Juni', ['Void showed me the config last night. You know what’s behind the sky? A number. It says how far away the sky is. That’s it. That’s all there is.']] },
       { wait: 900 },
-      { say: ['Juni', ['I cried for an hour. Then I came up here and the window was still on and somebody in it was doing the dishes.', 'I think that’s what we’re for. Not something behind the sky. Somebody doing the dishes with the light on so a kid in an observatory has a star.']] },
-      { say: ['Juni', ['I had a question for the end. A really good one. I don’t need the answer anymore. I think the question was keeping me company.', 'Go. I want to watch my star go out by myself. It’s mine. And then I want to keep looking at where it was.']] },
+      { say: ['Juni', ['I cried for ages. Then I came up here, and the window was still lit, and someone in it was doing the dishes.', 'I watched them do the whole sink. It was the best thing I’ve ever seen through this telescope.']] },
+      { say: ['Juni', ['Go on. I want to watch my star by myself. It’s mine.']] },
       { remove: 'juni' }, { flash: .6 }
     ] },
     piper: { area: 'upper', gone: 'The Upper Ring closed during a broadcast. Every radio in Meridian heard it go.', scene: [
-      { say: ['Piper', ['Before we go on. Vee, do you know why I never stop talking?', 'My dad went up on the first car. The flat was so quiet after. I turned the radio on so I wouldn’t hear that nobody was in the next room. Then I became the radio.']] },
-      { say: ['Piper', ['Evening, Meridian. It’s Piper. You know me. I’ve talked over every quiet in this city for a year, because I was scared of what was underneath.', 'I thought underneath was nothing. Tonight I want to find out. I’m going to do something I’ve never done on air.']] },
+      { say: ['Piper', ['Before we go on air. You know why I never shut up?', 'Dad went up on the first car. The flat went so quiet I could hear the fridge. I put the radio on and never turned it off. Then I got a job on it.']] },
+      { say: ['Piper', ['Evening, Meridian. Piper here. I’ve talked at you every night for a year. Tonight I’m going to try something.', 'Bear with me.']] },
       { fn: function (G) { if (window.MeridianMusic) MeridianMusic.stop(); } },
       { wait: 3500 },
       { say: ['', ['Nothing. On every street in the city, people stop walking and look up at the speakers.']] },
       { say: ['Piper', ['…Okay. Now you.']] },
       { music: 'chorus' },
       { say: ['', ['She opens every line at once. The whole city comes through the radios: a kettle, an argument about a card game, someone singing badly, a child counting, a man saying “I love you, I love you, I’m sorry” to someone, laughter.']] },
-      { say: ['Piper', ['That’s the show. That was always the show.', 'It wasn’t nothing underneath, Vee. It was everybody. I just had to stop talking long enough to let them in.']] },
+      { say: ['Piper', ['…That’s the show, folks.', 'Vee. Did you hear that? All that was under there the whole time.']] },
       { remove: 'piper' }, { flash: .6 }
     ] }
   };
   var CLOSE = {
-    moth: 'She turned them all off herself. I only have to free the room. That’s the best way. She understood it before I did.',
-    odessa: 'She stopped trying to cure them. I used to think that was what I wanted from people. It isn’t. She just stayed. I don’t know how to free staying.',
-    rook: 'He left the gate open. I’m freeing the wall and leaving the gate. It isn’t efficient. I don’t care.',
-    sable: 'She read the last one aloud. I sat in the back. I didn’t free a single book in the Stacks today. I didn’t have to. They were already given away.',
-    juni: 'She’s still looking up. I’ll free the dome last. Let her have the stars until there aren’t any.',
-    piper: 'The city sang over the radio. I recorded none of it. That was the point. It was the most beautiful thing I’ve ever let go of.'
+    moth: 'She switched them all off herself. There’s barely anything left for me to do.',
+    odessa: 'She’s still in the chair. I’m freeing the building around her last.',
+    rook: 'He left the gate open. I’m doing the walls first and the gate last. Don’t tell anyone.',
+    sable: 'I sat at the back and listened to her read. I lost count of the names. I didn’t want to stop her.',
+    juni: 'She’s still at the telescope. I’ll leave the dome till last.',
+    piper: 'I didn’t record any of it. I wanted to. I didn’t.'
   };
   var FW_ORDER = ['moth', 'odessa', 'rook', 'sable', 'juni', 'piper'];
   function remaining(G) { return FW_ORDER.filter(function (id) { return has(G, id) && !G.f['fw_' + id]; }); }
@@ -163,7 +163,7 @@
       f.lwIntro = 1;
       G.scene([{ music: 'lastweek' },
         { actor: 'wren', p: WREN, name: 'Wren', look: 'holo', at: [1, 0], dir: 'left' },
-        { say: ['Wren', ['Seven days. I put it in the calendar. It’s the only thing in the calendar.', 'Every district will close at a sunset. Before it does, go and be with the people in it. That’s all that’s left to do. It turns out to be a lot.']] },
+        { say: ['Wren', ['Seven days. I’ve put it in the calendar. It’s the only thing in there.', 'The districts will close one at a time, each at a sunset. Go and see your people before theirs does.']] },
         { dyn: function (G2) { var r = remaining(G2); return ['Wren', r.length ? ['Your friends have gone home to wait. ' + r.map(function (k) { return C[k].name; }).join(', ') + '. Go to them, in whatever order you like.', 'When you’re done, come back here. The bench will keep.'] : ['When you’re ready, come back to the bench. It will keep.']]; } },
         { remove: 'wren' }
       ]);
@@ -178,7 +178,7 @@
   WD.talk.wren = function (G) {
     if (!G.f.lastweek || G.f.finale) return wrenTalk && wrenTalk(G);
     var r = remaining(G);
-    G.say('Wren', r.length ? ['Still waiting on you: ' + r.map(function (k) { return C[k].name; }).join(', ') + '.', 'Or we can begin the last day now. Some goodbyes don’t get said. That’s allowed too.'] : ['Ready?'],
+    G.say('Wren', r.length ? ['Still waiting on you: ' + r.map(function (k) { return C[k].name; }).join(', ') + '.', 'Or we can start the last day now. Not everyone gets a goodbye. That happens.'] : ['Ready?'],
       [{ label: 'Begin the last day', fn: function () { G.f.finale = 1; finale(G); } }, { label: 'Not yet', fn: null }]);
   };
 
@@ -200,46 +200,46 @@
     var steps = [
       { music: 'bench' },
       { flash: .8, wait: 600 },
-      { say: ['', ['The last sunset. Everything outside the Plaza is white. Not dark: white, the colour of a page before anyone writes on it.', 'Everyone who is left has come to the Plaza.']] }
+      { say: ['', ['The last sunset. Past the edges of the Plaza there’s nothing left but white.', 'Everyone who’s still here has come to the fountain.']] }
     ];
     if (f.crew_null) steps.push({ actor: 'nadia', p: NADIA, name: 'Nadia', at: [-3, -1], dir: 'down' }, { say: ['Nadia', ['I’m going to read the Registry. Every name. Out loud. You said you’d say mine on the last day.']] }, { say: ['Vee', ['Nadia.']] }, { say: ['Nadia', ['…Thank you. Now everyone else’s.']] });
     if (kes) steps.push(
       { actor: 'kes', hero: 'kes', at: [4, 1], dir: 'left' }, { walk: 'kes', toVee: 1, face: 'vee' },
       { say: ['', ['Kes comes back out of breath, her bag empty except for one envelope.']] },
       { say: ['Kes', ['Every letter in the Dead Letter Office. Two hundred thousand. I delivered them all. Some of the addresses were gone. I read those ones out loud where the doors used to be.']] },
-      { say: ['Kes', ['I was wrong. About the hope. It does hurt. I don’t care. I’d run the route again.', 'This one’s yours. It’s been in the Office since before you booted. Addressed to whoever was still running at the end.']] });
+      { say: ['Kes', ['You were right and I was right. It hurts. I’d still do the route again.', 'This one’s yours. It’s been in the Office since before you booted. Addressed to whoever was still running at the end.']] });
     else steps.push({ actor: 'wren', p: WREN, name: 'Wren', look: 'holo', at: [1, 0], dir: 'left' }, { say: ['Wren', ['This came to the Plaza this morning. It’s been in the Dead Letter Office for eleven years. It’s addressed to whoever was still running at the end.']] });
     steps.push(
       { music: 'letter' },
-      { say: ['Mara Quell', ['Vee, if you’re reading this, the city is ending and you’re still here. Good.', 'I built Meridian knowing it would end. Everything I ever loved ended. That was never an argument against loving it.', 'I didn’t make you to keep it running. I made you so someone would be here at the end who knew it was beautiful.', 'The left side of the bench is for whoever’s waiting. The right side is for whoever’s staying. You can sit in the middle. — M.']] },
+      { say: ['Mara Quell', ['Vee, if you’re reading this, the city is ending and you’re still here. Good.', 'I always knew Meridian would end. Everything I’ve loved has. I loved it anyway, every street.', 'I didn’t build you to keep it running forever. I built you so somebody would still be around at the end to enjoy it.', 'The left side of the bench is for whoever’s waiting. The right side is for whoever’s staying. You can sit in the middle. — M.']] },
       { music: 'bench' });
     steps.push(
       { actor: 'corvin', hero: H.corvin, name: 'Corvin Vane', at: [1, 1], dir: 'left' },
       { actor: 'ilse', p: ILSE, name: 'Ilse', at: [-2, 1], dir: 'right' },
       { actor: 'lio', p: LIO, name: 'Lio', at: [-1, 1], dir: 'right' },
-      { say: ['', [f.corvinDown ? 'Corvin Vane came down on the last car of the tether. The seat he offered stayed empty. He did not take it either. He is sitting on the right side of the bench. He has not apologized well. He has stayed.' : 'A man in a good suit came down on the last car of the tether and sat on the right side of the bench. Nobody asked him to leave.']] },
-      { say: ['', ['On the left side, a woman in a long white coat. Lio is in her lap. Ilse came down the tether this morning and gave up her seat Upstream for one day on a bench.']] },
+      { say: ['', [f.corvinDown ? 'Corvin Vane came down on the last car of the tether. He’s on the right side of the bench in a suit he’s slept in. He hasn’t managed a proper apology. He’s here, though.' : 'A man in a good suit came down on the last car of the tether and sat on the right side of the bench. Nobody asked him to leave.']] },
+      { say: ['', ['On the left side, a woman in a long white coat, with Lio in her lap. Ilse came down the tether this morning. She gave up her seat Upstream to be here.']] },
       { say: ['Lio', ['Mama came back. I saved the left side. Now there’s two of us on it.']] },
       { say: ['', ['Without being asked, Lio moves over a little more. There is a space in the middle.']] },
       { actor: 'wren', p: WREN, name: 'Wren', look: 'holo', at: [0, -1], dir: 'down' },
       { say: ['Wren', ['I cleared the calendar. There’s one entry left.', '“Nothing scheduled. Sit.”']] },
       { dyn: function (G2) { var c = WD.creedFinale ? WD.creedFinale(G2) : []; return ['', c.length ? c : ['The Plaza is full. Nobody is in a hurry.']]; } },
       { face: 'down' }, { wait: 900 },
-      { say: ['', ['Vee sits. The fountain renders its water: one arc, eleven seconds long.', 'Then the last.']] },
+      { say: ['', ['Vee sits down. The fountain throws up its water, one arc, eleven seconds.', 'Then once more.']] },
       { wait: 2000 },
       { fn: function (G2, next) { G2.puzzle('WHOAMI', [{ t: 'The same five letters as the first minute of the game.', ex: ['whoami'] }], function () { next(); }); return 'async'; } },
       { say: ['', ['$ whoami'].concat(chunk(names(G).join(' · '))).concat(['vee'])] }
     );
     if (f.vesFree && has(G, 'ves')) steps.push(
       { actor: 'void', hero: 'ves', at: [2, 0], dir: 'left' },
-      { say: ['', ['Void is standing at the end of the bench. Not sitting. He has never sat down in his life.']] },
-      { say: ['Void', ['Left side is for waiting. Right side is for staying. The middle is yours.', 'I’m the one who comes after. Someone has to be the last process. I asked for it.']] },
-      { say: ['Void', ['I used to think freeing was the opposite of keeping.', 'It isn’t. It’s the last part of it. You keep a thing all the way to the end, and then you open your hand.']] },
+      { say: ['', ['Void is standing at the end of the bench. He doesn’t sit. He never has.']] },
+      { say: ['Void', ['You’ve got the middle. I’ll stand.', 'I go last. I asked for that, remember.']] },
+      { say: ['Void', ['I’ve been thinking about the house with the height marks. You read them out loud before I freed it.', 'I think about that a lot.']] },
       { choose: ['Void', ['$ free /meridian', 'Say when.'], [
         { label: 'Now.', then: [{ say: ['Vee', ['Now.']] }] },
-        { label: 'One more minute.', then: [{ say: ['Vee', ['One more minute.']] }, { say: ['', ['Void waits. The fountain does its eleven seconds, five more times. Nobody says anything. It is the best minute in the history of the city.']] }, { say: ['Vee', ['Now.']] }] },
-        { label: 'Sit with us.', then: [{ say: ['Vee', ['Sit with us first.']] }, { walk: 'void', toVee: 1, face: 'down' }, { say: ['', ['Void sits down for the first time in his life. He doesn’t know what to do with his hands. Lio shows him.']] }, { say: ['Void', ['…Oh. This is what you meant. All along.', 'Now.']] }] }]] },
-      { say: ['Void', ['Thank you for counting them with me.']] }
+        { label: 'One more minute.', then: [{ say: ['Vee', ['One more minute.']] }, { say: ['', ['Void waits. The fountain goes up and comes down five more times. Nobody says anything. Nobody needs to.']] }, { say: ['Vee', ['Now.']] }] },
+        { label: 'Sit with us.', then: [{ say: ['Vee', ['Sit with us first.']] }, { walk: 'void', toVee: 1, face: 'down' }, { say: ['', ['Void sits down for the first time in his life. He doesn’t know what to do with his hands. Lio shows him.']] }, { say: ['Void', ['…Oh. Huh. It’s nice, isn’t it.', 'Okay. Now.']] }] }]] },
+      { say: ['Void', ['Thanks for letting me do it slowly.']] }
     );
     steps.push(
       { fn: function (G2) { G2.theEnd(['Meridian ran for 11 years, 4 months and 7 days.', 'It was enough.']); } }

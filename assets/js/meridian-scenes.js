@@ -11,10 +11,10 @@
     var p = G.party();
     G.scene([
       { shake: 1, wait: 800 },
-      { say: ['', ['The wind on the tether isn’t wind. It’s the sound of forty-one thousand tonnes of cable remembering everything that went up it.', 'Below, Meridian. Every window Vee has relit is a dot of light down there. There are more of them than he expected.']] },
+      { say: ['', ['Up here the cable hums. It never stops.', 'Below, Meridian. Vee tries to count the windows he’s relit and gives up.']] },
       { face: 'down' }, { wait: 700 }, { face: 'up' },
       { say: ['Vee', ['A year ago this was a one-way trip.']] },
-      p.length ? { say: [WD.companions[p[0]].name, [{ kes: 'Race you to the top. Kidding. Don’t race. Please don’t race on this.', odessa: 'If you fall, I’m not catching you. I’m catching what’s left of you. Which is worse.', piper: 'Folks, we are LIVE from the tether, and I would like everyone to know I am not looking down.', moth: '…the cable sings. Hear it? It’s in a minor key.', rook: 'I’ll take the outside. Always take the outside on a climb.', sable: 'The first builders bolted these rungs by hand. I have their names. I’ll read them to you as we go.', juni: 'Vee. VEE. The stars are closer. They are still fake. They are CLOSER.', ves: 'Corvin rode the Lift up this. He never once looked out of the window. I checked.' }[p[0]] || '…']] } : { wait: 1 },
+      p.length ? { say: [WD.companions[p[0]].name, [{ kes: 'Race you to the top. Kidding. Don’t race. Please don’t race on this.', odessa: 'If you fall, I’m not catching you. Just so we’re clear.', piper: 'Folks, we are LIVE from the tether, and I would like everyone to know I am not looking down.', moth: '…the cable sings. Hear it? It’s in a minor key.', rook: 'I’ll take the outside. Always take the outside on a climb.', sable: 'The first builders bolted these rungs by hand. I have their names. I’ll read them to you as we go.', juni: 'Vee. VEE. The stars are closer. They are still fake. They are CLOSER.', ves: 'Corvin rode the Lift up this. He never once looked out of the window. I checked.' }[p[0]] || '…']] } : { wait: 1 },
       { say: ['', ['Vee starts to climb.']] }
     ]);
     return true;
@@ -25,7 +25,7 @@
     var f = G.f; if (f.upSeen) return false; f.upSeen = 1;
     G.scene([
       { flash: 1.3, wait: 900 },
-      { say: ['', ['Upstream is very bright and very quiet. The streets are clean the way rendered things are clean: nothing has ever been dropped on them.', 'Past the first row of buildings, the city stops being finished. Grey boxes. Placeholder trees. Four hundred floors under construction, forever.']] },
+      { say: ['', ['Upstream is very bright and very quiet. Nobody has ever dropped a wrapper on these streets.', 'Past the first row of buildings, the city stops being finished. Grey boxes. Placeholder trees. Four hundred floors under construction, forever.']] },
       { actor: 'cur1', p: CITIZEN[0], name: 'Resident', at: [-6, 1], dir: 'right' },
       { actor: 'cur2', p: CITIZEN[1], name: 'Resident', at: [6, 1], dir: 'left' },
       { walk: 'cur1', to: [-1, 1], rel: 1 }, { walk: 'cur2', to: [2, 1], rel: 1 },
@@ -34,7 +34,7 @@
       { say: ['Vee', ['Lio. She’s there every day.']] },
       { say: ['Ilse', ['Lio. Yes.', 'My name is Ilse. I went up on the first list. She was on the other one. I told her I’d be back by dinner.', '…Don’t tell her I asked. She’ll think I’m coming home.', 'I might be.']] },
       { leave: 'cur1' }, { leave: 'cur2' },
-      { say: ['', ['Vee writes it down: Ilse, for Lio. He has a list too, now. It’s a different kind.']] }
+      { say: ['', ['Vee writes it down. Ilse. For Lio.']] }
     ]);
     return true;
   });
@@ -43,12 +43,12 @@
   var NUDGE = {
     kes: ['concourse', 'Kes: This was my route, you know. …Not now. Ask me when we’re both a bit stronger.'],
     odessa: ['halflight', 'Dr. Odessa: There’s someone in this district I keep meaning to check on. When you’re stronger. I don’t want to drag you into it yet.'],
-    piper: ['upper', 'Piper: The big transmitter’s up here. Someday I’m going to say something into it that matters. Not today. My voice isn’t ready.'],
+    piper: ['upper', 'Piper: The big transmitter’s up here. One day I’m going to use it for something real. Not today.'],
     moth: ['undercroft', 'Moth: …this is where my sister worked. There’s something down here I have to deal with. Later. When we can.'],
     rook: ['bastion', 'Rook: My old captain used to inspect this gate. If she ever comes back down, I’ll need you there.'],
-    sable: ['stacks', 'Sable: Some of these shelves are me. I’ll explain when you’re ready to hear something hard.'],
-    juni: ['observatory', 'Juni: I’m working on a theory about the sky. It’s not a happy one. Ask me when we’re both braver.'],
-    ves: ['anchor', 'Void: Something in me pulls toward this place. I don’t like it. Not yet, Vee. Not until we’re strong enough.']
+    sable: ['stacks', 'Sable: There’s something on these shelves I need to show you. Not yet.'],
+    juni: ['observatory', 'Juni: I’ve got a theory about the sky. You won’t like it. Later.'],
+    ves: ['anchor', 'Void: I keep ending up here. I don’t know why. Not yet, Vee.']
   };
   Object.keys(NUDGE).forEach(function (id) {
     var area = NUDGE[id][0];
@@ -64,7 +64,7 @@
 (function () {
   var WD = window.MeridianWorld; if (!WD || !WD.areas.sprawl) return;
   var SA = WD.areas.sprawl, G2 = WD.gear;
-  G2.fieldguide = { slot: 'acc', name: 'Field Guide', hp: 80, crit: .06, desc: 'Every bug in Meridian, drawn and named in Vee’s own hand. Knowing a thing is half of beating it.' };
+  G2.fieldguide = { slot: 'acc', name: 'Field Guide', hp: 80, crit: .06, desc: 'Every bug in Meridian, drawn and named in Vee’s own handwriting.' };
   G2.compass = { slot: 'acc', name: 'Wayfarer’s Compass', hp: 60, stealth: .3, desc: 'Points away from trouble. Bugs find Vee less often while he wears it.' };
   G2.oar = { slot: 'weapon', name: 'Packet Oar', atk: 58, crit: .05, desc: 'Ada’s spare. Carved from a decommissioned server blade. Rows nothing; hits hard.' };
   // the merchant moves between four camps; which one depends on the day
@@ -98,7 +98,7 @@
     S1: ['A survey stake, old as the city. Tied to it, a note in Mara Quell’s handwriting:', 'Before Meridian. Day 1 of the survey. Nothing out here but sea and static. I am going to put two million people on this.', 'I’ll start with a bench.'],
     S2: ['Carved into the lighthouse door: M.Q. + THE CITY.', 'Under it, newer: SHE CAME OUT HERE TO THINK. SO DID I. — W.'],
     S3: ['A weatherproof box. Inside, Mara’s first sketch of the Plaza. The fountain is in it. So is a bench, circled twice, labeled: LEFT SIDE FOR WHOEVER IS WAITING.'],
-    S4: ['A buoy, still blinking, still broadcasting on a band no radio in the city listens to:', 'IF THIS IS FOUND, THE CITY IS STILL HERE. IF IT IS NOT FOUND, THE CITY IS STILL HERE. BOTH ARE TRUE. — M.']
+    S4: ['A buoy, still blinking, still broadcasting on a band no radio in the city listens to:', 'IF YOU CAN HEAR THIS, THE CITY IS STILL RUNNING. GO HOME AND HAVE DINNER. — M.']
   };
   var ISLE = [[8, 10], [112, 58], [10, 44], [60, 86]];
   SA.logs = SA.logs || {};

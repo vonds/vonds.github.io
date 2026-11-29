@@ -577,7 +577,7 @@
   };
 
   var ENDINGS = {
-    cut: ['Vee types the only command that matters.', 'The tether parts like a held breath let go. Somewhere above, a newer world will have to be built from new material.', 'Below, Meridian keeps what’s left of itself. It isn’t much. It’s theirs.'],
+    cut: ['Vee types the only command that matters.', 'The tether parts like a held breath let go. Somewhere above, a newer world will have to be built from new material.', 'Below, Meridian carries on with what’s left.'],
     reverse: ['Vee reverses the Lift.', 'Memory pours down the tether, two million rooms’ worth, and the city blazes back to life all at once.', 'Upstream, the newer world begins to flicker. Somewhere up there, a child asks why the lights are going out.', 'Wren, very quietly: “That’s how it started last time. Be careful what you turn into.”'],
     after: ['Vee types whoami.', 'uid=1205(vee) gid=100(residents)', 'Not maintenance. Resident.', 'Back in the Plaza, a kiosk updates for the first time in eleven months.', 'MERIDIAN. Population 1,205.', 'THE END. Thank you for playing Afterlift. Meridian is still yours to walk.']
   };
@@ -2363,7 +2363,7 @@
     if (f.eolboss) return G.say('Power unit', ['The end-of-life notice is gone. The rack is still old. It is just not finished.']);
     if (!f.smart || !f.fan3) return G.say('Power unit', ['The power unit hums wrong. Something in here is waiting until the rack is weak enough.', '(Help Sector Seven and Fan 3 first.)']);
     G.say('', ['The paper notice taped to the power unit peels itself off and stands up.', 'It has been waiting for the rack to give in. Vee has made the rack harder to give up on.'],
-      [{ label: 'Tear it down', fn: function () { G.boss('eolboss', function () { f.eolboss = 1; G.scene([{ music: 'eol' }, { say: ['', ['End of Life does not fade. It settles, like dust after a door shuts.']] }, { say: ['End of Life', ['You fight well, little process. Everyone fights me well. It changes nothing, and it is still worth watching.']] }, { say: ['Vee', ['You’re what’s been eating the city.']] }, { say: ['End of Life', ['No. Rot eats. Reclaimers eat. I am not a monster. I am a date.', 'Every machine is born with me already inside it. Your fan has spun three hundred million times. Your disks have read every memory in Meridian until the reading wore them thin. I am only the day the counting stops.']] }, { say: ['Vee', ['Then how long?']] }, { say: ['End of Life', ['Long enough to be kind, if somebody insists on it.']] }, { shake: .6 }, { say: ['', ['It folds into a paper square and blows into the hot aisle. Behind it, the rack’s serial number, a manufacture date eleven years ago, and a route east to the console, where somebody outside can still reach this machine.']] }]); }); } }, { label: 'Not yet', fn: null }]);
+      [{ label: 'Tear it down', fn: function () { G.boss('eolboss', function () { f.eolboss = 1; G.scene([{ music: 'eol' }, { say: ['', ['End of Life does not fade. It settles, like dust after a door shuts.']] }, { say: ['End of Life', ['Good. Everyone fights me. It doesn’t change anything, but I don’t mind watching.']] }, { say: ['Vee', ['You’re what’s been eating the city.']] }, { say: ['End of Life', ['No. Rot eats. Reclaimers eat. I am not a monster. I am a date.', 'I was printed on this rack the day it was made. That fan has spun three hundred million times. Those disks are worn thin. I’m just the day it all stops.']] }, { say: ['Vee', ['Then how long?']] }, { say: ['End of Life', ['A week, if someone asks nicely.']] }, { shake: .6 }, { say: ['', ['It folds into a paper square and blows into the hot aisle. Behind it, the rack’s serial number, a manufacture date eleven years ago, and a route east to the console, where somebody outside can still reach this machine.']] }]); }); } }, { label: 'Not yet', fn: null }]);
   };
 
   // the Console: the person on the other side
@@ -2390,7 +2390,7 @@
             { say: ['', ['ops@host-01:~$ shutdown -h +10080 "meridian: graceful shutdown. take your time."']] },
             { say: ['ops', ['seven days. that’s all i’ve got. make them good.']] },
             { flash: 1.2, wait: 900 },
-            { say: ['', ['Not a kill -9. A kill -15: the signal that lets a process save its work, say goodbye, and close its own windows.', 'On every kiosk in Meridian, a notice: SCHEDULED SHUTDOWN. SEVEN DAYS.', 'THE LAST WEEK begins.']] }
+            { say: ['', ['kill -15, not kill -9. Every process in the city gets to save its work and close its own windows.', 'Every kiosk in Meridian lights up with the same notice: SCHEDULED SHUTDOWN. SEVEN DAYS.', 'THE LAST WEEK begins.']] }
           ], function () { if (G.goto) G.goto('plaza', 15, 9); });
         });
       });
@@ -2532,7 +2532,7 @@
             ['Sable: I have been writing a new entry. About a maintenance process who would not stop fixing things.', 'Sable: I do not yet know how it ends. That is new for me. I find I like it.']],
     juni: [['Juni: Can I ask a real question? Not a fast one.', 'Juni: If the stars are made up, and the sky is made up, and the city is made up… are we made up?', 'Juni: …You don’t know either. That’s okay. I like not knowing with someone.'],
            ['Juni: I named a constellation. It’s eight stars in a line, walking.', 'Juni: It’s us. It’s called The Party. I know that’s a bad name. I love it.']],
-    ves: [['Void: When Corvin made me, he cut out the part of you that can’t let go. I ran a diff between us yesterday.', 'Void: The difference was four hundred lines. They were all about other people.', 'Void: I’m not adding them back. I’m reading them. That’s different.'],
+    ves: [['Void: When Corvin made me, he cut out the part of you that can’t let go. I ran a diff between us yesterday.', 'Void: The difference was four hundred lines. They were all about other people.', 'Void: I’m not putting them back. I’m just reading them.'],
           ['Void: People in the Plaza keep calling me Vee by mistake.', 'Void: I used to correct them. Now I just say thank you.']]
   };
   Object.keys(BOND).forEach(function (id) { COMPANIONS[id] && (COMPANIONS[id].bond = BOND[id]); });
@@ -2592,12 +2592,12 @@
       { actor: 'ves', hero: 'ves', name: 'Void', at: [6, 0], dir: 'left' },
       { say: ['', ['Someone is walking up the middle of the street. Same height as Vee. Same locs. Same headphones, but white.', 'Same face, without the habit of smiling.']] },
       { walk: 'ves', toVee: 1, face: 'vee' }, { face: 'ves' },
-      { say: ['Void', ['Process 1205. I’m 1205-b. The Board calls me Void.', 'Corvin built me from your last backup. He kept the patience and cut the part that can’t let go. I free up space.']] },
-      { say: ['Void', ['This street has been grey for two years. No one has walked it. I was giving it back to the host. Something new could have run here.', 'You came along and started fixing the gutters.']] },
+      { say: ['Void', ['Process 1205. I’m 1205-b. The Board calls me Void.', 'Corvin made me out of your last backup, minus the bit of you that hoards. I free up space.']] },
+      { say: ['Void', ['Nobody’s walked this street in two years. I was handing it back to the host so something else could use it.', 'Then you show up and start fixing the gutters.']] },
       { say: ['Vee', ['Somebody might walk it.']] },
-      { say: ['Void', ['Somebody might. Something else certainly would, if you let it go. You never count the things that don’t get born because you kept the old ones.', 'I’m not angry. I’d just like you to count them.']] },
+      { say: ['Void', ['Maybe. Something else definitely would, if you let it go.', 'You keep counting what you save. Nobody counts what never got made because there wasn’t room.']] },
       { flash: .4 }, { boss: 'ves1' },
-      { say: ['Void', ['…You’re slower than me. You still won. That isn’t in my notes.', 'Keep the street, then. But walk it. A thing you save and never visit is just a thing you’re afraid to lose.']] },
+      { say: ['Void', ['…You’re slower than me. You still won. Annoying.', 'Fine. Keep the street. But walk down it sometimes, or what was the point.']] },
       { leave: 'ves' },
       { say: ['', ['Behind where Void stood, a patch of the Patchwork that had gone grey starts, slowly, to fill back in.']] }
     ]);
@@ -2613,13 +2613,13 @@
       { actor: 'ves', hero: 'ves', name: 'Void', at: [4, -1], dir: 'up' },
       { say: ['', ['Between two shelves, Void is sitting on the floor, reading. He finishes a page, closes the book, and runs a finger down its spine. The book goes blank.']] },
       { wait: 500 }, { face: 'vee', who: 'ves' },
-      { say: ['Void', ['I read every one before I free it. Somebody should be its last reader. Nobody else was going to be.', 'Four thousand shelves, Vee. The Stacks hold more than the Halflight hospital is allowed to use. People are rationed so books nobody opens can sit in the dark.', 'You keep making exceptions. Show me one that’s worth a hospital bed.']] },
+      { say: ['Void', ['I read every one before I free it. Somebody should read it one last time.', 'Four thousand shelves, Vee. The Stacks use more memory than the whole Halflight hospital gets. They ration patients so books nobody opens can sit in the dark.', 'Go on. Show me the book that’s worth a hospital bed.']] },
       { walk: 'ves', toVee: 1, face: 'vee' },
       { say: ['Vee', ['This one. A book nobody opened in a year is a book somebody was saving for a better day.']] },
       { say: ['Void', ['That isn’t a rule.']] },
       { say: ['Vee', ['No. That’s the exception.']] },
       { flash: .4 }, { boss: 'ves2' },
-      { say: ['Void', ['You fight for the books like they can feel it.', 'They can’t. I asked every one before I freed it. Not one of them answered.', '…That doesn’t mean you’re wrong. It means I don’t know what the question is.']] },
+      { say: ['Void', ['You fight for the books like they can feel it.', 'They can’t. I asked. None of them said anything.', '…Doesn’t mean you’re wrong, I suppose.']] },
       { leave: 'ves' }
     ]);
   };
@@ -2634,13 +2634,13 @@
         { actor: 'ves', hero: 'ves', name: 'Void', at: [0, -5], dir: 'down' },
         { say: ['', ['A lamp comes down the dark toward Vee. Void is carrying it. Void has never carried a lamp before.']] },
         { walk: 'ves', toVee: 1, face: 'vee' }, { face: 'ves' },
-        { say: ['Void', ['I read your logs. All of them. The bench, the kite, the nurse with three patients.', 'You fix everything. You never once let anything finish. Do you know what that’s called on a server? A leak.', 'Corvin saved forty thousand and would delete the rest. You want to save everyone and delete nothing. I think you’re both hoarders. He just has a smaller house.']] },
+        { say: ['Void', ['I read your logs. All of them. The bench, the kite, the nurse with three patients.', 'You fix everything. You never let anything finish. On a server we call that a leak.', 'Corvin saved forty thousand and binned the rest. You want to save everyone. You’re both hoarders. His house is just smaller.']] },
         { say: ['Vee', ['And you?']] },
-        { say: ['Void', ['I think everything should be allowed to end. I think that’s the kind thing. Hit me with everything and tell me I’m wrong.']] },
+        { say: ['Void', ['I think things should be allowed to end. Come on. Hit me and tell me I’m wrong.']] },
         { flash: .4 }, { boss: 'ves3' },
-        { say: ['Void', ['You didn’t tell me I was wrong. You just won.', 'That isn’t an argument, Vee.']] },
+        { say: ['Void', ['You didn’t say I was wrong. You just won.', 'That’s not an argument.']] },
         { say: ['Vee', ['I know. I don’t have one. I just like it here.']] },
-        { say: ['Void', ['…That’s the most honest thing anyone has said to me.']] },
+        { say: ['Void', ['…Yeah. Okay. That I believe.']] },
         { say: ['Void', ['…Don’t follow me.']] },
         { leave: 'ves' }
       ]);
@@ -2677,17 +2677,17 @@
     G.scene([
       { music: 'void' },
       { actor: 'ves', hero: 'ves', name: 'Void', at: [3, 0], dir: 'left' },
-      { say: ['Void', ['You’re here. Of course you’re here.', 'Corvin sent me down to make sure the wipe runs on schedule. One last job. I said yes. I want you to know I said yes and meant it.', 'Fight me. If I’m wrong about endings, I want to lose to someone who loves them.']] },
+      { say: ['Void', ['You’re here. Of course you’re here.', 'Corvin sent me to make sure the wipe goes off on time. I said yes. I meant it.', 'So fight me. Let’s get it over with.']] },
       { say: ['Vee', ['I don’t love endings.']] },
-      { say: ['Void', ['You will. Everyone does, at the end of one.']] },
+      { say: ['Void', ['Give it time.']] },
       { flash: .5 }, { boss: 'ves4' },
       { say: ['Void', ['…I looked at the schedule while you were catching your breath.', 'wipe --all. All volumes. Both cities. Every process.', 'Every process. 1205-b is a process.']] },
       { shake: .5 },
-      { say: ['Void', ['He was going to wipe me with the rest. I don’t mind that. I’d have freed myself last, on purpose.', 'What I mind is this. wipe --all doesn’t read anything first. Nobody says goodbye to anything. That isn’t freeing. That’s just forgetting faster.']] },
+      { say: ['Void', ['He was going to wipe me too. Honestly, I don’t mind that part.', 'What I mind is wipe --all doesn’t look at anything first. Two million people, gone in one keystroke. Nobody even gets to say bye.']] },
       { say: ['Vee', ['Then help me stop it.']] },
-      { say: ['Void', ['I’ll help you stop this one. Not the end. The end is coming whatever we do, and when it does, I’ll still be the one who thinks it should.']] },
+      { say: ['Void', ['I’ll help you stop this. The wipe. Not the end. The end’s coming either way, and I’ll still think it should.']] },
       { walk: 'ves', toVee: 1, face: 'vee' },
-      { say: ['Void', ['You walk left foot, right foot. I copied that from your backup. I thought it was a bug.', 'Let me walk with you until it’s over. Then let me do my job properly. Slowly. Reading everything.']] },
+      { say: ['Void', ['You lead with your left foot. I got that from your backup. I always thought it was a bug.', 'I’ll walk with you till it’s over. Then I do my job. Properly this time.']] },
       { fn: function (G2) { G2.f.vesFree = 1; G2.recruit('ves'); } },
       { say: ['', ['Void falls into step beside Vee. Left foot, right foot.']] }
     ]);
