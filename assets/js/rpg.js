@@ -630,7 +630,7 @@
       } else if (v === 'bestiary') {
         var bst = save.best || {}, bd = save.bossDown || {}, kinds2 = Object.keys(FOES), seenN = kinds2.filter(function (k) { return bst[k]; }).length;
         h = '<h4>Bestiary · ' + seenN + ' of ' + kinds2.length + ' bugs</h4>' + kinds2.map(function (k) {
-          return bst[k] ? '<p><b>' + FOES[k].name + '</b> <span class="mn-dim">× ' + bst[k] + '</span><br><small>' + LORE[k] + '</small></p>' : '<p class="mn-dim">??? <small>Not met yet.</small></p>';
+          return bst[k] ? '<p><b>' + FOES[k].name + '</b> <span class="mn-dim">× ' + bst[k] + '</span>' + (FOES[k].home && WD.areas[FOES[k].home] ? ' <span class="mn-dim">· ' + WD.areas[FOES[k].home].name + '</span>' : '') + '<br><small>' + LORE[k] + '</small></p>' : '<p class="mn-dim">??? <small>Not met yet.</small></p>';
         }).join('');
         var bn = Object.keys(WD.bosses).map(function (id) { return WD.bosses[id].name; }), bdown = bn.filter(function (n2) { return bd[n2]; });
         h += '<h4>Named bugs · ' + bdown.length + ' of ' + bn.length + '</h4>' + (bdown.length ? '<p>' + bdown.join(' · ') + '</p>' : '<p class="mn-dim">None yet.</p>');
@@ -1028,8 +1028,10 @@
       ['rootshell', 'Root Shell', 'monitor', 159, 74, 16, 25, 26, 'pierce', 'opens a shell as root', 'A # where a $ should be. Habit: ignores armor sometimes.'],
       ['rmrf', 'rm -rf', 'bracket', 160, 80, 17, 26, 27, 'wind', 'deletes recursively, forcefully', 'No confirmation. No undo. Habit: winds up.']
     ];
+    // a hundred more from the district bestiaries (meridian-bestiary.js): each lives in one place. Their XP follows their build
+    if (WD.bestiary) CORRUPT = CORRUPT.concat(WD.bestiary.map(function (c) { var c2 = c.slice(); c2[7] = Math.round(12 * (clamp(c[4] / 40, .7, 1.45) * .5 + clamp((c[5] + c[6]) / 15, .75, 1.35) * .5)); return c2; }));
     CORRUPT.forEach(function (c) {
-      FOES[c[0]] = { name: c[1], hp: c[4], atk: [c[5], c[6]], move: c[9], xp: c[7], trait: c[8], corrupt: 1 };
+      FOES[c[0]] = { name: c[1], hp: c[4], atk: [c[5], c[6]], move: c[9], xp: c[7], trait: c[8], corrupt: 1, home: c[11] };
       if (window.VondsSprite && window.__corrupt) window.VondsSprite.addBug(c[0], window.__corrupt(c[2], c[3]));
     });
     var LORE = {
@@ -1121,7 +1123,7 @@
         var hm = 1 + .22 * (lv - 1), am = lvAtk(lv) / 7.5, xm = (1 + .3 * (lv - 1) + Math.pow(Math.max(0, lv - 50), 2) * .12) * 1.2;   // the endgame pays better, so the climb to 100 is a climb and not a grind
         var f = bossDef ? { name: bossDef.name, lv: bossDef.lv || AREA.lvMax || AREA.lv || save.lvl, hp: Math.round(bossDef.hp * 1.4), atk: [Math.round(bossDef.atk[0] * 1.15), Math.round(bossDef.atk[1] * 1.15)], move: bossDef.move, xp: bossDef.xp, boss: true } :
           (function () {   // a bug's level sets its strength; its kind only nudges it (tougher, harder-hitting, worth more) within a third either way
-            var kh = clamp(base0.hp / 40, .7, 1.45), ka = clamp((base0.atk[0] + base0.atk[1]) / 2 / 7.5, .75, 1.35), kx = base0.rare ? 7.5 : clamp(base0.xp / 12, .8, 1.5), mid = 7.5 * ka * am;
+            var kh = clamp(base0.hp / 40, .7, 1.45), ka = clamp((base0.atk[0] + base0.atk[1]) / 2 / 7.5, .75, 1.35), kx = base0.rare ? 7.5 : clamp(kh * .5 + ka * .5 + ({ twice: .1, drain: .08, wind: .06, pierce: .1, split: .12 }[(base0.trait && lv >= (HABIT_LV[base0.trait] || 1)) ? base0.trait : ''] || 0), .8, 1.6), mid = 7.5 * ka * am;   // what it pays follows what it is: tougher, harder-hitting, nastier habits, more XP
             return { name: (elite ? 'Hardened ' : '') + base0.name, lv: lv, hp: Math.round(40 * kh * hm * (elite ? 1.4 : 1)), atk: [Math.max(1, Math.round(mid * .8)), Math.max(2, Math.round(mid * 1.2))], move: base0.move, xp: Math.round(12 * kx * xm * (elite ? 1.6 : 1)) };
           })();
         if (bossDef) sc = bossDef.sc;
@@ -1449,7 +1451,10 @@
     // each bug still standing takes its turn
     // speed decides who moves first each round: bugs far above Vee's level, quick ones and bosses can strike before he does
     function spdVee() { return 10 + (B.vs.haste > 0 ? 6 : 0) - (B.vs.slow > 0 ? 6 : 0); }
-    function spdFoe(f) { var tr = (FOES[f.kind] || {}).trait; return 8 + Math.max(-4, gapOf(f)) * 1.3 + (tr === 'twice' ? 3 : 0) + (f.foe.boss ? 2 : 0) - (f.slow > 0 ? 5 : 0) + (f.ph2 ? 2 : 0) + (f.jit || 0); }
+    // a bug's habit grows in with its level: a level-2 bug just bites; double hits, drains, wind-ups, armour-piercing and splitting come later, in that order
+    var HABIT_LV = { twice: 3, drain: 5, wind: 6, pierce: 8, split: 10 };
+    function traitOf(f) { var tr = (FOES[f.kind] || {}).trait || { forkbomb: 'split', deadlock: 'wind', phantom: 'pierce' }[f.kind] || ''; return tr && (f.foe.boss || (f.foe.lv || 1) >= (HABIT_LV[tr] || 1)) ? tr : ''; }
+    function spdFoe(f) { var tr = traitOf(f); return 8 + Math.max(-4, gapOf(f)) * 1.3 + (tr === 'twice' ? 3 : 0) + (f.foe.boss ? 2 : 0) - (f.slow > 0 ? 5 : 0) + (f.ph2 ? 2 : 0) + (f.jit || 0); }
     function orderNow() {   // the turn strip: who acts this round, in order
       var fast = living().filter(function (f) { return f.actedRound !== B.round && spdFoe(f) > spdVee(); }), rest = living().filter(function (f) { return fast.indexOf(f) < 0 && f.actedRound !== B.round; });
       var o = fast.map(function (f) { return { foe: f }; }); if (save.hp > 0) { o.push({ vee: 1 }); if (B.vs.haste > 0) o.push({ vee: 2 }); }
@@ -1468,7 +1473,7 @@
         if (f.exposed > 0) f.exposed--;
         if (f.stun > 0) { f.stun--; log('The ' + foeName(f) + ' strains against its permissions.'); return setTimeout(next, 650); }
         // some bugs have habits: a fork bomb copies itself, a deadlock winds up, a phantom read goes straight through armor
-        var tr = (FOES[f.kind] || {}).trait || { forkbomb: 'split', deadlock: 'wind', phantom: 'pierce' }[f.kind] || '';
+        var tr = traitOf(f);
         if (tr === 'split' && !B.boss && living().length < 6 && Math.random() < .3) {
           var kid = { kind: f.kind, foe: f.foe, hp: Math.max(1, Math.round(f.hp / 2)), max: f.max, soft: f.soft, stun: 0, shake: 0, flash: 1, dead: false, fade: 0, sc: 2, fx: 0, fy: 0, ph: Math.random() * 6, exposed: 0, slow: 0, leak: 0 };
           setProblem(kid); Object.defineProperty(kid, 'scenario', { get: function () { return this.sc0.t; } }); B.foes.push(kid); f.hp = Math.max(1, Math.round(f.hp / 2));
