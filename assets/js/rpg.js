@@ -111,6 +111,7 @@
     }
     function cGain(id, xp) {
       var out = [], L0 = cLv(id); if (L0 >= 100) return out;
+      if (!save.party.xp) save.party.xp = {}; if (!save.party.lv) save.party.lv = {}; if (save.party.lv[id] == null) save.party.lv[id] = L0;   // a save whose party was rebuilt by hand
       save.party.xp[id] = (save.party.xp[id] || 0) + xp;
       var m0 = cMax(id), a0 = cAtk(id), d0 = cDef(id);
       while (cLv(id) < 100 && save.party.xp[id] >= cXpNeed(cLv(id))) { save.party.xp[id] -= cXpNeed(cLv(id)); save.party.lv[id] = cLv(id) + 1; }
