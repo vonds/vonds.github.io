@@ -68,7 +68,7 @@
   G2.compass = { slot: 'acc', name: 'Wayfarer’s Compass', hp: 60, stealth: .3, desc: 'Points away from trouble. Bugs find Vee less often while he wears it.' };
   G2.oar = { slot: 'weapon', name: 'Packet Oar', atk: 58, crit: .05, desc: 'Ada’s spare. Carved from a decommissioned server blade. Rows nothing; hits hard.' };
   // the merchant moves between four camps; which one depends on the day
-  var CAMPS = [[40, 22], [86, 60], [22, 56], [70, 76]], day = Math.floor(Date.now() / 86400000) % CAMPS.length, camp = CAMPS[day];
+  var TT = WD.sprawlT || function (x, y) { return [x, y]; }, CAMPS = [[40, 22], [86, 60], [22, 56], [70, 76]].map(function (c) { return TT(c[0], c[1]); }), day = Math.floor(Date.now() / 86400000) % CAMPS.length, camp = CAMPS[day];
   for (var dy = -1; dy <= 1; dy++) for (var dx = -1; dx <= 1; dx++) { var row = SA.map[camp[1] + dy]; if (row) SA.map[camp[1] + dy] = row.slice(0, camp[0] + dx) + (dx === 0 && dy === 0 ? '.' : (row.charAt(camp[0] + dx) === 'M' || row.charAt(camp[0] + dx) === '~' || row.charAt(camp[0] + dx) === 'r' ? '.' : row.charAt(camp[0] + dx))) + row.slice(camp[0] + dx + 1); }
   SA.npcs.push({ id: 'merchant', p: { hair: 'hood', body: 'coat', skin: '#6b4a32', top: '#4a4a52' }, x: camp[0], y: camp[1], name: 'Tamsin', look: 'echo', h: 13, solid: 1, still: 1 });
   WD.talk.merchant = function (G) {
@@ -85,8 +85,8 @@
   // the glitch: it roams the plains; catch it and it pays
   WD.bosses.glitch = { kind: 'heisenbug', name: 'The Wandering Glitch', lv: 30, hp: 1400, atk: [40, 55], xp: 9000, move: 'flickers into the last place Vee looked', sc: 4 };
   WD.bossMech = WD.bossMech || {}; WD.bossMech.glitch = { counter: 2, status: ['daze'] };
-  var gspot = null; for (var gt = 0; gt < 400 && !gspot; gt++) { var gx = 12 + Math.floor(Math.random() * 96), gy = 12 + Math.floor(Math.random() * 66), r0 = SA.map[gy]; if (r0 && ',f'.indexOf(r0.charAt(gx)) >= 0 && ',f.='.indexOf(r0.charAt(gx + 1)) >= 0 && ',f.='.indexOf(r0.charAt(gx - 1)) >= 0) gspot = [gx, gy]; }
-  gspot = gspot || [50, 50];
+  var gspot = null; for (var gt = 0; gt < 400 && !gspot; gt++) { var gx = 12 + Math.floor(Math.random() * (SA.map[0].length - 24)), gy = 12 + Math.floor(Math.random() * (SA.map.length - 24)), r0 = SA.map[gy]; if (r0 && ',f'.indexOf(r0.charAt(gx)) >= 0 && ',f.='.indexOf(r0.charAt(gx + 1)) >= 0 && ',f.='.indexOf(r0.charAt(gx - 1)) >= 0) gspot = [gx, gy]; }
+  gspot = gspot || TT(50, 50);
   SA.npcs.push({ id: 'glitch', p: { hair: 'bald', skin: '#e8e8f0', top: '#f4f4f8', pants: '#f4f4f8', shoes: '#f4f4f8' }, x: gspot[0], y: gspot[1], name: '???', look: 'holo', flick: 1 });
   WD.talk.glitch = function (G) {
     G.say('', ['Something stands in the grass that the renderer can’t decide on. A person, a bug, a smear of white. It looks at Vee from three places at once.'], [{ label: 'Catch it', fn: function () {
@@ -100,7 +100,7 @@
     S3: ['A weatherproof box. Inside, Mara’s first sketch of the Plaza. The fountain is in it. So is a bench, circled twice, labeled: LEFT SIDE FOR WHOEVER IS WAITING.'],
     S4: ['A buoy, still blinking, still broadcasting on a band no radio in the city listens to:', 'IF YOU CAN HEAR THIS, THE CITY IS STILL RUNNING. GO HOME AND HAVE DINNER. — M.']
   };
-  var ISLE = [[8, 10], [112, 58], [10, 44], [60, 86]];
+  var ISLE = [[8, 10], [112, 58], [10, 44], [60, 86]].map(function (c) { return TT(c[0], c[1]); });
   SA.logs = SA.logs || {};
   ISLE.forEach(function (c, i) { var x = c[0] + 1, y = c[1]; var row = SA.map[y]; if (!row) return; SA.map[y] = row.slice(0, x) + 'o' + row.slice(x + 1); SA.logs[x + ',' + y] = 'S' + (i + 1); WD.logs['S' + (i + 1)] = LOGS['S' + (i + 1)]; });
 })();

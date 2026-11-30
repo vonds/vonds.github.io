@@ -683,7 +683,8 @@
       }
     };
     window.__corrupt = function (style, seed) {
-      var frames = [0, 1].map(function (f) { var r = rng(seed), g = STY[style](r, f); return g; });
+      var gen = STY[style] || (window.__styleExtra || {})[style]; if (!gen) gen = STY.invader;   // area bestiaries add their own body plans (meridian-bestiary.js)
+      var frames = [0, 1].map(function (f) { var r = rng(seed), g = gen(r, f, blank); return g; });
       var w = Math.max(frames[0][0].length, frames[1][0].length) + 2, h = Math.max(frames[0].length, frames[1].length) + 2;
       return frames.map(function (g) { return outline(pad(g, w, h)); });
     };

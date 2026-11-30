@@ -139,6 +139,11 @@
     if (!save.opened) save.opened = {};
     if (!save.keys) save.keys = {};
     if (!save.seen) save.seen = {};
+    if (WD.sprawlT && !save.sprawlV) {   // the Sprawl grew; anyone standing on it, or resting there, moves out with it
+      if (save.area === 'sprawl') { var sp0 = WD.sprawlT(save.x, save.y); save.x = sp0[0]; save.y = sp0[1]; }
+      if (save.rest && save.rest[0] === 'sprawl') { var sp1 = WD.sprawlT(save.rest[1], save.rest[2]); save.rest[1] = sp1[0]; save.rest[2] = sp1[1]; }
+      save.sprawlV = 2;
+    }
     if (!save.area || !WD.areas[save.area]) { save.area = 'plaza'; save.x = WD.areas.plaza.spawn[0]; save.y = WD.areas.plaza.spawn[1]; }
     if (!save.rest) save.rest = ['plaza', 6, 7];
     var F = save.flags;
@@ -254,7 +259,7 @@
     root.querySelector('.rpg-scr').appendChild(areaEl);
     var koEl = document.createElement('div'); koEl.className = 'rpg-ko'; koEl.innerHTML = '<b>PROCESS TERMINATED</b><i></i><pre></pre><span></span><em></em>'; root.querySelector('.rpg-scr').appendChild(koEl);
     var areaT = 0;
-    function showArea() { areaEl.querySelector('b').textContent = AREA.name; var lvT = AREA.enc ? ' Bugs: level ' + AREA.lv + (AREA.lvMax && AREA.lvMax !== AREA.lv ? '–' + AREA.lvMax : '') + '.' + (AREA.lv > save.lvl + 2 ? ' DANGER.' : '') : ''; areaEl.querySelector('span').textContent = AREA.sub + lvT; areaEl.classList.add('on'); clearTimeout(areaT); areaT = setTimeout(function () { areaEl.classList.remove('on'); }, 3200); }
+    function showArea() { areaEl.querySelector('b').textContent = AREA.name; var zz = AREA.zone && AREA.zone(me.x, me.y, ','), zl = zz ? zz.lv : AREA.lv, zm = zz ? zz.lvMax : AREA.lvMax; var lvT = AREA.enc ? (zz ? ' Bugs here: level ' : ' Bugs: level ') + zl + (zm && zm !== zl ? '–' + zm : '') + '.' + (zl > save.lvl + 2 ? ' DANGER.' : '') : ''; areaEl.querySelector('span').textContent = AREA.sub + lvT; areaEl.classList.add('on'); clearTimeout(areaT); areaT = setTimeout(function () { areaEl.classList.remove('on'); }, 3200); }
     /* chapter cards: the screen dims, the chapter's name and its one question, then back to the street */
     var chapEl = document.createElement('div'); chapEl.className = 'rpg-chap'; chapEl.innerHTML = '<i></i><small></small><b></b><p></p>'; root.querySelector('.rpg-scr').appendChild(chapEl);
     function chapterCard(num, title, q, cb) {
@@ -625,7 +630,7 @@
       } else if (v === 'bestiary') {
         var bst = save.best || {}, bd = save.bossDown || {}, kinds2 = Object.keys(FOES), seenN = kinds2.filter(function (k) { return bst[k]; }).length;
         h = '<h4>Bestiary · ' + seenN + ' of ' + kinds2.length + ' bugs</h4>' + kinds2.map(function (k) {
-          return bst[k] ? '<p><b>' + FOES[k].name + '</b> <span class="mn-dim">× ' + bst[k] + '</span><br><small>' + LORE[k] + '</small></p>' : '<p class="mn-dim">??? <small>Not met yet.</small></p>';
+          return bst[k] ? '<p><b>' + FOES[k].name + '</b> <span class="mn-dim">× ' + bst[k] + '</span>' + (FOES[k].home && WD.areas[FOES[k].home] ? ' <span class="mn-dim">· ' + WD.areas[FOES[k].home].name + '</span>' : '') + '<br><small>' + LORE[k] + '</small></p>' : '<p class="mn-dim">??? <small>Not met yet.</small></p>';
         }).join('');
         var bn = Object.keys(WD.bosses).map(function (id) { return WD.bosses[id].name; }), bdown = bn.filter(function (n2) { return bd[n2]; });
         h += '<h4>Named bugs · ' + bdown.length + ' of ' + bn.length + '</h4>' + (bdown.length ? '<p>' + bdown.join(' · ') + '</p>' : '<p class="mn-dim">None yet.</p>');
@@ -1023,8 +1028,10 @@
       ['rootshell', 'Root Shell', 'monitor', 159, 74, 16, 25, 26, 'pierce', 'opens a shell as root', 'A # where a $ should be. Habit: ignores armor sometimes.'],
       ['rmrf', 'rm -rf', 'bracket', 160, 80, 17, 26, 27, 'wind', 'deletes recursively, forcefully', 'No confirmation. No undo. Habit: winds up.']
     ];
+    // a hundred more from the district bestiaries (meridian-bestiary.js): each lives in one place. Their XP follows their build
+    if (WD.bestiary) CORRUPT = CORRUPT.concat(WD.bestiary.map(function (c) { var c2 = c.slice(); c2[7] = Math.round(12 * (clamp(c[4] / 40, .7, 1.45) * .5 + clamp((c[5] + c[6]) / 15, .75, 1.35) * .5)); return c2; }));
     CORRUPT.forEach(function (c) {
-      FOES[c[0]] = { name: c[1], hp: c[4], atk: [c[5], c[6]], move: c[9], xp: c[7], trait: c[8], corrupt: 1 };
+      FOES[c[0]] = { name: c[1], hp: c[4], atk: [c[5], c[6]], move: c[9], xp: c[7], trait: c[8], corrupt: 1, home: c[11] };
       if (window.VondsSprite && window.__corrupt) window.VondsSprite.addBug(c[0], window.__corrupt(c[2], c[3]));
     });
     var LORE = {
@@ -1116,7 +1123,7 @@
         var hm = 1 + .22 * (lv - 1), am = lvAtk(lv) / 7.5, xm = (1 + .3 * (lv - 1) + Math.pow(Math.max(0, lv - 50), 2) * .12) * 1.2;   // the endgame pays better, so the climb to 100 is a climb and not a grind
         var f = bossDef ? { name: bossDef.name, lv: bossDef.lv || AREA.lvMax || AREA.lv || save.lvl, hp: Math.round(bossDef.hp * 1.4), atk: [Math.round(bossDef.atk[0] * 1.15), Math.round(bossDef.atk[1] * 1.15)], move: bossDef.move, xp: bossDef.xp, boss: true } :
           (function () {   // a bug's level sets its strength; its kind only nudges it (tougher, harder-hitting, worth more) within a third either way
-            var kh = clamp(base0.hp / 40, .7, 1.45), ka = clamp((base0.atk[0] + base0.atk[1]) / 2 / 7.5, .75, 1.35), kx = base0.rare ? 7.5 : clamp(base0.xp / 12, .8, 1.5), mid = 7.5 * ka * am;
+            var kh = clamp(base0.hp / 40, .7, 1.45), ka = clamp((base0.atk[0] + base0.atk[1]) / 2 / 7.5, .75, 1.35), kx = base0.rare ? 7.5 : clamp(kh * .5 + ka * .5 + ({ twice: .1, drain: .08, wind: .06, pierce: .1, split: .12 }[(base0.trait && lv >= (HABIT_LV[base0.trait] || 1)) ? base0.trait : ''] || 0), .8, 1.6), mid = 7.5 * ka * am;   // what it pays follows what it is: tougher, harder-hitting, nastier habits, more XP
             return { name: (elite ? 'Hardened ' : '') + base0.name, lv: lv, hp: Math.round(40 * kh * hm * (elite ? 1.4 : 1)), atk: [Math.max(1, Math.round(mid * .8)), Math.max(2, Math.round(mid * 1.2))], move: base0.move, xp: Math.round(12 * kx * xm * (elite ? 1.6 : 1)) };
           })();
         if (bossDef) sc = bossDef.sc;
@@ -1444,7 +1451,10 @@
     // each bug still standing takes its turn
     // speed decides who moves first each round: bugs far above Vee's level, quick ones and bosses can strike before he does
     function spdVee() { return 10 + (B.vs.haste > 0 ? 6 : 0) - (B.vs.slow > 0 ? 6 : 0); }
-    function spdFoe(f) { var tr = (FOES[f.kind] || {}).trait; return 8 + Math.max(-4, gapOf(f)) * 1.3 + (tr === 'twice' ? 3 : 0) + (f.foe.boss ? 2 : 0) - (f.slow > 0 ? 5 : 0) + (f.ph2 ? 2 : 0) + (f.jit || 0); }
+    // a bug's habit grows in with its level: a level-2 bug just bites; double hits, drains, wind-ups, armour-piercing and splitting come later, in that order
+    var HABIT_LV = { twice: 3, drain: 5, wind: 6, pierce: 8, split: 10 };
+    function traitOf(f) { var tr = (FOES[f.kind] || {}).trait || { forkbomb: 'split', deadlock: 'wind', phantom: 'pierce' }[f.kind] || ''; return tr && (f.foe.boss || (f.foe.lv || 1) >= (HABIT_LV[tr] || 1)) ? tr : ''; }
+    function spdFoe(f) { var tr = traitOf(f); return 8 + Math.max(-4, gapOf(f)) * 1.3 + (tr === 'twice' ? 3 : 0) + (f.foe.boss ? 2 : 0) - (f.slow > 0 ? 5 : 0) + (f.ph2 ? 2 : 0) + (f.jit || 0); }
     function orderNow() {   // the turn strip: who acts this round, in order
       var fast = living().filter(function (f) { return f.actedRound !== B.round && spdFoe(f) > spdVee(); }), rest = living().filter(function (f) { return fast.indexOf(f) < 0 && f.actedRound !== B.round; });
       var o = fast.map(function (f) { return { foe: f }; }); if (save.hp > 0) { o.push({ vee: 1 }); if (B.vs.haste > 0) o.push({ vee: 2 }); }
@@ -1463,7 +1473,7 @@
         if (f.exposed > 0) f.exposed--;
         if (f.stun > 0) { f.stun--; log('The ' + foeName(f) + ' strains against its permissions.'); return setTimeout(next, 650); }
         // some bugs have habits: a fork bomb copies itself, a deadlock winds up, a phantom read goes straight through armor
-        var tr = (FOES[f.kind] || {}).trait || { forkbomb: 'split', deadlock: 'wind', phantom: 'pierce' }[f.kind] || '';
+        var tr = traitOf(f);
         if (tr === 'split' && !B.boss && living().length < 6 && Math.random() < .3) {
           var kid = { kind: f.kind, foe: f.foe, hp: Math.max(1, Math.round(f.hp / 2)), max: f.max, soft: f.soft, stun: 0, shake: 0, flash: 1, dead: false, fade: 0, sc: 2, fx: 0, fy: 0, ph: Math.random() * 6, exposed: 0, slow: 0, leak: 0 };
           setProblem(kid); Object.defineProperty(kid, 'scenario', { get: function () { return this.sc0.t; } }); B.foes.push(kid); f.hp = Math.max(1, Math.round(f.hp / 2));
@@ -1756,7 +1766,7 @@
       var o = WD.objective(G); OBJ.o = o; OBJ.d = WD.objectiveDetail ? WD.objectiveDetail(G, o) : null;
       var goal = OBJ.d && OBJ.d.area ? OBJ.d.area : o && o.area; OBJ.goal = goal; OBJ.hop = goal ? hopToward(goal) : null; MARKS.t = -1e9;
       if (!objEl) { objEl = document.createElement('div'); objEl.className = 'ff4w rpg-obj'; root.querySelector('.rpg-scr').appendChild(objEl); }
-      var hopName = OBJ.hop && WD.areas[OBJ.hop] ? WD.areas[OBJ.hop].name : '';
+      var hopName = OBJ.hop && WD.areas[OBJ.hop] ? WD.areas[OBJ.hop].name : ''; if (OBJ.hop === 'sprawl' && OBJ.goal && OBJ.goal !== 'sprawl' && WD.areas[OBJ.goal]) hopName = 'out to the Sprawl, then ' + WD.areas[OBJ.goal].name;
       var d = OBJ.d, dHere = d && d.area === AREA.id, dName = d && d.area && d.area !== (o && o.area) && WD.areas[d.area] ? WD.areas[d.area].name : '';
       objEl.classList.toggle('has-here', !!(d && d.text)); objEl.innerHTML = o ? '<b>NEXT</b> <span class="mt">' + o.text + '</span>' + (dHere ? ' <i class="here">\u25b6 ' + d.text + '</i>' : d && dName ? ' <i class="here">\u25b6 ' + d.text + '</i>' + (hopName ? '<i>Way: ' + hopName + '</i>' : '') : o.area && o.area === AREA.id ? ' <i>You’re here.</i>' : hopName ? ' <i>Way: ' + hopName + '</i>' : '') : '';
     }
@@ -2045,6 +2055,9 @@
         var A2 = WD.areas[st.id]; if (!A2) return; var p = at(st.x + 1, st.y + 1), seen = save.seen[st.id], dg = A2.dungeon, done = dg && F['dg_' + st.id];
         if (dg) { cx.fillStyle = done ? '#ffffff' : '#9a9aa6'; cx.fillRect(p[0] - 1, p[1] - 3, 3, 1); cx.fillRect(p[0] - 2, p[1] - 2, 5, 3); cx.fillRect(p[0] - 1, p[1] + 1, 3, 1); if (!done) { cx.fillStyle = '#030304'; cx.fillRect(p[0], p[1] - 1, 1, 1); } }
         else { cx.fillStyle = seen ? '#ffffff' : '#5a5a66'; cx.fillRect(p[0] - 2, p[1] - 2, 4, 4); cx.fillStyle = '#030304'; if (!seen) cx.fillRect(p[0] - 1, p[1] - 1, 2, 2); }
+        if (!dg && WD.siteLock && WD.siteLock(G, st.id)) {   // a small padlock: the story hasn't opened this place yet
+          cx.fillStyle = '#030304'; cx.fillRect(p[0] - 3, p[1] - 4, 7, 8); cx.strokeStyle = '#c8c8d4'; cx.strokeRect(p[0] - 1.5, p[1] - 4.5, 4, 3); cx.fillStyle = '#c8c8d4'; cx.fillRect(p[0] - 2, p[1] - 1, 6, 4); cx.fillStyle = '#030304'; cx.fillRect(p[0], p[1], 1, 2);
+        }
         if (seen && (sc > 2.2 || dg)) ART.text(cx, (A2.name || st.id).replace(/^The /, '').toUpperCase().slice(0, 12), p[0] + 4, p[1] - 2, dg ? '#c8c8d4' : '#8a8a96');
         // a companion whose story is ready here gets a blinking star
         var ready = party.some(function (id) { var arc = WD.arcs && WD.arcs[id]; return arc && arc.area === st.id && !F['arc_' + id] && save.lvl >= arc.lv; });
@@ -2158,7 +2171,7 @@
     function update(dt) {
       if (fade) {
         fade.t += dt;
-        if (!fade.swapped && fade.t >= .35) { fade.swapped = true; load(fade.to[0], fade.to[1], fade.to[2]); }
+        if (!fade.swapped && fade.t >= .35) { fade.swapped = true; load(fade.to[0], fade.to[1], fade.to[2]); if (fade.to[3] && fade.to[3].face) me.dir = fade.to[3].face; }
         if (fade.t >= .7) { fade = null; showArea(); }
         return;
       }
@@ -2174,7 +2187,12 @@
           me.moving = false; me.steps++; save.x = me.x; save.y = me.y; if (me.steps % 6 === 0) store();
           if (SCENE) return;
           var k = key(me.x, me.y), ex = AREA.exits && AREA.exits[k], gt = AREA.gates && AREA.gates[k];
-          if (ex && ex[3] && ex[3].site && !save.seen[ex[0]] && !(WD.areas[ex[0]] && WD.areas[ex[0]].open)) { var nm = WD.areas[ex[0]] ? WD.areas[ex[0]].name : ex[0]; say('', [nm.toUpperCase() + '.', 'The gate is sealed from this side. It only opens for processes the district already knows.', 'Vee will have to find his way in from the city first.']); return; }
+          if (ex && ex[3] && ex[3].site) {   // a place on the Sprawl: the story may still have it shut; otherwise in by the road on the side Vee came from
+            var lock = WD.siteLock && WD.siteLock(G, ex[0]);
+            if (lock) { say('', lock); return; }
+            if (!WD.areas[ex[0]] || !WD.areas[ex[0]].roadsIn) { if (!save.seen[ex[0]] && !(WD.areas[ex[0]] && WD.areas[ex[0]].open)) { var nm = WD.areas[ex[0]] ? WD.areas[ex[0]].name : ex[0]; say('', [nm.toUpperCase() + '.', 'The gate is sealed from this side. It only opens for processes the district already knows.']); return; } }
+            else { var ent = WD.siteEntry(ex[0], { right: 'W', left: 'E', down: 'N', up: 'S' }[me.dir] || 'S'); if (ent) { if (me.boat) { me.boat = 0; save.boat = 0; } return travel([ex[0], ent[0], ent[1], ent[2]]); } }
+          }
           if (ex) { if (me.boat) { me.boat = 0; save.boat = 0; } return travel(ex); }
           zoneAt();
           if (gt && gt.to && gateOpen(me.x, me.y)) return travel(gt.to);
