@@ -138,7 +138,7 @@
     { id: 'ev_wipe_notice', area: 'successor', when: function (f) { return !!f.merged; }, scene: [
       { shake: 1.2, wait: 900 }, { flash: .9 },
       { say: ['', ['The joined list scrolls past: both cities, every name. Then the screen goes white and a single line appears.', 'SCHEDULED: wipe --all. TARGET: meridian-host-01. STATUS: moved forward.']] },
-      { say: ['Vee', ['That’s not Corvin’s. Someone above him is going to erase everything. Both cities.', 'It runs from the Console. All the way down at the bottom.']] },
+      { say: ['Vee', ['…Moved forward.', 'It runs from the Console. All the way down at the bottom.']] },
       { say: ['', ['The way down: Ring 0, then Firmware, then the Rack, then the Console.']] }
     ] }
   ];

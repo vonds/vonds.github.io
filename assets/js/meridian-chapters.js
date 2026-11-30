@@ -16,7 +16,7 @@
       so: 'From the Bastion wall Vee watched streets go grey, one after another, all the way to the Lift Terminal.',
       q: 'What is waiting at the Terminal?' },
     { t: 'People Come Back', when: function (f) { return f.ending; },
-      so: 'At the Terminal Vee broke the Reclaimer, the machine the Board sent to switch the city off. Memories are coming back to people. The Board will notice.',
+      so: 'At the Terminal Vee broke the Reclaimer, the machine the Board sent to switch the city off. Memories are coming back to people. The Board will notice.', so2: function (f) { return f.ending === 'cut' ? ' Then he cut the tether, so nothing else could be taken up.' : f.ending === 'reverse' ? ' Then he ran the Lift backwards, and what had been taken came back down.' : ''; },
       q: 'What will the Board send next?' },
     { t: 'Your Face', when: function (f) { return f.ves1; },
       so: 'The Board sent Void, a copy of Vee made from his old backup. Void frees up space: empty streets, unread books. He thinks letting things end is the kind thing to do. He isn’t cruel, which makes him harder to argue with.',
@@ -28,16 +28,16 @@
       so: 'Vee got past the Board’s Watchdog at the Anchor. The tether, the cable the Lift ran on, goes all the way up to Upstream.',
       q: 'What is Upstream really like?' },
     { t: 'Upstream', when: function (f) { return f.upIn; },
-      so: 'Upstream is clean and bright, and mostly unfinished: grey boxes, placeholder trees. Forty thousand people in a city built for millions. Corvin is here.',
-      q: 'Why did Corvin pick who went up?' },
+      so: 'Upstream is clean and bright, and mostly unfinished: grey boxes, placeholder trees. Forty thousand people in a city built for millions. People up here whisper about something called the Successor.',
+      q: 'What is the Successor?' },
     { t: 'Two Lists', when: function (f) { return f.corvinDown; },
-      so: 'Corvin made the list of who went up and who stayed. He doesn’t apologise for the numbers, only for never looking anyone in the eye. Vee joined the two lists into one.',
-      q: 'Who is above Corvin?' },
+      so: 'Upstream is being shut down too. Corvin is moving it to the Successor, a smaller world with four hundred seats, and he wrote that list as well as the first one. Vee broke the Sorter and joined every name, from both cities, onto one list.',
+      q: 'What happens to Meridian when the Board moves on?' },
     { t: 'The Wipe', when: function (f) { return f.merged; },
-      so: 'Someone above Corvin has scheduled a wipe: every city on the machine, erased in one command, to save on power. It runs from the Console, at the very bottom of the system.',
+      so: 'The end of the Board’s plan was always a wipe: when they move to the Successor, everything on this machine is erased in one command. Corvin argued for doing it slowly. Vee’s lights made slow too expensive, so the wipe has been moved forward. It runs from the Console, at the very bottom.',
       q: 'Can the wipe be stopped?' },
     { t: 'End of Life', when: function (f) { return f.eolboss; },
-      so: 'At the bottom of everything, Vee met End of Life. The machine Meridian runs on is wearing out. Wipe or no wipe, the city is going to end. The only thing left to decide is how.',
+      so: 'At the bottom of everything, Vee met End of Life. It was never about money. The machine is wearing out, and the Board has known for two years. Wipe or no wipe, the city is going to end. The only thing left to decide is how.',
       q: 'How should a city end?' },
     { t: 'The Last Week', when: function (f) { return f.lastweek; },
       so: 'Vee stopped the wipe and asked the operator for time. The city has seven days. The districts will close one by one.',
@@ -46,7 +46,7 @@
   var NUM = ['Prologue', 'Chapter One', 'Chapter Two', 'Chapter Three', 'Chapter Four', 'Chapter Five', 'Chapter Six', 'Chapter Seven', 'Chapter Eight', 'Chapter Nine', 'Chapter Ten', 'Chapter Eleven', 'Chapter Twelve'];
   function current(G) { var n = 0; for (var i = 0; i < CH.length; i++) if (CH[i].when(G.f, G)) n = i; return n; }
   WD.chapters = CH;
-  WD.chapterNow = function (G) { var n = current(G); return { n: n, num: NUM[n], title: CH[n].t, so: CH[n].so, q: CH[n].q, all: CH.slice(0, n + 1).map(function (c, i) { return { num: NUM[i], title: c.t, so: c.so }; }) }; };
+  WD.chapterNow = function (G) { var n = current(G); return { n: n, num: NUM[n], title: CH[n].t, so: CH[n].so, q: CH[n].q, all: CH.slice(0, n + 1).map(function (c, i) { return { num: NUM[i], title: c.t, so: c.so + (c.so2 ? c.so2(G.f) : '') }; }) }; };
   // the card plays on the first step after a chapter begins (automated test runs turn the cards off unless they ask for them)
   window.__chaptersOff = !!navigator.webdriver && !/[?&]chapters=1/.test(location.search);
   Object.keys(WD.areas).forEach(function (area) {
@@ -55,7 +55,12 @@
       var f = G.f, n = current(G);
       if (!f.theEnd && !window.__chaptersOff && G.chapter && (f.chap == null || n > f.chap)) {
         f.chap = n;
-        if (n > 0 || f.metWren) { G.scene([{ fn: function (G2, next) { G2.chapter(NUM[n], CH[n].t, CH[n].q, next); return 'async'; } }]); return; }
+        if (n > 0 || f.metWren) {
+          var steps = [{ fn: function (G2, next) { G2.chapter(NUM[n], CH[n].t, CH[n].q, next); return 'async'; } }];
+          var R = WD.chapterReact && WD.chapterReact[n], who = R && (G.party() || []).filter(function (id) { return R[id]; })[0];
+          if (who) steps.push({ say: [WD.companions[who].name, [R[who]]] });   // whoever's walking with Vee says what they're thinking
+          G.scene(steps); return;
+        }
       }
       if (prev) return prev(G, x, y);
     };

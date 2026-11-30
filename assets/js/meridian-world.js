@@ -22,7 +22,7 @@
   /* ---------- the architect's logs ---------- */
   var LOGS = {
     F1: ['LOG 0001. M. Quell, chief architect.', 'Meridian opens today. Two million people just moved into a city that doesn’t exist. Every one of them can afford to live here. I made sure of that.'],
-    F2: ['LOG 0114. M. Quell.', 'The Board wants a newer world. They call it Upstream. They call this one legacy.', 'I asked what happens to the people who live in legacy. The room went quiet the way rooms do when the decision was made before you arrived.'],
+    F2: ['LOG 0114. M. Quell.', 'The Board wants a newer world. They call it Upstream. They call this one legacy.', 'I asked what happens to the people in legacy. Nobody answered. They’d decided before I walked in.'],
     F3: ['LOG 0187. M. Quell.', 'Lift tickets went on sale today. Forty thousand seats for two million residents.', 'The price was announced as an act of generosity.'],
     F4: ['LOG 0190. M. Quell.', 'Found a work order buried in the Lift spec. RECLAIMER: mark unused memory blocks for transfer Upstream.', '“Unused” is defined as: not accessed by a ticketed account in thirty days.', 'I read it twice. It doesn’t mean empty. It means us.'],
     F5: ['LOG 0201. M. Quell.', 'The gardens are losing their textures. The Reclaimer takes the beautiful things first.', 'Beautiful compresses well.'],
@@ -390,7 +390,7 @@
     /* --- the Glasshouse --- */
     tamsin: function (G) {
       if (G.lit('wagon')) return G.say('Tamsin', ['Look. Leaves. Real leaves. Badly lit, but leaves.']);
-      G.say('Tamsin', ['Careful. That tree’s mostly wireframe now.', 'I grew everything in here out of numbers. Bark is a texture. Leaves are a texture. Shade is a lighting pass.', 'They took the textures first. Beautiful compresses well.', 'If you’re looking for the Traveling Archive, Pell never stays in one place. Follow the lantern.']);
+      G.say('Tamsin', ['Careful. That tree’s mostly wireframe now.', 'I grew everything in here out of numbers. Bark is a texture. Leaves are a texture. Shade is a lighting pass.', 'They took the textures first. Beautiful compresses well.', 'If you’re looking for the Traveling Archive, Odile never stays in one place. Follow the lantern.']);
     },
 
     /* --- the Undercroft --- */
@@ -436,7 +436,7 @@
   /* signs, doors, landmarks: keyed "area:x,y" */
   var SPOTS = {
     'plaza:12,6': function (G) {
-      if (G.f.ending) return G.say('Kiosk', ['MERIDIAN. Population ' + (G.f.nova ? '1,206' : '1,205') + '.', G.f.nova ? 'Vee checks the number twice. It went up.' : 'Vee checks the number twice.'].concat(G.f.merged ? ['ACCOUNTS: 2,040,000 RESIDENTS. ONE LIST.', G.f.kept ? 'HOST: meridian-host-02. NEW HARDWARE. NO END OF LIFE SCHEDULED.' : 'HOST NOTICE: HARDWARE END OF LIFE. SECURE WIPE SCHEDULED. A hatch has opened in Ring 0.'] : []));
+      if (G.f.ending) return G.say('Kiosk', ['MERIDIAN. Population ' + (G.f.nova ? '1,206' : '1,205') + '.', G.f.nova ? 'Vee checks the number twice. It went up.' : 'Vee checks the number twice.'].concat(G.f.merged ? ['ACCOUNTS: 2,040,000 RESIDENTS. ONE LIST.', G.f.kept ? 'HOST: meridian-host-02. NEW HARDWARE. NO END OF LIFE SCHEDULED.' : 'HOST NOTICE: SECURE WIPE SCHEDULED, ALL VOLUMES. A hatch has opened in Ring 0.'] : []));
       G.say('Kiosk', ['MERIDIAN. Population 1,204. Peak 2,000,000.', 'LIFT CAPACITY: 40,000 seats. Seats remaining: 0.', 'ACCOUNTS: 40,000 CURRENT (UPSTREAM). 1,204 OBSOLETE (LOCAL).', 'Landmarks answering: ' + G.lights() + ' of 6.']);
     },
     'plaza:F': function (G) { G.say('', ['The fountain renders water once every eleven seconds, the way it was cached the day the Lift opened.', 'Somebody threw a coin in. It’s still in the air.']); },
@@ -539,22 +539,22 @@
     var f = G.f, s = f.wagon || 0, A1 = ['Keeping things running.', 'Showing up.', 'Being kind when it cost something.'], A2 = ['The people who left.', 'The people who stayed.', 'Someone who built me.'];
     if (G.lit('wagon')) {
       G.rest();
-      return G.say('Pell', ['Your answers are still in the Archive: “' + A1[f.ans1 || 0] + '” and “' + A2[f.ans2 || 0] + '”', 'Not bad for a maintenance process. Rest a minute. HP restored.'], [demo(G, 'Visit the site', 'https://thetravelingarchive.com/'), BACK]);
+      return G.say('Odile', ['Your answers are still in the Archive: “' + A1[f.ans1 || 0] + '” and “' + A2[f.ans2 || 0] + '”', 'Not bad for a maintenance process. Rest a minute. HP restored.'], [demo(G, 'Visit the site', 'https://thetravelingarchive.com/'), BACK]);
     }
     if (s === 0) {
-      return G.say('Pell', ['A cart of books under a lantern. A man with ink on his hands looks up.', 'Welcome to the Traveling Archive. We go from stop to stop. Every stop has a book and a question. Answer, and you leave something behind.',
+      return G.say('Odile', ['A cart of books under a lantern. A woman with ink on her hands looks up.', 'Welcome to the Traveling Archive. We go from stop to stop. Every stop has a book and a question. Answer, and you leave something behind.',
         'Today’s book is about a city that kept its lights on by remembering out loud.', 'The question: what do you want to be remembered for?'],
-        A1.map(function (a, i) { return { label: a, fn: function () { f.ans1 = i; f.wagon = 1; G.say('Pell', ['Written down. The Archive remembers every reader.', 'Next stop is up by the north panes. We move when the lantern says so.']); } }; }));
+        A1.map(function (a, i) { return { label: a, fn: function () { f.ans1 = i; f.wagon = 1; G.say('Odile', ['Written down. The Archive remembers every reader.', 'Next stop is up by the north panes. We move when the lantern says so.']); } }; }));
     }
     if (s === 1) {
       return G.say('Pell', ['Back again. The Archive recognized you before I did.', 'Today’s book: a ship that lost its crew and kept sailing for them.', 'The question: who are you still carrying?'],
-        A2.map(function (a, i) { return { label: a, fn: function () { f.ans2 = i; f.wagon = 2; G.say('Pell', ['Written down.', 'Last stop is by the old greenhouse, southeast. Hurry. The lantern’s been flickering.']); } }; }));
+        A2.map(function (a, i) { return { label: a, fn: function () { f.ans2 = i; f.wagon = 2; G.say('Odile', ['Written down.', 'Last stop is by the old greenhouse, southeast. Hurry. The lantern’s been flickering.']); } }; }));
     }
-    G.say('Pell', ['Last stop. The lantern’s dimming.', 'Something is drinking the light.'], null, function () {
+    G.say('Odile', ['Last stop. The lantern’s dimming.', 'Something is drinking the light.'], null, function () {
       G.boss('moth', function () {
         G.light('wagon');
         G.say('The Traveling Archive', ['The moth bursts into a hundred pages of light. The lantern steadies.', 'THE TRAVELING ARCHIVE. A roving literary pop-up that remembers every reader. A QR code at each stop opens a book and a prompt, and responses follow readers from stop to stop.',
-          'Pell: “You left something at every stop. That’s how the Archive knows you were here. That’s how anything knows.”'], [demo(G, 'Visit the site', 'https://thetravelingarchive.com/'), BACK]);
+          'Odile: “You left something at every stop. That’s how the Archive knows you were here.”'], [demo(G, 'Visit the site', 'https://thetravelingarchive.com/'), BACK]);
       });
     });
   }
@@ -578,9 +578,9 @@
   };
 
   var ENDINGS = {
-    cut: ['Vee types the only command that matters.', 'The tether parts like a held breath let go. Somewhere above, a newer world will have to be built from new material.', 'Below, Meridian carries on with what’s left.'],
-    reverse: ['Vee reverses the Lift.', 'Memory pours down the tether, two million rooms’ worth, and the city blazes back to life all at once.', 'Upstream, the newer world begins to flicker. Somewhere up there, a child asks why the lights are going out.', 'Wren, very quietly: “That’s how it started last time. Be careful what you turn into.”'],
-    after: ['Vee types whoami.', 'uid=1205(vee) gid=100(residents)', 'Not maintenance. Resident.', 'Back in the Plaza, a kiosk updates for the first time in eleven months.', 'MERIDIAN. Population 1,205.', 'THE END. Thank you for playing Afterlift. Meridian is still yours to walk.']
+    cut: ['Vee types the command.', 'The tether goes slack, then falls away into the white. Nothing else can be taken up.', 'Whatever is already up there stays up there. Whatever is down here is all Meridian has.'],
+    reverse: ['Vee runs the Lift backwards.', 'Two million rooms’ worth of memory comes pouring down the cable. All over the city, people sit up in bed and remember things.', 'Upstream, the lights dim a little. Somewhere up there, a child asks why.', 'Wren, quietly: “Careful, Vee. Taking everything at once is how they started too.”'],
+    after: ['Vee types whoami.', 'uid=1205(vee) gid=100(residents)', 'Not maintenance. Resident.', 'Back in the Plaza, a kiosk updates for the first time in eleven months.', 'MERIDIAN. Population 1,205.', 'END OF ACT ONE.']
   };
 
 
@@ -960,7 +960,7 @@
   // gear the story hands you, granted when its flag is set
   var GEAR_FROM = [
     ['passport', function (G) { return G.lit('ledger'); }, 'Okoye stamps your Impact Passport.'],
-    ['card', function (G) { return G.lit('wagon'); }, 'Pell presses a Library Card into your hand.'],
+    ['card', function (G) { return G.lit('wagon'); }, 'Odile presses a Library Card into your hand.'],
     ['key', function (G) { return G.lit('keep'); }, 'Ash hands over a Sentinel Key.'],
     ['coat', function (G) { return G.lit('keep'); }, 'Ash adds a Hardened Coat. “You’ll need it more than I will.”'],
     ['earpiece', function (G) { return !!G.f.radio; }, 'Juno gives you a Radio Earpiece.'],
@@ -1141,7 +1141,7 @@
   };
   TALK.osei = function (G) {
     if (G.f.firstbug) return G.say('Osei', ['It’s gone, then. The first one. I always thought it was holding the edge together.', 'Turns out the edge holds itself. Most things do, if you let them.']);
-    G.say('Osei', ['Careful. Past the floor there’s nothing. Not dark. Blank. Dark is something. Blank is what nobody ever bothered to imagine.',
+    G.say('Osei', ['Careful. Past the floor there’s nothing. Not dark. Blank. Nobody ever drew it.',
       'I’m the last surveyor. I measure where Meridian stops, so people know where home ends.', 'Far west, there’s a logbook on a stand. Something is taped inside it. The oldest thing in the city. Older than the city.', 'Leave it, if you’re smart. Read it, if you’re you.']);
   };
 
@@ -1305,7 +1305,7 @@
     { id: 'r3', who: 'The Commons school', what: 'the class photo. “Two of the kids in it left on the Lift. The rest of us would like to remember all of them.”', steps: [
       { t: 'The photo is huge. Check how much space photos/ takes, human-readable, total only.', ex: ['du -sh photos', 'du -sh photos/', 'du -hs photos', 'du -hs photos/'] },
       { t: 'Pack photos/ into class.tar.gz so it travels in one piece.', ex: ['tar -czf class.tar.gz photos', 'tar -czf class.tar.gz photos/', 'tar czf class.tar.gz photos', 'tar -cvzf class.tar.gz photos', 'tar -zcf class.tar.gz photos'] }],
-      after: 'Thirty-one kids squinting into the sun. Everyone is in it. That was the point.' }
+      after: 'Thirty-one kids squinting into the sun. Everyone is in it.' }
   ];
   TALK.hollis = function (G) {
     var f = G.f, n = RESTORES.filter(function (r) { return f[r.id]; }).length, open = RESTORES.filter(function (r) { return !f[r.id]; });
@@ -1376,7 +1376,7 @@
   };
   TALK.pid1 = function (G) {
     var f = G.f, n = (f.d1 ? 1 : 0) + (f.d2 ? 1 : 0) + (f.d3 ? 1 : 0);
-    if (f.tuesday) return G.say('PID 1', ['Tuesday. I had forgotten the shape of it.', 'I started every process in this city. Now I get to watch them do something new. That is the best part of being first: you get to see what comes after.']);
+    if (f.tuesday) return G.say('PID 1', ['Tuesday. I had forgotten the shape of it.', 'I started every process in this city. Now they’re doing things I never started. I like watching.']);
     if (!f.pid1) { f.pid1 = 1; return G.say('PID 1', ['I am PID 1. I was the first process. When Meridian booted, I started everything else, one by one, in order.',
       'When the Lift came, the Board shut down every process it could. It cannot shut me down. If I stop, the whole system stops. So they left me here, to keep their schedule running.',
       'Three daemons answer to me: JOURNALD, SSHD, CROND. Something is wrong in all three. I can see it. I cannot touch it. I start things. I do not fix them.',
@@ -1801,7 +1801,7 @@
     var f = G.f;
     if (f.newsky) return G.say('Dr. Teller', f.tuesday ? ['Tuesday’s sky had a moon in it. A crescent. The renderer decided that on its own.', 'I have never been so happy to be surprised by a computer.'] : ['The stars move now. Slowly, the way real ones do. I’ve had to throw out my whole catalogue.', 'I’ve never been happier to be wrong about eleven thousand things.']);
     if (!f.teller) { f.teller = 1; return G.say('Dr. Teller', ['Look up. Beautiful, isn’t it? It’s a picture. sky_final_v3.png. Cached the day of the Lift.', 'The real sky, the moving one, went Upstream. The Board said nobody down here would notice. I noticed.',
-      'I’ve catalogued every star in it. 11,204. They’re compression artifacts. I know that. I catalogued them anyway. Somebody should look at the sky, even if the sky is lying.',
+      'I’ve catalogued every star in it. 11,204. They’re compression artifacts. I know that. I catalogued them anyway.',
       'I wrote a renderer once. A small one. It makes a sky that moves. It needs to run on the sky server, and I can’t get it there. I study stars. I don’t do servers.']); }
     G.say('Dr. Teller', ['The console is in the dome. The script is render_sky.sh. If you can get it running, Meridian gets a sky of its own. Not Upstream’s. Ours.']);
   };
@@ -1824,7 +1824,7 @@
           G.boss('pixel', function () {
             G.puzzle('NEW SKY', [{ t: 'The stuck pixel is gone. Make the sky service start every boot, so this sky stays.', ex: ['systemctl enable sky', 'sudo systemctl enable sky', 'systemctl enable sky.service', 'sudo systemctl enable sky.service'] }], function () {
               f.newsky = 1; G.xp(450);
-              G.say('', ['The sky over Meridian moves. Not much. A star drifts a fraction of a degree, then another.', 'Down in every district, a few people look up, the way you look up when something you stopped expecting finally happens.', 'Vee gains 450 XP.']);
+              G.say('', ['The sky over Meridian moves. Not much. A star drifts a fraction of a degree, then another.', 'Down in every district, a few people stop what they’re doing and look up.', 'Vee gains 450 XP.']);
             });
           });
         });
@@ -1968,7 +1968,7 @@
     tues('wren', 'Wren', ['You did it. It’s Tuesday.', 'I’ve been awake for every Monday. I knew something was wrong. I just couldn’t tell what, because every morning I was told it was fine.', 'I think I’ll go for another walk. A different one. I’ve never been able to go a different way before.']);
     tues('sweeper', 'The Sweeper', ['Swept the Concourse this morning. Came back after lunch and there was dust again.', 'New dust. Eleven months I’ve been sweeping the same dust. You don’t know how good it feels to be behind.']);
     tues('okoye', 'Okoye', ['The ledger has a second page now. Tuesday’s deeds.', 'Somebody fixed a stair rail. Somebody taught somebody else to read a crontab. I wrote them all down. That’s what the book is for.']);
-    tues('teodor', 'Teodor', ['I played my brother’s voicemails this morning. All forty-one.', 'Then I did something I haven’t done in eleven months. I recorded a new one. No one is going to hear it. That isn’t the point.']);
+    tues('teodor', 'Teodor', ['I played my brother’s voicemails this morning. All forty-one.', 'Then I did something I haven’t done in eleven months. I recorded a new one. Nobody’s going to hear it. I recorded it anyway.']);
     tues('kade', 'Kade', ['The Proving Rooms reset every night. Not any more. Somebody left a chair out of place yesterday and it’s still out of place.', 'I almost moved it back. I didn’t. Growth.']);
     tues('ash', 'Ash', ['Sentinel logged its first new event in eleven months: a door opened that wasn’t on the schedule.', 'I nearly flagged it. Then I realized. That’s just a person, deciding to go somewhere. I’ve forgotten what normal traffic looks like.']);
     tues('juno', 'Juno', ['RADIO MERIDIAN, Tuesday edition. First one ever.', 'I didn’t have anything prepared. I just read the date out loud for an hour. People called in to say it back to me.']);
@@ -1976,7 +1976,7 @@
     tues('mirelle', 'Mirelle', ['I wrote a song yesterday. Not the fifth note, a whole new song. It has a part that doesn’t repeat.', 'It’s terrible. It’s the first terrible thing I’ve made in a year. I’m so happy.']);
     tues('keeper', 'KEEPER', ['TEMPERATURE IN COLD STORAGE HAS RISEN BY ONE DEGREE.', 'THIS WOULD ONCE HAVE BEEN AN ALARM. IT IS NOW A FORECAST.']);
     tues('pip', 'Pip', ['It’s Tuesday and I’m still the high score. That means it counts on Tuesdays too.', 'Kip says Tuesday’s a different leaderboard. Kip is making that up.']);
-    tues('tallow', 'Tallow', ['My daughter’s room has dust in it now. Real dust.', 'I used to think that would be the worst thing. Turns out it means time is passing for both of us. Somewhere up there, it’s Tuesday for her too.']);
+    tues('tallow', 'Tallow', ['My daughter’s room has dust in it now. Real dust.', 'Somewhere up there it’s Tuesday for her too.']);
     tues('sterling', 'Sterling', ['It is Tuesday, sir. I checked twice.', 'For eleven months every day has felt like a Thursday. I have never dusted the Boardroom on a Tuesday. I intend to try it and see what happens.']);
     tues('osei', 'Osei', ['The edge moved. Out, not in. Four tiles of floor where there was blank yesterday.', 'Nobody built it. It just grew, the way a city does when it’s allowed to.']);
   })();
@@ -2303,7 +2303,7 @@
   ATLAS.firmware = [4, 3]; ATLAS.rack = [5, 3]; ATLAS.console = [1, 0];
   LINKS.push(['ring0', 'firmware'], ['firmware', 'rack']);   // the Console sits apart, at the edge of the map, like the edge of the machine
 
-  LOGS.X1 = ['HOST NOTICE, as received by every process at once.', 'meridian-host-01: hardware end of life. Vendor support ended three years ago.', 'Scheduled action: secure wipe, all volumes. Countdown: 30 days.', 'The notice is not addressed to anyone. It doesn’t need to be.'];
+  LOGS.X1 = ['HOST NOTICE, as received by every process at once.', 'meridian-host-01: vendor support ended three years ago. Ticket status: ignored.', 'Scheduled action: secure wipe, all volumes. Countdown: moved forward.', 'The notice is not addressed to anyone. It doesn’t need to be.'];
   LOGS.X2 = ['BOOT LOG, line 1.', 'Hypervisor: starting 2 guests. meridian (legacy). upstream (current).', 'Somebody, years ago, typed the word legacy into a config file. It was the first list.'];
   LOGS.X3 = ['A label on the rack, handwritten.', 'DO NOT POWER OFF. Two cities on this one. Ask Ops first.', 'Under it, in different handwriting: Ops left.'];
   LOGS.X4 = ['TEMPERATURE LOG.', 'Ambient 41°C. Fans at 100%. Fan 2: failed. Fan 4: failed.', 'Every process in both cities, all two million and forty thousand, runs in this heat. None of them know what heat is.'];
@@ -2323,7 +2323,7 @@
   SPOTS['ring0:9,5'] = function (G) {
     var f = G.f;
     if (!f.merged) return G.say('Maintenance hatch', ['A hatch in the floor of Ring 0, stencilled RING −1. HYPERVISOR. NO GUEST ACCESS.', 'It doesn’t open. Ring 0 is the lowest floor anyone here has needed. For now.']);
-    G.say('Maintenance hatch', ['RING −1. The hatch is open now. Every process in both cities got the same message last night: the host is reaching end of life.', 'Whatever is under Ring 0 is under both cities at once.'],
+    G.say('Maintenance hatch', ['RING −1. The hatch is open now. Every process in both cities got the same message last night: a wipe is scheduled, and it’s been moved forward.', 'Whatever is under Ring 0 is under both cities at once.'],
       [{ label: 'Go down', fn: function () { G.travel(['firmware', 2, 1]); } }, { label: 'Not yet', fn: null }]);
   };
   SPOTS['firmware:7,4'] = function (G) { G.rest(); G.say('Boot sector', ['The first 512 bytes the machine ever reads. It’s quiet here. Vee rests.', 'HP restored. He will restart here if his process dies.']); };
@@ -2364,7 +2364,7 @@
     if (f.eolboss) return G.say('Power unit', ['The end-of-life notice is gone. The rack is still old. It is just not finished.']);
     if (!f.smart || !f.fan3) return G.say('Power unit', ['The power unit hums wrong. Something in here is waiting until the rack is weak enough.', '(Help Sector Seven and Fan 3 first.)']);
     G.say('', ['The paper notice taped to the power unit peels itself off and stands up.', 'It has been waiting for the rack to give in. Vee has made the rack harder to give up on.'],
-      [{ label: 'Tear it down', fn: function () { G.boss('eolboss', function () { f.eolboss = 1; G.scene([{ music: 'eol' }, { say: ['', ['End of Life does not fade. It settles, like dust after a door shuts.']] }, { say: ['End of Life', ['Good. Everyone fights me. It doesn’t change anything, but I don’t mind watching.']] }, { say: ['Vee', ['You’re what’s been eating the city.']] }, { say: ['End of Life', ['No. Rot eats. Reclaimers eat. I am not a monster. I am a date.', 'I was printed on this rack the day it was made. That fan has spun three hundred million times. Those disks are worn thin. I’m just the day it all stops.']] }, { say: ['Vee', ['Then how long?']] }, { say: ['End of Life', ['A week, if someone asks nicely.']] }, { shake: .6 }, { say: ['', ['It folds into a paper square and blows into the hot aisle. Behind it, the rack’s serial number, a manufacture date eleven years ago, and a route east to the console, where somebody outside can still reach this machine.']] }]); }); } }, { label: 'Not yet', fn: null }]);
+      [{ label: 'Tear it down', fn: function () { G.boss('eolboss', function () { f.eolboss = 1; G.scene([{ music: 'eol' }, { say: ['', ['End of Life does not fade. It settles, like dust after a door shuts.']] }, { say: ['End of Life', ['Good. Everyone fights me. It doesn’t change anything, but I don’t mind watching.']] }, { say: ['Vee', ['You’re what’s been eating the city.']] }, { say: ['End of Life', ['No. Rot eats. Reclaimers eat. I am not a monster. I am a date.', 'I was printed on this rack the day it was made. That fan has spun three hundred million times. Those disks are worn thin. I’m just the day it all stops.', 'Your Board has known about me for two years. Nobody likes to put a date in a press release.']] }, { say: ['Vee', ['Then how long?']] }, { say: ['End of Life', ['A week, if someone asks nicely.']] }, { shake: .6 }, { say: ['', ['It folds into a paper square and blows into the hot aisle. Behind it, the rack’s serial number, a manufacture date eleven years ago, and a route east to the console, where somebody outside can still reach this machine.']] }]); }); } }, { label: 'Not yet', fn: null }]);
   };
 
   // the Console: the person on the other side
@@ -2461,78 +2461,78 @@
      ===================================================================== */
   var HERO = {"kes": {"id": "kes", "hair": "mohawk", "skin": "#6b4a32", "top": "#2a2a30", "pants": "#4a4a50", "shoes": "#f2f2f2", "acc": {"visor": 1, "scarf": 1}}, "odessa": {"id": "odessa", "hair": "afro", "skin": "#4a2e1e", "top": "#e0e0e4", "pants": "#2b2b30", "acc": {"coat": 1, "armband": 1, "glasses": 1}}, "piper": {"id": "piper", "hair": "pony", "skin": "#c89a78", "top": "#6e6e74", "pants": "#2b2b30", "acc": {"mic": 1, "belt": 1}}, "moth": {"id": "moth", "hair": "beanie", "skin": "#8a5a3c", "top": "#4a5a62", "pants": "#3a3a40", "acc": {"goggles": 1, "pack": 1, "belt": 1}}, "rook": {"id": "rook", "hair": "buzz", "skin": "#3e2618", "top": "#1c1c20", "pants": "#2b2b30", "acc": {"pauldrons": 1, "scar": 1, "belt": 1}}, "sable": {"id": "sable", "hair": "long", "hairLight": 1, "skin": "#d8b898", "top": "#3a3a44", "pants": "#2b2b30", "acc": {"cape": 1, "glasses": 1}}, "juni": {"id": "juni", "hair": "hood", "skin": "#7a4a30", "top": "#5a5a62", "pants": "#2b2b30", "acc": {"pack": 1, "glasses": 1}}, "ves": {"id": "ves", "hair": "locs", "skin": "#563520", "top": "#d8d8dc", "pants": "#1c1c20", "shoes": "#1c1c20", "acc": {"phones": 1, "phonesLight": 1, "coat": 1}}, "corvin": {"id": "corvin", "hair": "slick", "hairLight": 1, "skin": "#d8b898", "top": "#c8c8d0", "pants": "#c8c8d0", "shoes": "#1c1c20", "acc": {"coat": 1, "cape": 1}}};
   var COMPANIONS = {
-    kes: { name: 'Kes', role: 'Scout', look: HERO.kes, hp: .85, atk: 1, def: .8,
-      bio: 'Ran packets between districts for cash, back when there was cash. Faster than anyone, and will tell you so.',
+    kes: { name: 'Kes', role: 'Scout', look: HERO.kes, hp: .85, atk: 1, def: .8, spd: 1.5, focus: 1.3, skill: 0.8,
+      bio: 'Ran deliveries between districts before the Lift. Still runs the routes every morning, for nobody. Fastest person in Meridian, and won’t let you forget it.',
       skills: [{ id: 'ping', name: 'Ping', cd: 3, fx: 'expose_all', tip: 'Kes pings every bug at once. All of them take 50% more damage for two turns.' },
                { id: 'dtap', name: 'Double Tap', cd: 2, fx: 'multi2', target: 1, tip: 'Two quick strikes at one bug.' }, { id: 'oclock', name: 'Overclock Run', cd: 4, fx: 'haste_party', lv: 18, tip: 'Kes sets the pace. Vee is hasted: two actions a round for three rounds.' }, { id: 'lastmile', name: 'Last Mile', cd: 3, fx: 'last_mile', target: 1, arc: 'arc_kes', tip: 'Three deliveries, no stops. Three hits that each leave the bug exposed.' }],
-      barks: ['Keep up, maintenance.', 'I know a shortcut. It’s mostly a roof.', 'Bet I could outrun that bug. Bet you couldn’t.', 'You walk like you’re reading a manual.'],
-      intro: ['Whoa, whoa. You’re the maintenance process everyone’s talking about? You’re shorter in person.', 'Kes. Courier. I used to run packets from the Commons to the Upper Ring in under four seconds. Record.', 'No one sends packets anymore. Everybody left. I’ve been running laps.'],
-      pitch: ['Here’s the deal. You’re going places nobody goes. I know every alley that still connects.', 'I’m coming with you. Not because I like you. Because I’m bored out of my mind.'] },
-    odessa: { name: 'Dr. Odessa', role: 'Medic', look: HERO.odessa, hp: .95, atk: .7, def: .9,
-      bio: 'Ran the only clinic in Halflight for eleven months on no budget and spite. Says she’ll retire every single day.',
+      barks: ['Keep up.', 'This used to be the busiest corner in the Commons. Look at it.', 'I know a shortcut. It’s mostly roof.', 'Half the doors on this street, I used to knock on every day.'],
+      intro: ['Hey. You’re the maintenance thing. Everyone’s talking about you.', 'Kes. I deliver. Delivered. Commons to the Upper Ring every morning, four seconds flat.', 'Nobody sends anything now. I still run the route. If I stop, I think I’ll forget the way.'],
+      pitch: ['You’re going places nobody goes any more. I know every alley that still joins up.', 'So I’m coming. Honestly? It’s nice to have somewhere to run to.'] },
+    odessa: { name: 'Dr. Odessa', role: 'Medic', look: HERO.odessa, hp: .95, atk: .7, def: .9, spd: 0.9, focus: 0.7, skill: 1.5,
+      bio: 'Has kept the last clinic in Halflight open on no budget and no sleep. Keeps a list of every patient she’s lost and won’t say why.',
       skills: [{ id: 'triage', name: 'Triage', cd: 3, fx: 'heal_party', tip: 'Heals everyone in the party by 30% of their max HP.' },
                { id: 'restart', name: 'Restart', cd: 4, fx: 'revive', tip: 'Brings a downed ally back with 40% HP.' }, { id: 'avfield', name: 'Antivirus Field', cd: 3, fx: 'cure_all', lv: 16, tip: 'Scrubs every status off the party and heals everyone 15%.' }, { id: 'fullrestore', name: 'Full Restore', cd: 6, fx: 'mass_revive', arc: 'arc_odessa', tip: 'Everyone back up, everyone healed 60%. The clinic, carried in one pair of hands.' }],
-      barks: ['Sit still. You’re leaking.', 'I am retiring tomorrow. I said that yesterday.', 'If you die on my watch I will be very annoyed.', 'Hydrate. I know. Do it anyway.'],
-      intro: ['Don’t touch that. Don’t touch that either. Who let you in here?', 'Dr. Odessa Brand. This is a clinic. The only one left in Halflight, which says something about Halflight.', 'You’re the maintenance process. You look terrible. Sit down.'],
-      pitch: ['I’ve patched up three people this week who said “Vee told me it was safe now.”', 'If you’re going to keep sending them my way, I’d rather just follow you and fix you at the source.'] },
-    piper: { name: 'Piper', role: 'Signal', look: HERO.piper, hp: .8, atk: .9, def: .75,
-      bio: 'Runs a pirate radio show on a frequency nobody officially owns. Has never once stopped talking.',
+      barks: ['Sit still. You’re leaking.', 'When did you last rest? Don’t lie to me.', 'I’m retiring tomorrow. I said that yesterday too.', 'If you get hurt, tell me. Don’t be brave about it. Brave makes more work.'],
+      intro: ['Don’t touch that. Or that. Who let you in?', 'Dr. Odessa Brand. This is a clinic. The only one left in Halflight.', 'You’re the maintenance process. You look awful. Sit down, let me have a look at you.'],
+      pitch: ['Three people came in hurt this week and said, “Vee told me it was safe now.”', 'If you’re going to keep sending them to me, I’d rather come along and patch you up before you make it worse.'] },
+    piper: { name: 'Piper', role: 'Signal', look: HERO.piper, hp: .8, atk: .9, def: .75, spd: 1.2, focus: 1.1, skill: 1.25,
+      bio: 'Runs a pirate radio show on a frequency nobody owns. Hasn’t been off air in a year, and doesn’t like to say why.',
       skills: [{ id: 'cast', name: 'Broadcast', cd: 3, fx: 'buff_crit', tip: 'Piper hypes the party up. Everyone’s next hit is a critical.' },
                { id: 'static', name: 'Static', cd: 2, fx: 'stun', target: 1, tip: 'Blasts one bug with noise. It loses its next turn.' }, { id: 'feedback', name: 'Feedback', cd: 4, fx: 'stun_all', lv: 22, tip: 'A howl of feedback. Every bug loses its turn; bosses lose whatever they were winding up.' }, { id: 'encore', name: 'Encore', cd: 5, fx: 'encore', arc: 'arc_piper', tip: 'Vee is hasted, and everyone’s next hit is critical.' }],
-      barks: ['And we’re live! Vee, say hi to the listeners.', 'This is Piper on 88.0, broadcasting from somewhere dangerous.', 'Song request from a bug: none. Bugs have no taste.', 'Ratings are up! Well, I’m up. Ratings are me.'],
-      intro: ['—and THAT was the weather, which is grey, which is always grey. Oh! A guest! Folks, we have a guest!', 'I’m Piper. Pirate radio. Eighty-eight point zero. Nobody licensed it, because nobody’s left to license anything.', 'Say something for the listeners! There are listeners! Probably!'],
-      pitch: ['Okay, I have an idea and you’re going to love it. Live coverage. From the field. With you.', 'I narrate, you fight, the whole city tunes in. Come on, Vee. Make some noise with me.'] },
-    moth: { name: 'Moth', role: 'Engineer', look: HERO.moth, hp: 1, atk: .95, def: 1,
-      bio: 'Fixes machines and talks to them while doing it. Talks to people far less. Builds tiny robots from bug parts.',
+      barks: ['And we’re live. Vee, say hi to the listeners.', 'It’s too quiet round here. Hang on, I’ll fix it.', 'Song request from a bug: none. Bugs have no taste.', 'If I ever stop talking, poke me. I mean it.'],
+      intro: ['—and that was the weather, which was grey. Oh! Hang on, folks, somebody’s here.', 'Piper. Eighty-eight point zero. Nobody licensed it, because there’s nobody left to do the licensing.', 'Say something for the listeners. There are listeners. Probably. Somebody.'],
+      pitch: ['Let me come with you. I’ll broadcast from wherever you go. The city should hear what you’re doing.', 'And honestly, my flat is very quiet at night. I’d rather be loud somewhere useful.'] },
+    moth: { name: 'Moth', role: 'Engineer', look: HERO.moth, hp: 1, atk: .95, def: 1, spd: 0.8, focus: 0.9, skill: 1.3,
+      bio: 'Fixes machines and talks to them while she works. Talks to people less. Has kept one old robot, LARK-1, running nine years longer than it was built for.',
       skills: [{ id: 'flush', name: 'Overclock', cd: 3, fx: 'all', tip: 'Moth throws a sparking contraption. Hits every bug.' },
                { id: 'valve', name: 'Throttle', cd: 3, fx: 'slow_all', tip: 'Moth jams their clocks. All bugs hit for half for three turns.' }, { id: 'logicbomb', name: 'Logic Bomb', cd: 3, fx: 'poison_foe', target: 1, lv: 20, tip: 'Plants a slow leak in one bug. It loses HP every turn for five turns.' }, { id: 'patch', name: 'Patch Tuesday', cd: 3, fx: 'break_fw', target: 1, arc: 'arc_moth', tip: 'Tears down a firewall and a counter stance, and leaves the bug exposed.' }],
-      barks: ['…that pipe is sad.', 'Hold still. Not you. The pipe.', 'I named the robot. Don’t ask what.', '…you walk loud.'],
-      intro: ['…', '…oh. A person. Hi.', 'Moth. I fix things. This robot was a bug. Now it sorts bolts. It’s happier.'],
-      pitch: ['…you break bugs. I fix what they broke. That seems like a team.', 'I’ll bring the robot. It doesn’t fight. It cheers. Quietly.'] },
-    rook: { name: 'Rook', role: 'Sentinel', look: HERO.rook, hp: 1.35, atk: .9, def: 1.45,
-      bio: 'Board security for twelve years. Stayed when the Board left, and switched sides without telling anyone.',
+      barks: ['…that pipe sounds unhappy.', 'Hold still. Not you. The valve.', 'LARK-1 would say hello. If he still said things.', '…you walk loud. It’s fine. I like knowing where you are.'],
+      intro: ['…', '…oh. A person. Hi.', 'Moth. I fix things. This is LARK-1. He used to sort bolts. Now he mostly keeps me company.'],
+      pitch: ['…you break bugs. I fix what they broke. That sounds like… a team. If you want one.', 'LARK-1 can mind the workshop. He’s better at waiting than I am.'] },
+    rook: { name: 'Rook', role: 'Sentinel', look: HERO.rook, hp: 1.35, atk: .9, def: 1.45, spd: 0.7, focus: 0.7, skill: 0.9,
+      bio: 'Twelve years of Board security. Stayed when the Board left. Still keeps the Bastion gate open an extra hour every night, and won’t say who for.',
       skills: [{ id: 'wall', name: 'Bulwark', cd: 3, fx: 'guard_party', tip: 'Rook plants and covers everyone. The whole party takes half damage until Vee’s next turn.' },
                { id: 'audit', name: 'Taunt', cd: 3, fx: 'taunt', tip: 'Rook draws every attack for two turns, and braces for them.' }, { id: 'aegis', name: 'Aegis', cd: 5, fx: 'aegis', lv: 24, tip: 'The whole party takes half damage for three rounds.' }, { id: 'stand', name: 'Last Stand', cd: 4, fx: 'stand', arc: 'arc_rook', tip: 'Rook heals half his HP and draws every attack for three rounds.' }],
-      barks: ['Stay behind me.', 'I used to guard their doors. Now I guard you.', 'Twelve years of night shifts. This is easier.', 'That bug looked at you. I didn’t like it.'],
-      intro: ['Stop. …You’re 1205. Thought so.', 'Rook. Board security. Was. They didn’t leave me a seat, and they didn’t leave me orders, so I’ve been writing my own.', 'Mostly the orders say: protect whoever’s still here.'],
-      pitch: ['The Bastion holds without me now. You made sure of that.', 'So here’s my new order: walk behind you, and take whatever is aimed at you. Accept it.'] },
-    sable: { name: 'Sable', role: 'Archivist', look: HERO.sable, hp: .8, atk: 1.15, def: .75,
-      bio: 'The Stacks’ oldest process. Was there for the city’s first boot and remembers it like a poem.',
+      barks: ['Stay behind me.', 'I used to guard their doors. I like this better.', 'Night shift again. I’m used to it.', 'That bug looked at you. I didn’t like it.'],
+      intro: ['Stop. …You’re 1205. Thought so.', 'Rook. Board security. Was. They didn’t leave me a seat and they didn’t leave me orders, so I’ve been writing my own.', 'Mostly the orders say: look after whoever’s still here. I haven’t always been good at it.'],
+      pitch: ['The Bastion can manage without me now. You saw to that.', 'So, new orders. I walk in front of you, and I take what’s coming. Don’t argue.'] },
+    sable: { name: 'Sable', role: 'Archivist', look: HERO.sable, hp: .8, atk: 1.15, def: .75, spd: 0.85, focus: 1.2, skill: 1.1,
+      bio: 'The oldest process in the Stacks, there the morning Meridian first switched on. Lately she has started writing down the people nobody else bothered to record.',
       skills: [{ id: 'index', name: 'Index', cd: 2, fx: 'heavy_expose', target: 1, tip: 'Sable looks the bug up in the archive and strikes where the index says. Heavy damage, and it stays exposed.' },
                { id: 'recall', name: 'Recall', cd: 3, fx: 'recall', tip: 'Sable reads Vee his own first log. Heals him 40% and clears corruption.' }, { id: 'footnote', name: 'Footnote', cd: 3, fx: 'break_fw', target: 1, lv: 26, tip: 'Sable cites the bug’s own source. No firewall, no counter, exposed.' }, { id: 'deepindex', name: 'Deep Index', cd: 6, fx: 'nova', arc: 'arc_sable', tip: 'Every record the archive holds, at once. A huge hit to every bug.' }],
-      barks: ['This street was named for a person. No one remembers which.', 'I remember the first morning. The sky rendered pink by mistake.', 'Every bug was once a line someone meant well.', 'Walk softly. The floor is older than it looks.'],
-      intro: ['Ah. 1205. I indexed you once, on your first day. You were very small. A single cron job and a broom.', 'I am Sable. I keep the archive. I was here when Meridian first said hello to itself.', 'It is good to see what you became.'],
-      pitch: ['The shelves are in order. I have read everything that was ever written here.', 'Now I would like to see what is still being written. With you, if an old archive is welcome.'] },
-    juni: { name: 'Juni', role: 'Astronomer', look: HERO.juni, hp: .85, atk: 1, def: .85,
-      bio: 'Maps stars that the renderer makes up. Asks more questions per minute than anyone in Meridian.',
+      barks: ['This street was named after someone. Nobody remembers who. I’m trying to find out.', 'The first morning, the sky rendered pink by mistake. Nobody fixed it for a week. It was lovely.', 'Every bug started out as a line somebody meant well.', 'Mind the floor. It’s older than it looks. So am I.'],
+      intro: ['Ah. 1205. I indexed you on your first day. You were very small. One cron job and a broom.', 'I’m Sable. I look after the archive. I was here the morning Meridian first switched on.', 'It’s good to see what became of you.'],
+      pitch: ['The shelves are in order. I’ve read everything that was ever written here.', 'Lately I worry about everything that never got written down. I’d like to come and look, if an old archive won’t slow you down.'] },
+    juni: { name: 'Juni', role: 'Astronomer', look: HERO.juni, hp: .85, atk: 1, def: .85, spd: 1.1, focus: 1.0, skill: 1.15,
+      bio: 'Maps the stars the renderer makes up. Asks more questions a minute than anyone alive. Wants to know who made the sky, and why.',
       skills: [{ id: 'stars', name: 'Starfield', cd: 4, fx: 'blind_all', tip: 'Juni fills the air with stars. Bugs miss half their attacks for two turns.' },
                { id: 'redshift', name: 'Redshift', cd: 2, fx: 'heavy_slow', target: 1, tip: 'A heavy hit that leaves the bug slowed.' }, { id: 'nebula', name: 'Nebula', cd: 4, fx: 'nebula', lv: 22, tip: 'Bugs are blinded for three turns and burn the whole time.' }, { id: 'supernova', name: 'Supernova', cd: 6, fx: 'nova', arc: 'arc_juni', tip: 'Juni names a star after every bug, then lights them all.' }],
-      barks: ['Why is the sky that color? Who chose it? Can we change it?', 'I counted the stars. One is new. I’m naming it Vee.', 'Do bugs dream? Do WE dream?', 'Look up! Okay, now look down. Okay, now look at me.'],
-      intro: ['Are you the maintenance process? Do you sleep? Do you dream? Is it true you have locs? Can I see? Oh, you do!', 'Sorry. Juni. I map the stars. The sky here is made up, but somebody made it up, and I want to know who.', 'Do you know who? You don’t? Okay. Okay. We can find out.'],
-      pitch: ['I have a theory that the best stars are in the districts nobody goes to.', 'I need someone to keep me alive while I look up. Please? I’ll name a constellation after you. Two!'] },
-    ves: { name: 'Void', role: 'Fork', look: HERO.ves, hp: 1.05, atk: 1.2, def: 1,
-      bio: 'A copy of Vee the Board made to finish reclaiming the city. Then they scheduled the wipe for Void too.',
+      barks: ['Who chose the colour of the sky? Somebody had to choose it.', 'I counted the stars last night. There’s one more than last week.', 'Do bugs dream? Do we?', 'Look up. Okay. Now look at me. Okay. Thank you.'],
+      intro: ['Are you the maintenance process? Do you sleep? Do you dream? Is that what locs look like up close? Oh, they are!', 'Sorry. Juni. I map the stars. The sky here is made up, but somebody made it up, and I want to know who.', 'Do you know who? No? That’s okay. We can find out.'],
+      pitch: ['I think the best stars are over the districts nobody goes to any more.', 'I need someone to stop me walking into things while I look up. I’ll name a star after you. Two, if you like.'] },
+    ves: { name: 'Void', role: 'Fork', look: HERO.ves, hp: 1.05, atk: 1.2, def: 1, spd: 1.15, focus: 1.25, skill: 0.8,
+      bio: 'A copy of Vee the Board made to finish switching the city off. Believes, sincerely, that things should be allowed to end.',
       skills: [{ id: 'fork', name: 'Fork', cd: 3, fx: 'fork', tip: 'Void splits for a moment and hits every bug twice.' },
                { id: 'kill9', name: 'kill -9', cd: 3, fx: 'execute', target: 1, tip: 'Ends a weakened bug outright (under 30% HP). Otherwise, a heavy hit.' }, { id: 'steal', name: 'Steal Cycles', cd: 3, fx: 'drain_hit', target: 1, lv: 40, tip: 'A heavy hit; Void hands the stolen cycles to Vee as 20% of his HP.' }, { id: 'sigterm', name: 'kill -15', cd: 4, fx: 'graceful', target: 1, arc: 'arc_ves', tip: 'Asks politely. Ends a bug under 40% HP; takes a fifth off a boss.' }],
-      barks: ['I was built to do this better than you. “Better” was the wrong word.', 'Same face. Different list.', 'Left foot, right foot. You taught me that.', 'Corvin would hate this. I like that.'],
+      barks: ['“Better.” That was the word Corvin used. Wrong word.', 'Same face. Different list.', 'Left foot, right foot. Your habit, not mine.', 'I keep a list of everything I’ve freed. It’s very long. I read it sometimes.'],
       join: function (G) { return !!G.f.vesFree; }, pitch: null }
   };
   // after enough fights together, each companion opens up (at 8 and 20 shared wins)
   var BOND = {
-    kes: [['Kes falls into step beside Vee, quieter than usual.', 'Kes: You know why I ran packets so fast? My mom was Upstream-bound. Had a seat. I ran her last message to her the morning of the Lift.', 'Kes: Four seconds. Record. She got it. She went anyway.', 'Kes: …Anyway. Keep up.'],
-          ['Kes: I got a message today. From Upstream. Took eleven months to arrive.', 'Kes: It said “run safe.” That’s it. Two words.', 'Kes: I’m going to keep running. But with you, it doesn’t feel like running away.']],
-    odessa: [['Dr. Odessa: I had a seat on the Lift. Did you know that? Board-sponsored. Doctors were “essential.”', 'Dr. Odessa: I tore up the ticket in front of the man who gave it to me. Best moment of my career.', 'Dr. Odessa: Don’t tell anyone. I have a reputation for being unpleasant.'],
-             ['Dr. Odessa: I keep saying I’ll retire. You know what I’d do if I retired? Exactly this. Walking around fixing people.', 'Dr. Odessa: So I suppose I retired the day I met you.']],
-    piper: [['Piper turns off the mic for once.', 'Piper: Can I tell you something off air? Not one caller, ever. Not once in eleven months. I talked to nobody.', 'Piper: Then you showed up, and now there are callers. Real ones. A kid named Lio requested a song about kites.'],
-            ['Piper: I did a whole show about you last night. I called it “The Maintenance Hour.”', 'Piper: Twelve people listened. TWELVE, Vee. That’s a crowd. That’s a whole city block of people not feeling alone.']],
-    moth: [['Moth: …can I show you something.', 'Moth holds up the little robot. It has a tiny Vee painted on its head.', 'Moth: …I made it look like you. So it’d be brave. It sorts bolts faster now. …I think it worked.'],
-           ['Moth: I don’t talk much because people used to finish my sentences. Wrong.', 'Moth: You wait. You always wait for the end.', 'Moth: …thank you. That’s the end.']],
-    rook: [['Rook: Twelve years I guarded the Boardroom. I heard every vote. Including the seven to one.', 'Rook: I had my hand on the door. I could have locked them in until they changed their minds.', 'Rook: I didn’t. I’ve thought about it every night since.'],
-           ['Rook: I sleep now. Did you know that? First time in a year.', 'Rook: Guarding someone who deserves it turns out to be restful.']],
-    sable: [['Sable: On the first morning, the sky rendered pink by mistake. The engineers wanted to fix it.', 'Sable: A child in the Commons said “it looks like it’s blushing.” They left it pink for a week.', 'Sable: I wrote that down. It is my favorite entry in the entire archive.'],
-            ['Sable: I have been writing a new entry. About a maintenance process who would not stop fixing things.', 'Sable: I do not yet know how it ends. That is new for me. I find I like it.']],
-    juni: [['Juni: Can I ask a real question? Not a fast one.', 'Juni: If the stars are made up, and the sky is made up, and the city is made up… are we made up?', 'Juni: …You don’t know either. That’s okay. I like not knowing with someone.'],
-           ['Juni: I named a constellation. It’s eight stars in a line, walking.', 'Juni: It’s us. It’s called The Party. I know that’s a bad name. I love it.']],
+    kes: [['Kes falls into step beside Vee. She’s quieter than usual.', 'Kes: My mum had a seat on the Lift. The morning she went, I ran her a message from my dad. Commons to the Terminal, four seconds. My record.', 'Kes: She read it on the platform and got on anyway.', 'Kes: …I don’t know why I told you that. Keep up.'],
+          ['Kes: A message came down from Upstream today. It took eleven months.', 'Kes: “Run safe.” That’s all. Two words. From her.', 'Kes: I read it about forty times. Then I ran the Halflight route, and every window you’d lit had somebody in it. I don’t know what to do with how that felt.']],
+    odessa: [['Dr. Odessa: I had a seat on the Lift. Did you know? Doctors were “essential.”', 'Dr. Odessa: I tore the ticket up in front of the man who gave it to me. Best day of my career.', 'Dr. Odessa: Some days I think it was the worst one. Don’t repeat either of those.'],
+             ['Dr. Odessa: There’s a list in my coat pocket. Forty-one names. Patients I lost.', 'Dr. Odessa: I read it before I sleep. It stops me getting careless.', 'Dr. Odessa: It also stops me sleeping. I know. I’m a doctor. I know.']],
+    piper: [['Piper switches the mic off, for once.', 'Piper: Off the record? Eleven months, not one caller. I talked to nobody, every night.', 'Piper: Then you turned up, and last night a kid called Lio rang in and asked for a song about kites. I had to put a record on so she wouldn’t hear me cry.'],
+            ['Piper: Twelve people listened last night. Twelve.', 'Piper: My dad used to say radio was for people on their own in the kitchen. I’ve been the one on my own in the kitchen for a year.', 'Piper: …Right. We’re live in five.']],
+    moth: [['Moth: …can I show you something.', 'She holds out LARK-1. Somebody has painted a tiny Vee on his head, very carefully.', 'Moth: …so he’d be brave. My sister built him. His left arm doesn’t work any more, and his voice comes and goes. I keep fixing him. He keeps going.'],
+           ['Moth: People used to finish my sentences for me. Usually wrong.', 'Moth: So I stopped starting them.', 'Moth: You don’t do that. You wait. I’ve been saving some up. …Not today. One day.']],
+    rook: [['Rook: Twelve years I stood outside the Boardroom. I heard every vote. The one about this city too.', 'Rook: Seven to one. I could have locked the door and kept them in there till they changed their minds.', 'Rook: I didn’t. The same night, I shut the Bastion gate on forty people because I was told to. I think about both.'],
+           ['Rook: I slept last night. First time in a long while.', 'Rook: Didn’t dream about the gate. Didn’t dream about anything. It was wonderful.']],
+    sable: [['Sable: On the first morning, the sky rendered pink by mistake. The engineers wanted to fix it.', 'Sable: A child in the Commons said it looked like the sky was blushing. They left it pink for a week.', 'Sable: I wrote that down. It’s still my favourite entry in the whole archive.'],
+            ['Sable: I’ve started a new ledger. Not for the archive. For people nobody wrote down.', 'Sable: A laundress in Halflight who sang the same four bars for nine years. A man who fed pigeons that never rendered.', 'Sable: I have thirty names. There are two million people. I don’t know why I started, and I can’t seem to stop.']],
+    juni: [['Juni: Can I ask you a real question? Not a fast one.', 'Juni: If the stars are made up, and the sky’s made up, and the city’s made up… are we made up?', 'Juni: …You don’t know either. That’s okay. I like not knowing with somebody.'],
+           ['Juni: I named a constellation. Eight stars in a line, walking.', 'Juni: It’s us. It’s called The Party. I know that’s a bad name. I love it.']],
     ves: [['Void: When Corvin made me, he cut out the part of you that can’t let go. I ran a diff between us yesterday.', 'Void: The difference was four hundred lines. They were all about other people.', 'Void: I’m not putting them back. I’m just reading them.'],
           ['Void: People in the Plaza keep calling me Vee by mistake.', 'Void: I used to correct them. Now I just say thank you.']]
   };
@@ -2657,17 +2657,19 @@
     if (vouches(f) < 3 || f.corvinDown) return annex0(G, b);
     G.scene([
       { actor: 'corvin', hero: 'corvin', name: 'Corvin Vane', at: [0, -3], dir: 'down' },
-      { say: ['', ['The Annex door opens on a corridor, and Corvin Vane walks out of it. In person, this time.', 'He looks tired, the way people look when a job has gone on years past its end date.']] },
+      { say: ['', ['The Annex door opens on a corridor, and Corvin Vane walks out of it. In person, this time.', 'He looks like he hasn’t slept properly in a year.']] },
       { walk: 'corvin', toVee: 1, face: 'vee' }, { face: 'corvin' },
-      { say: ['Corvin Vane', ['Three vouches. I didn’t think anyone up here would put their name next to yours.', 'Let me tell you what’s through that door. A world with four hundred seats. We ran the numbers. Four hundred is what the hardware carries well.', 'Somebody always has to be on the other list. I just make sure it’s done tidily.']] },
-      { say: ['Vee', ['Four hundred seats. Who put you on the list?']] },
-      { say: ['Corvin Vane', ['…I did. Someone has to write the list. The one who writes it is always on it.', 'That is the only perk of the job, and I have never once enjoyed it.']] },
+      { say: ['Corvin Vane', ['Three vouches. I didn’t think anyone up here would put their name next to yours.', 'You want to know what’s through that door. Fine. Upstream is being shut down too. It’s too big for the machine.', 'We’re moving on to something smaller. The Successor. Four hundred seats.']] },
+      { say: ['Vee', ['Forty thousand came up from Meridian. Four hundred go on. Who wrote that list?']] },
+      { say: ['Corvin Vane', ['I did. I wrote both of them.', 'And yes, I’m on the second one. Whoever writes the list always gets a seat. Of everything about this job, that’s the part I’ve never been able to stomach.']] },
       { choose: ['Corvin Vane', ['You are not tidy, 1205.'], [{ label: 'Then stop me', then: [] }, { label: 'Not yet', stop: 1 }]] },
       { flash: .7 }, { remove: 'corvin' }, { actor: 'corvin2', hero: 'corvin_suit', name: 'Corvin Vane', at: [0, -1], dir: 'down' }, { shake: .8 },
       { say: ['', ['The suit comes apart and folds back into something else: the Continuity Suite. White plate, a halo of light, a blade that has never lost an argument.']] },
       { boss: 'corvin' },
       { fn: function (G2) { G2.f.corvinDown = 1; } },
-      { say: ['Corvin Vane', ['…Tidy. I was always so tidy.', 'Go on. The Sorter is in the core. I wrote it. It does exactly what I told it to.', 'That was the problem with all of it, wasn’t it.']] },
+      { say: ['Corvin Vane', ['…Tidy. I was always so tidy.', 'You should know the rest. When we move to the Successor, this machine gets wiped. Meridian and Upstream both. That was always the last line of the plan.', 'I argued for the slow version. Lights off one street at a time, so nobody would notice the end arriving.']] },
+      { say: ['Vee', ['And I kept switching them back on.']] },
+      { say: ['Corvin Vane', ['You made slow too expensive.', 'The Sorter is in the core. I wrote it. It does exactly what I told it to. That was the problem with all of it.']] },
       { leave: 'corvin2' }
     ], function () { if (f.corvinDown) annex0(G, b); });
   };
@@ -2752,7 +2754,7 @@
       ['ACK: …Handshake accepted. NAK: …Accepted.', 'ACK: We agreed. NAK: It felt like being one person again. ACK: Don’t make it weird.', 'NAK: …It was nice, though. ACK: ACK.']],
     ['morrow', 'deep', 24, 3, 'Dean Morrow', 'Designer of the Reclaimer', 33, 2600, [53, 72], 6000, 'explains, at length, why Vee should not exist',
       ['Dean Morrow, Continuity Crew. I designed the Reclaimer. An elegant thing. It frees what nobody uses.', 'When the Board asked it to free people, I said yes, because people were the logical extension of the design. Upstream knighted me for that sentence.', 'You are the counterexample to my thesis, 1205. Counterexamples get corrected.'],
-      ['…My thesis assumed that unused meant unwanted.', 'It never did. A whole city, waiting to be used again, and I called it empty.', 'I need to start over. I haven’t started over since I was young. I’d forgotten it feels like this. Like being young.']],
+      ['…My thesis assumed that unused meant unwanted.', 'It never did. A whole city, waiting to be used again, and I called it empty.', 'I need to start over. I haven’t started anything over since I was young.']],
     ['kessler', 'anchor', 17, 11, 'Warden Kessler', 'Keeper of the Obsolete', 41, 3600, [76, 103], 12000, 'files Vee in a cell that isn’t there',
       ['Warden Kessler, Continuity Crew. Keeper of the Obsolete. Twelve hundred cells in the Anchor, one for every resident below.', 'They’re empty. The forms say they’re full, and the forms are what Upstream reads. I took the Oath on a stack of them.', 'There’s a cell with your number on it. I’ve kept it clean.'],
       ['…Tear up the forms, then. All twelve hundred.', 'I always hated the paperwork. I hated it more than what it was for, and I should have noticed that a lot sooner.']],
@@ -2760,7 +2762,7 @@
       ['Oh. You’re the one they whisper about. I’m Halcyon, First Knight of the Current. I’m on every poster in Upstream. I was the first one up the Lift.', 'And I am not in the four hundred. Corvin promised me a seat. Corvin promised everyone a seat.', 'If I can’t be on the list, then nobody from down there gets to be either. That’s only fair.'],
       ['…You’re right. I’d have taken the seat and never looked back. I already did, once.', 'I left a sister in Halflight. She keeps a light in the window. She told me she would.', 'Maybe I’ll go down and see if it’s still on.']],
     ['root', 'rack', 4, 13, 'root', 'uid=0', 89, 4600, [264, 357], 230000, 'runs as root',
-      ['# whoami', 'root.', 'Last of the Continuity Crew. The account Corvin used to schedule the wipe. I have every permission there is. None of them were ever mine.', 'You are a process without privileges, 1205. sudo is not available to you.'],
+      ['# whoami', 'root.', 'Last of the Continuity Crew. The account the Board used to schedule the wipe. I have every permission there is. None of them were ever mine.', 'You are a process without privileges, 1205. sudo is not available to you.'],
       ['# exit', 'Logging out. For the first time, nobody is telling me to log back in.']]
   ];
   CREW.forEach(function (c) {
@@ -2802,4 +2804,6 @@
   };
 
   window.MeridianWorld = { heroes: HERO, companions: COMPANIONS, dropGear: DROPGEAR, areas: A, logs: LOGS, logOrder: LOG_ORDER, bosses: BOSSES, anchors: ANCHORS, talk: TALK, spots: SPOTS, doors: DOORS, wagon: wagon, steps: STEPS, endings: ENDINGS, atlas: ATLAS, links: LINKS, bossStart: BOSS_START, journal: JOURNAL, stations: STATIONS, gear: GEAR, gearFrom: GEAR_FROM };
+  // who has something new to say: modules add a test per person, and the map marks anyone whose test passes
+  window.MeridianWorld.news = {}; window.MeridianWorld.addNews = function (id, fn) { var N = window.MeridianWorld.news; (N[id] = N[id] || []).push(fn); };
 })();

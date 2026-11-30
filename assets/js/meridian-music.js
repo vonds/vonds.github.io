@@ -1,118 +1,169 @@
 /* Afterlift's soundtrack.
-   An 8-bit band of five voices (three pulses, a triangle, noise) playing songs written as chord charts, arpeggio shapes and melodies.
-   The score leans three ways at once: Satie's slow 3/4 and unresolved sevenths, Björk's music boxes and broken little beats,
-   and the warm, warbling lo-fi jazz of a bedroom tape. Every district, every fight and every goodbye has its own piece. */
+   An 8-bit band (pulse waves, a triangle, noise), played the way a good chip score is mixed: every voice filtered so nothing is harsh,
+   chords voiced close and led smoothly from one to the next, melodies checked against their harmony so no strong beat clashes,
+   delayed vibrato on long notes, a soft room around everything, and a crossfade between songs.
+   The writing leans three ways: Satie's slow 3/4 and unresolved sevenths, Björk's music boxes and small broken beats,
+   and the warm ninths and lazy swing of a bedroom-tape jazz record. */
 (function () {
-  var AC = null, an = null, master = null, wet = null, dly = null, fbk = null, timer = null, cur = null, song = null, step = 0, nextT = 0, vol = .5, enabled = true, thinN = 0;
+  var AC = null, an = null, master = null, comp = null, rev = null, revIn = null, dly = null, fbk = null, wet = null, bus = null;
+  var timer = null, cur = null, song = null, step = 0, nextT = 0, vol = .5, enabled = true, thinN = 0;
   var NOTE = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
   function midi(n) { var m = /^([A-G])([#b]?)(-?\d)$/.exec(n); if (!m) return null; return NOTE[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0) + (+m[3] + 1) * 12; }
   function hzM(m) { return 440 * Math.pow(2, (m - 69) / 12); }
   function toks(s) { return (s || '').replace(/\|/g, ' ').trim().split(/\s+/).filter(Boolean); }
 
-  /* ---------- chords: "Gmaj7", "F#m7b5", "Cmaj7#11", "Bb/D" ---------- */
+  /* ---------- chords ---------- */
   var Q = { '': [0, 4, 7], m: [0, 3, 7], '5': [0, 7, 12], dim: [0, 3, 6], aug: [0, 4, 8], sus2: [0, 2, 7], sus4: [0, 5, 7], '6': [0, 4, 7, 9], m6: [0, 3, 7, 9],
     '7': [0, 4, 7, 10], maj7: [0, 4, 7, 11], m7: [0, 3, 7, 10], mmaj7: [0, 3, 7, 11], m7b5: [0, 3, 6, 10], dim7: [0, 3, 6, 9], add9: [0, 4, 7, 14], madd9: [0, 3, 7, 14],
     '9': [0, 4, 7, 10, 14], maj9: [0, 4, 7, 11, 14], m9: [0, 3, 7, 10, 14], m11: [0, 3, 7, 10, 14, 17], 'maj7#11': [0, 4, 7, 11, 18], '7sus4': [0, 5, 7, 10], '13': [0, 4, 10, 14, 21], '69': [0, 4, 9, 14] };
   function chord(sym) {
-    var m = /^([A-G][#b]?)([^/]*)(?:\/([A-G][#b]?))?$/.exec(sym); if (!m) return null;
-    var root = midi(m[1] + '3') - 48, iv = Q[m[2]] || Q[''];
-    return { root: root, iv: iv, bass: m[3] ? midi(m[3] + '3') - 48 : root };
+    var m = /^([A-G][#b]?)([^/]*)$/.exec(sym); if (!m) return null;
+    var root = ((midi(m[1] + '3') % 12) + 12) % 12, iv = Q[m[2]] || Q[''];
+    return { root: root, iv: iv, pcs: iv.map(function (x) { return (root + x) % 12; }) };
   }
-  function tones(ch, oct) { var base = (oct + 1) * 12 + ch.root; return ch.iv.map(function (i) { return base + i; }); }
+  // voice a chord close to where the last one sat, so harmony moves by small steps instead of jumping in root position
+  function voice(ch, center, prev, max) {
+    var pcs = ch.pcs.slice(0, max || 4), best = null, bestD = 1e9;
+    for (var base = center - 12; base <= center + 12; base++) {
+      if (((base % 12) + 12) % 12 !== pcs[0]) continue;
+      for (var inv = 0; inv < pcs.length; inv++) {
+        var v = [], b = base;
+        for (var k = 0; k < pcs.length; k++) { var pc = pcs[(k + inv) % pcs.length], n = b; while (((n % 12) + 12) % 12 !== pc) n++; v.push(n); b = n + 1; }
+        var mid = (v[0] + v[v.length - 1]) / 2, d = Math.abs(mid - center) * .6;
+        if (prev) d += v.reduce(function (s, n, i) { return s + Math.abs(n - (prev[i] != null ? prev[i] : prev[prev.length - 1])); }, 0);
+        if (v[v.length - 1] - v[0] > 16) d += 20;
+        if (d < bestD) { bestD = d; best = v; }
+      }
+    }
+    return best || pcs.map(function (pc) { return center - 6 + ((pc - center + 6 + 120) % 12); });
+  }
 
-  /* ---------- instruments: everything a chip can say ---------- */
+  /* ---------- instruments: every voice filtered, so the chip sounds warm instead of shrill ---------- */
   var waves = {};
   function pulse(duty) {
     if (waves[duty]) return waves[duty];
-    var n = 32, re = new Float32Array(n), im = new Float32Array(n);
-    for (var k = 1; k < n; k++) im[k] = 2 / (k * Math.PI) * Math.sin(k * Math.PI * duty);
+    var n = 48, re = new Float32Array(n), im = new Float32Array(n);
+    for (var k = 1; k < n; k++) im[k] = 2 / (k * Math.PI) * Math.sin(k * Math.PI * duty) * Math.exp(-k / 26);   // band-limited, so high notes don't buzz
     return (waves[duty] = AC.createPeriodicWave(re, im));
   }
-  var INST = {   // wave, attack, decay-to (0 = plucked), release, base gain
-    p12: { w: .125, a: .006, s: .8, r: .05, g: .5 }, p25: { w: .25, a: .006, s: .8, r: .06, g: .5 }, p50: { w: .5, a: .01, s: .75, r: .08, g: .42 },
-    tri: { w: 'triangle', a: .004, s: .9, r: .05, g: .8 },
-    box: { w: 'triangle', a: .002, pl: .9, g: .75 },               // a music box: struck, then gone
-    glass: { w: .5, a: .002, pl: .45, g: .28, up: 12 },             // a little glass bell an octave up
-    pluck: { w: .25, a: .002, pl: .28, g: .45 },
-    pad: { w: .5, a: .22, s: 1, r: .5, g: .16, ch: 7 },             // two pulses, a few cents apart: the warble of an old tape
-    hum: { w: 'triangle', a: .35, s: 1, r: .7, g: .45 },            // a held triangle, almost a voice
-    lead: { w: .25, a: .02, s: .85, r: .12, g: .42, vib: 9 }
+  var INST = {   // w wave, a attack, d decay time, s sustain level, r release, g gain, lp filter cutoff (Hz), pl plucked (no sustain), vib delayed vibrato in cents
+    p12: { w: .125, a: .008, s: .7, r: .08, g: .32, lp: 2600 },
+    p25: { w: .25, a: .008, s: .72, r: .09, g: .34, lp: 2900 },
+    p50: { w: .5, a: .012, s: .7, r: .1, g: .3, lp: 2000 },
+    tri: { w: 'triangle', a: .006, s: .85, r: .07, g: .85, lp: 0 },
+    box: { w: 'triangle', a: .002, pl: 1.1, g: .7, lp: 0, sparkle: .18 },     // a music box: struck triangle, a faint pulse an octave up
+    glass: { w: 'triangle', a: .003, pl: .8, g: .42, up: 12, lp: 0, sparkle: .1 },
+    pluck: { w: .25, a: .003, pl: .35, g: .36, lp: 2200 },
+    pad: { w: .5, a: .35, s: 1, r: .9, g: .14, lp: 1300, ch: 5 },            // two pulses a few cents apart, darkened: a chip choir
+    hum: { w: 'triangle', a: .4, s: 1, r: 1, g: .42, lp: 0 },
+    lead: { w: .25, a: .02, s: .8, r: .14, g: .32, lp: 3200, vib: 14 }
   };
   var noiseBuf = null;
-  function ctx() {
-    if (AC) return AC;
-    try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; }
-    master = AC.createGain(); master.gain.value = vol * .085; master.connect(AC.destination); an = AC.createAnalyser(); an.fftSize = 2048; master.connect(an);
-    dly = AC.createDelay(2); fbk = AC.createGain(); wet = AC.createGain(); var lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2600;
-    dly.connect(lp); lp.connect(fbk); fbk.connect(dly); lp.connect(wet); wet.connect(master);   // an echo, darkened a little each time round
-    noiseBuf = AC.createBuffer(1, AC.sampleRate * .5, AC.sampleRate); var d = noiseBuf.getChannelData(0); for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  function impulse(sec, decay) {   // a soft synthetic room
+    var len = Math.floor(AC.sampleRate * sec), b = AC.createBuffer(2, len, AC.sampleRate);
+    for (var c = 0; c < 2; c++) { var d = b.getChannelData(c); for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay); }
+    return b;
+  }
+  function ctx(off) {
+    if (AC && !off) return AC;
+    if (off) AC = off; else try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; }
+    comp = AC.createDynamicsCompressor(); comp.threshold.value = -20; comp.knee.value = 18; comp.ratio.value = 3; comp.attack.value = .01; comp.release.value = .25;
+    var tone = AC.createBiquadFilter(); tone.type = 'lowpass'; tone.frequency.value = 7200;
+    master = AC.createGain(); master.gain.value = vol * .5;
+    master.connect(tone); tone.connect(comp); comp.connect(AC.destination);
+    an = AC.createAnalyser(); an.fftSize = 2048; comp.connect(an);
+    rev = AC.createConvolver(); rev.buffer = impulse(2.4, 2.6); revIn = AC.createGain(); revIn.gain.value = .22; revIn.connect(rev); rev.connect(master);
+    dly = AC.createDelay(2); fbk = AC.createGain(); wet = AC.createGain(); var dl = AC.createBiquadFilter(); dl.type = 'lowpass'; dl.frequency.value = 2200;
+    dly.connect(dl); dl.connect(fbk); fbk.connect(dly); dl.connect(wet); wet.connect(master); wet.connect(revIn);
+    noiseBuf = AC.createBuffer(1, AC.sampleRate * .5, AC.sampleRate); var nd = noiseBuf.getChannelData(0); for (var i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
     return AC;
   }
   function note(m, t, len, ins, g0, v) {
-    var I = INST[ins] || INST.p25, f = hzM(m + (I.up || 0)), out = AC.createGain(), gain = g0 * I.g, oscs = I.ch ? [-I.ch, I.ch] : [0];
-    var wow = (song.wow || 0), vib = v.vib != null ? v.vib : I.vib || 0;
-    oscs.forEach(function (cents) {
+    var I = INST[ins] || INST.p25, f = hzM(m + (I.up || 0)), env = AC.createGain(), gain = g0 * I.g, cents = I.ch ? [-I.ch, I.ch] : [0], end = t + len + (I.r || 0) + (I.pl || 0) + .1;
+    var out = env; if (I.lp) { var lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = Math.min(I.lp, f * 7 + 600); lp.Q.value = .4; env.connect(lp); out = lp; }
+    cents.forEach(function (c) {
       var o = AC.createOscillator(); if (typeof I.w === 'number') o.setPeriodicWave(pulse(I.w)); else o.type = I.w;
-      o.frequency.value = f; o.detune.value = cents + (wow ? (Math.random() - .5) * wow : 0);
-      if (vib || wow) { var lf = AC.createOscillator(), lg = AC.createGain(); lf.frequency.value = vib ? 5.2 : .7; lg.gain.value = vib || wow * .8; lf.connect(lg); lg.connect(o.detune); lf.start(t); lf.stop(t + len + 1); }
-      o.connect(out); o.start(t); o.stop(t + len + (I.r || 0) + (I.pl || 0) + .05);
+      o.frequency.value = f; o.detune.value = c; o.connect(env); o.start(t); o.stop(end);
+      var vib = v.vib != null ? v.vib : I.vib; if (vib && len > .35) {   // vibrato that only arrives once the note has been held a moment
+        var lf = AC.createOscillator(), lg = AC.createGain(); lf.frequency.value = 5.3; lg.gain.setValueAtTime(0, t); lg.gain.setValueAtTime(0, t + .22); lg.gain.linearRampToValueAtTime(vib, t + .5);
+        lf.connect(lg); lg.connect(o.detune); lf.start(t); lf.stop(end);
+      }
     });
-    var gg = out.gain; gg.setValueAtTime(0, t); gg.linearRampToValueAtTime(gain / oscs.length, t + I.a);
-    if (I.pl) gg.exponentialRampToValueAtTime(.0005, t + I.a + I.pl * (v.ring || 1) * Math.max(.6, Math.min(2.4, len * 2)));
-    else { gg.setValueAtTime(gain / oscs.length * I.s, t + Math.max(I.a, len * .5)); gg.linearRampToValueAtTime(0, t + len + I.r); }
-    out.connect(master); if (v.echo && song.echo) { var se = AC.createGain(); se.gain.value = v.echo; out.connect(se); se.connect(dly); }
+    if (I.sparkle) { var o2 = AC.createOscillator(), g2 = AC.createGain(); o2.setPeriodicWave(pulse(.125)); o2.frequency.value = f * 2; g2.gain.setValueAtTime(0, t); g2.gain.linearRampToValueAtTime(gain * I.sparkle, t + .003); g2.gain.exponentialRampToValueAtTime(.0001, t + .25); o2.connect(g2); g2.connect(env); o2.start(t); o2.stop(t + .3); }
+    var pk = gain / cents.length, gg = env.gain; gg.setValueAtTime(0, t); gg.linearRampToValueAtTime(pk, t + I.a);
+    if (I.pl) gg.exponentialRampToValueAtTime(.0001, t + I.a + I.pl * Math.max(.7, Math.min(2.2, len * 2)));
+    else { gg.setTargetAtTime(pk * I.s, t + I.a, .12); gg.setValueAtTime(pk * I.s, t + Math.max(I.a + .01, len)); gg.linearRampToValueAtTime(0, t + len + I.r); }
+    out.connect(bus); var rs = AC.createGain(); rs.gain.value = v.room != null ? v.room : .6; out.connect(rs); rs.connect(revIn);
+    if (v.echo && song.echo) { var se = AC.createGain(); se.gain.value = v.echo * .8; out.connect(se); se.connect(dly); }
   }
   function drum(k, t, g) {
     if (!k || k === '.' || k === '-') return;
-    g = g || 1;
-    if (k === 'k') { var o = AC.createOscillator(), og = AC.createGain(); o.frequency.setValueAtTime(130, t); o.frequency.exponentialRampToValueAtTime(38, t + .13); og.gain.setValueAtTime(.95 * g, t); og.gain.exponentialRampToValueAtTime(.001, t + .16); o.connect(og); og.connect(master); o.start(t); o.stop(t + .18); return; }
-    var P = { s: [1800, .5, .12, 'highpass'], h: [7500, .2, .035, 'highpass'], o: [6000, .2, .18, 'highpass'], c: [3200, .38, .012, 'bandpass'], r: [1200, .35, .03, 'bandpass'], t: [400, .5, .09, 'lowpass'] }[k]; if (!P) return;
-    var s = AC.createBufferSource(), fl = AC.createBiquadFilter(), g2 = AC.createGain(); s.buffer = noiseBuf; s.playbackRate.value = k === 'c' ? 2.5 : 1; fl.type = P[3]; fl.frequency.value = P[0]; if (P[3] === 'bandpass') fl.Q.value = 6;
-    g2.gain.setValueAtTime(P[1] * g, t); g2.gain.exponentialRampToValueAtTime(.001, t + P[2]); s.connect(fl); fl.connect(g2); g2.connect(master);
-    if (k === 'c' && song.echo) { var se = AC.createGain(); se.gain.value = .5; g2.connect(se); se.connect(dly); }   // Björk's clicks, echoing
+    g = (g || 1) * .8;
+    if (k === 'k') { var o = AC.createOscillator(), og = AC.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(42, t + .12); og.gain.setValueAtTime(.9 * g, t); og.gain.exponentialRampToValueAtTime(.001, t + .22); o.connect(og); og.connect(bus); o.start(t); o.stop(t + .25); return; }
+    if (k === 's') { var b2 = AC.createOscillator(), bg = AC.createGain(); b2.type = 'triangle'; b2.frequency.setValueAtTime(190, t); b2.frequency.exponentialRampToValueAtTime(120, t + .08); bg.gain.setValueAtTime(.35 * g, t); bg.gain.exponentialRampToValueAtTime(.001, t + .1); b2.connect(bg); bg.connect(bus); b2.start(t); b2.stop(t + .12); }
+    var P = { s: [2400, .38, .14, 'bandpass', 1.2], h: [8000, .1, .03, 'highpass', .7], o: [7000, .1, .16, 'highpass', .7], c: [3600, .22, .014, 'bandpass', 8], r: [1600, .22, .03, 'bandpass', 5], t: [300, .5, .1, 'lowpass', 1] }[k]; if (!P) return;
+    var s = AC.createBufferSource(), fl = AC.createBiquadFilter(), g3 = AC.createGain(); s.buffer = noiseBuf; s.playbackRate.value = k === 'c' ? 2.5 : 1; fl.type = P[3]; fl.frequency.value = P[0]; fl.Q.value = P[4];
+    g3.gain.setValueAtTime(P[1] * g, t); g3.gain.exponentialRampToValueAtTime(.001, t + P[2]); s.connect(fl); fl.connect(g3); g3.connect(bus);
+    if (k === 'c' || k === 'r') { var se = AC.createGain(); se.gain.value = .5; g3.connect(se); se.connect(revIn); if (song.echo) se.connect(dly); }   // Björk's clicks, in a room
     s.start(t); s.stop(t + P[2] + .02);
   }
 
   /* ---------- turning a chart into events ---------- */
   function hold(arr, i) { var n = 1; while (arr[(i + n) % arr.length] === '-' && n < 48) n++; return n; }
+  function nearestPc(n, pcs) { var best = n, bd = 99; for (var d = -6; d <= 6; d++) { var pc = (((n + d) % 12) + 12) % 12; if (pcs.indexOf(pc) >= 0 && (Math.abs(d) < bd || (Math.abs(d) === bd && d < 0))) { bd = Math.abs(d); best = n + d; } } return best; }
   function compile(S) {
-    var M = S.m || 16, CH = toks(S.chords).map(chord), bars = CH.length || 1, L = bars * M, V = [];
+    var M = S.m || 16, CH = toks(S.chords).map(chord).filter(Boolean), bars = CH.length || 1, L = bars * M, V = [], pool = [];
+    CH.forEach(function (c) { c.pcs.forEach(function (pc) { if (pool.indexOf(pc) < 0) pool.push(pc); }); });
+    var beat = M === 12 || M === 16 || M === 20 ? 4 : 3;
     (S.v || []).forEach(function (v) {
-      var ev = new Array(L), k, i;
-      if (v.mel) {   // a written melody, its own length, looping
+      var ev = new Array(L), i;
+      if (v.mel) {   // the written melody, checked against its harmony: on strong beats it lands on a chord tone, and nothing strays outside the song's notes
         var mt = toks(v.mel); ev = new Array(mt.length);
-        for (i = 0; i < mt.length; i++) if (mt[i] !== '.' && mt[i] !== '-') { var mm = midi(mt[i]); if (mm != null) ev[i] = { n: [mm + (v.oct || 0) * 12], d: hold(mt, i) }; }
-      } else if (v.arp) {   // chord tones in a shape: digits index the chord, past the top they climb an octave
-        var pt = toks(v.arp);
-        for (i = 0; i < L; i++) { var ch = CH[Math.floor(i / M)], tk = pt[i % pt.length]; if (!ch || tk === '.' || tk === '-') continue; var tn = tones(ch, v.o || 4), ix = +tk; if (isNaN(ix)) continue; ev[i] = { n: [tn[ix % tn.length] + 12 * Math.floor(ix / tn.length)], d: hold(pt, i % pt.length) }; }
-      } else if (v.pad) {   // the whole chord, struck on the pattern's x
-        var pp = toks(v.pad);
-        for (i = 0; i < L; i++) { var c2 = CH[Math.floor(i / M)], t2 = pp[i % pp.length]; if (!c2 || t2 !== 'x') continue; var dd = hold(pp, i % pp.length); ev[i] = { n: tones(c2, v.o || 3).slice(0, v.max || 4), d: Math.min(dd, M - i % M) }; }
-      } else if (v.bass) {   // R root, 3 5 7 chord tones, 8 octave, b the slash bass
+        for (i = 0; i < mt.length; i++) if (mt[i] !== '.' && mt[i] !== '-') {
+          var mm = midi(mt[i]); if (mm == null) continue; var d = hold(mt, i), ch = CH[Math.floor(i / M) % bars];
+          if (ch && i % beat === 0 && d >= 2 && ch.pcs.indexOf(((mm % 12) + 12) % 12) < 0) mm = nearestPc(mm, ch.pcs);
+          else if (pool.indexOf(((mm % 12) + 12) % 12) < 0) mm = nearestPc(mm, pool);
+          ev[i] = { n: [mm + (v.oct || 0) * 12], d: d };
+        }
+      } else if (v.arp || v.pad) {
+        var pt = toks(v.arp || v.pad), prev = null, vo = [];
+        for (var b = 0; b < bars; b++) { prev = voice(CH[b], ((v.o || 4) + 1) * 12 + 2, prev, v.max || (v.pad ? 4 : 5)); vo.push(prev); }
+        for (i = 0; i < L; i++) {
+          var bi = Math.floor(i / M), tk = pt[i % pt.length], tn = vo[bi]; if (!tn || tk === '.' || tk === '-') continue;
+          if (v.pad) { if (tk !== 'x') continue; ev[i] = { n: tn, d: Math.min(hold(pt, i % pt.length), M - i % M) }; }
+          else { var ix = +tk; if (isNaN(ix)) continue; ev[i] = { n: [tn[ix % tn.length] + 12 * Math.floor(ix / tn.length)], d: hold(pt, i % pt.length) }; }
+        }
+      } else if (v.bass) {   // R root, 3 5 7 chord tones, 8 octave
         var bp = toks(v.bass);
-        for (i = 0; i < L; i++) { var c3 = CH[Math.floor(i / M)], t3 = bp[i % bp.length]; if (!c3 || t3 === '.' || t3 === '-') continue; var r = ((v.o || 2) + 1) * 12 + c3.root, nn = { R: r, b: ((v.o || 2) + 1) * 12 + c3.bass, '3': r + c3.iv[1], '5': r + (c3.iv[2] || 7), '7': r + (c3.iv[3] || 10), '8': r + 12 }[t3]; if (nn == null) continue; ev[i] = { n: [nn], d: hold(bp, i % bp.length) }; }
+        for (i = 0; i < L; i++) { var c3 = CH[Math.floor(i / M)], t3 = bp[i % bp.length]; if (!c3 || t3 === '.' || t3 === '-') continue; var r = ((v.o || 2) + 1) * 12 + c3.root, nn = { R: r, b: r, '3': r + c3.iv[1], '5': r + (c3.iv[2] || 7), '7': r + (c3.iv[3] || 10), '8': r + 12 }[t3]; if (nn == null) continue; ev[i] = { n: [nn], d: hold(bp, i % bp.length) }; }
       } else if (v.dr) { var dp = toks(v.dr); ev = dp.map(function (x) { return x === '.' ? null : { k: x }; }); }
       V.push({ v: v, ev: ev });
     });
-    return { S: S, M: M, L: L, V: V };
+    return { S: S, M: M, L: L, V: V, hasDr: V.some(function (x) { return x.v.dr; }) };
   }
   var LAYER = { lead: 0, harm: 1, drum: 2, bass: 3 };
-  function tick() {
-    if (!song || !AC) return;
-    var S = song, sd = 60 / S.bpm / 4;
-    while (nextT < AC.currentTime + .18) {
-      var swing = (step % 2 === 1 && S.sw) ? S.sw * sd : 0;
-      song.C.V.forEach(function (vv) {
+  function tick(until) {
+    if (!song || !AC) return; if (until == null) until = AC.currentTime + .2;
+    var S = song, sd = 60 / S.bpm / 4, beat = S.m === 12 ? 4 : 4;
+    while (nextT < until) {
+      var swing = (step % 2 === 1 && S.sw) ? S.sw * sd : 0, inBar = step % S.C.M;
+      S.C.V.forEach(function (vv) {
         var v = vv.v, lay = LAYER[v.l || (v.mel ? 'lead' : v.dr ? 'drum' : v.bass ? 'bass' : 'harm')] || 0;
         if (thinN >= 1 && lay === 1) return; if (thinN >= 2 && lay === 2) return; if (thinN >= 3 && lay === 3) return;
-        if (v.from && song.loops < v.from) return;   // a voice that only joins on the second time round
-        var e = vv.ev[step % vv.ev.length]; if (!e) return;
-        if (e.k) { drum(e.k, nextT + swing, v.g); return; }
-        var len = e.d * sd * (v.leg || .95), g = (v.g || 1) * (v.acc && step % song.C.M === 0 ? 1.25 : 1);
-        e.n.forEach(function (m) { note(m, nextT + swing, len, v.i || 'p25', g / Math.sqrt(e.n.length), v); });
+        if (v.from && S.loops < v.from) return;
+        var e = vv.ev[step % vv.ev.length], ph = (S.loops || 0) % 4, last = S.C.L - (step % S.C.L);   // the form: A, A with a lifted echo, A with a fill, then a sparse breath
+        if (ph === 2 && v.dr && last <= 4 && lay === 2 && S.C.hasDr) { drum(last % 2 ? 's' : 't', nextT + swing, (v.g || 1) * (.6 + (4 - last) * .12)); return; }
+        if (!e) return;
+        if (e.k) { if (ph === 3 && e.k !== 'k' && e.k !== 'c') return; drum(e.k, nextT + swing, (v.g || 1) * (inBar === 0 ? 1.1 : 1)); return; }
+        if (ph === 3 && v.mel && inBar % beat !== 0 && e.d < 4) return;
+        if (ph === 3 && v.arp && inBar % 2) return;
+        var len = e.d * sd * (v.leg || .92), acc = inBar === 0 ? 1.15 : inBar % beat === 0 ? 1 : .86, g = (v.g || 1) * acc * (.94 + Math.random() * .12);
+        var hum = v.mel ? (Math.random() - .5) * .008 : 0;   // a breath of human timing in the melody
+        e.n.forEach(function (m) { note(m, nextT + swing + hum, len, v.i || 'p25', g / Math.sqrt(e.n.length), v); });
+        if (ph === 1 && v.mel && !S.amb) note(e.n[0] + 12, nextT + swing + hum + .012, Math.min(len, 1.2), 'glass', g * .22, { room: .9, echo: .5 });
       });
       step++; nextT += sd;
-      if (step % song.C.L === 0) song.loops = (song.loops || 0) + 1;
+      if (step % S.C.L === 0) S.loops = (S.loops || 0) + 1;
     }
   }
 
@@ -277,6 +328,9 @@
     ending: { name: 'It Was Enough', bpm: 54, m: 12, echo: [8, .6, .55], wow: 5, chords: 'Gmaj7 Cmaj7#11',
       v: [{ pad: 'x - - - - - - - - - - -', o: 3, i: 'pad', g: .55 }, { mel: 'B5 - - - - - - - - - - - | . . . . . . . . . . . .', i: 'glass', g: .6, echo: .9 }] }
   };
+  // loudness, measured song by song so nothing jumps out or disappears when the music changes
+  var VOL = {"title":1.0,"plaza":1.31,"lastweek":1.2,"commons":0.81,"halflight":0.82,"gardens":0.87,"undercroft":0.86,"bastion":0.56,"quiet":2.6,"terminal":0.81,"line":0.84,"patchwork":1.01,"upper":0.8,"cold":0.98,"concourse":0.78,"infirmary":0.59,"margin":0.66,"stacks":0.98,"ring0":0.87,"waterworks":0.71,"registry":0.92,"observatory":2.13,"deep":0.6,"anchor":0.6,"unalloc":2.28,"tether":0.62,"upstream":0.77,"successor":0.67,"firmware":0.54,"rack":0.59,"console":2.6,"index":1.26,"deadletter":0.7,"renderfarm":0.86,"coldboot":2.6,"sprawl":0.83,"battle":0.62,"battle2":0.91,"boss":0.53,"corvin":0.85,"void":1.45,"eol":0.53,"interlude":0.7,"chorus":0.66,"farewell":1.16,"letter":1.98,"bench":1.32,"ending":2.6};
+  Object.keys(VOL).forEach(function (k) { if (SONGS[k]) SONGS[k].vol = VOL[k]; });
   Object.keys(SONGS).forEach(function (k) { SONGS[k].C = compile(SONGS[k]); });
 
   // where each district's music lives
@@ -289,18 +343,39 @@
     if (!enabled || !SONGS[name]) { if (!enabled) stop(); return; }
     if (cur === name) return;
     if (!ctx()) return; if (AC.state === 'suspended') AC.resume();
-    cur = name; song = SONGS[name]; if (window.MeridianMusic.onplay) window.MeridianMusic.onplay(name); song.loops = 0; step = 0; nextT = AC.currentTime + .12;
+    var now = AC.currentTime, old = bus;   // crossfade: the old song fades under the new one instead of stopping dead
+    if (old) { old.gain.cancelScheduledValues(now); old.gain.setValueAtTime(old.gain.value, now); old.gain.linearRampToValueAtTime(0, now + .9); setTimeout(function () { try { old.disconnect(); } catch (e) {} }, 1600); }
+    bus = AC.createGain(); bus.gain.setValueAtTime(0, now); bus.gain.linearRampToValueAtTime(SONGS[name].vol || 1, now + .7); bus.connect(master);
+    cur = name; song = SONGS[name]; if (window.MeridianMusic.onplay) window.MeridianMusic.onplay(name); song.loops = 0; step = 0; nextT = now + .1;
     var sd = 60 / song.bpm / 4, E = song.echo || [3, 0, 0];
-    dly.delayTime.setValueAtTime(Math.min(1.9, E[0] * sd), AC.currentTime); fbk.gain.setValueAtTime(E[1], AC.currentTime); wet.gain.setValueAtTime(E[2], AC.currentTime);
-    if (!timer) timer = setInterval(tick, 40);
+    dly.delayTime.setValueAtTime(Math.min(1.9, E[0] * sd), now); fbk.gain.setValueAtTime(Math.min(.5, E[1]), now); wet.gain.setValueAtTime(E[2] * .8, now);
+    if (!timer) timer = setInterval(function () { tick(); }, 40);
   }
-  function stop() { cur = null; song = null; if (timer) { clearInterval(timer); timer = null; } }
+  function stop() {
+    cur = null; song = null; if (timer) { clearInterval(timer); timer = null; }
+    if (bus && AC) { var b = bus, now = AC.currentTime; b.gain.cancelScheduledValues(now); b.gain.setValueAtTime(b.gain.value, now); b.gain.linearRampToValueAtTime(0, now + .5); setTimeout(function () { try { b.disconnect(); } catch (e) {} }, 900); bus = null; }
+  }
+  // render a song to audio offline (for listening outside the game, and for tests)
+  function render(name, sec) {
+    var keep = [AC, an, master, comp, rev, revIn, dly, fbk, wet, bus, cur, song, step, nextT, timer], OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    var off = new OAC(2, Math.floor(44100 * sec), 44100); timer = null; ctx(off);
+    bus = AC.createGain(); bus.gain.value = SONGS[name].vol || 1; bus.connect(master);
+    cur = name; song = SONGS[name]; song.loops = 0; step = 0; nextT = .05;
+    var sd = 60 / song.bpm / 4, E = song.echo || [3, 0, 0]; dly.delayTime.value = Math.min(1.9, E[0] * sd); fbk.gain.value = Math.min(.5, E[1]); wet.gain.value = E[2] * .8;
+    tick(sec - .6);
+    return off.startRendering().then(function (buf) {
+      AC = keep[0]; an = keep[1]; master = keep[2]; comp = keep[3]; rev = keep[4]; revIn = keep[5]; dly = keep[6]; fbk = keep[7]; wet = keep[8]; bus = keep[9]; cur = keep[10]; song = keep[11]; step = keep[12]; nextT = keep[13]; timer = keep[14];
+      return buf;
+    });
+  }
   window.MeridianMusic = {
+    render: render,
     play: play, stop: stop, tracks: Object.keys(SONGS), songs: SONGS, now: function () { return cur; },
     forArea: function (id) { return AREA_SONG[id] || 'plaza'; },
-    volume: function (v) { vol = v; if (master) master.gain.value = vol * .085; },
+    volume: function (v) { vol = v; if (master) master.gain.value = vol * .5; },
     thin: function (n) { thinN = n; },
-    level: function () { if (!an) return 0; var d = new Float32Array(an.fftSize); an.getFloatTimeDomainData(d); var s2 = 0; for (var i = 0; i < d.length; i++) s2 += d[i] * d[i]; return Math.sqrt(s2 / d.length); },   // for tests: is anything sounding
+    level: function () { if (!an) return 0; var d = new Float32Array(an.fftSize); an.getFloatTimeDomainData(d); var s2 = 0, pk = 0; for (var i = 0; i < d.length; i++) { s2 += d[i] * d[i]; pk = Math.max(pk, Math.abs(d[i])); } return Math.sqrt(s2 / d.length); },
+    peak: function () { if (!an) return 0; var d = new Float32Array(an.fftSize); an.getFloatTimeDomainData(d); var pk = 0; for (var i = 0; i < d.length; i++) pk = Math.max(pk, Math.abs(d[i])); return pk; },
     enable: function (on) { enabled = !!on; if (!on) stop(); }
   };
 })();

@@ -71,7 +71,7 @@
       { say: ['', ['Tally is sitting on the platform with his suitcase open across his knees.']] },
       { say: ['Tally', ['I want to show you something. Nobody’s seen it. I packed it the first night.']] },
       { say: ['', ['Inside there’s a small coat with a hood, a hair tie, and a crayon drawing of a very round tree. None of it is his.']] },
-      { say: ['Tally', ['It was never for me. It was for when she came back. In case she was cold.', 'Four hundred days I told everyone I was waiting for the Lift. Then it came down and she wasn’t on it, and I realised I never cared about the Lift.']] },
+      { say: ['Tally', ['It was never for me. It was for when she came back.', 'In case she was cold.']] },
       { choose: ['Tally', ['Was I a fool?'], [
         { label: 'No. You were her father.', then: [{ say: ['Vee', ['No. You were her dad. Every day, on that platform.']] }] },
         { label: 'A little. So was I.', then: [{ say: ['Vee', ['A bit. I spent a year fixing a fountain so a little girl had something to look at. We’re the same kind of fool.']] }, { say: ['Tally', ['…Ha. Yes. Good.']] }] }]] },
@@ -88,7 +88,7 @@
     var f = G.f, st = stage(f); met(G, 'gus');
     if (st <= 1) return G.say('Gus', ['Orders for spring! Rye, seeded, the little lemon ones Wren likes.', 'People keep telling me the end is coming. Kid, I’ve heard “the end is coming” every winter since the sky went grey. It’s a weather report.', 'You want a loaf? You look like a man who forgets to eat.']);
     if (st <= 3) return G.say('Gus', ['Hardware end of life. I heard. My oven’s at end of life too. Has been since year three. Still bakes.', 'Put your name down for spring. Go on. Humour an old man.'], [{ label: 'Put my name down', fn: function () { f.gusOrder = 1; G.say('Gus', ['Vee. One rye. Spring.', 'There. Now you have to come back.']); } }, { label: 'Not today', fn: null }]);
-    return G.say('Gus', ['Busy day. Tuesday orders.'], [{ label: 'Gus, there is no Tuesday.', fn: function () { G.say('Gus', ['I know, son.', 'I’ve known since year three, when the first street went grey and nobody fixed it.', 'Writing someone down for spring is how I say see you soon. I’m not going to stop saying it now.', f.gusOrder ? 'Your rye’s ready, by the way. Spring came early.' : 'Here. Take one anyway. Nobody pays at the end.']); f.gusBread = 1; } }, { label: 'What’s the order?', fn: function () { G.say('Gus', ['Everybody. Everybody’s ordered. I put the whole Registry down for one loaf each.', 'Two million loaves. I’ll manage maybe three hundred. Still a good Tuesday.']); } }]);
+    return G.say('Gus', ['Busy day. Tuesday orders.'], [{ label: 'Gus, there is no Tuesday.', fn: function () { G.say('Gus', ['I know, son.', 'I’ve known since year three, when the first street went grey and nobody fixed it.', f.gusOrder ? 'Your rye’s ready, by the way. Spring came early.' : 'Here. Take one anyway. Nobody pays at the end.']); f.gusBread = 1; } }, { label: 'What’s the order?', fn: function () { G.say('Gus', ['Everybody. Everybody’s ordered. I put the whole Registry down for one loaf each.', 'Two million loaves. I’ll manage maybe three hundred. Still a good Tuesday.']); } }]);
   };
   // Marguerite has written to the Board every day since the Lift, demanding it be undone. None of the letters were delivered.
   place('halflight', 'marguerite', 'Marguerite', { hair: 'long', body: 'dress', skin: '#e8c8a8', top: '#3a3a44', gray: 1 }, 5, -2);
@@ -164,7 +164,7 @@
       { walk: 'he', toVee: 1, face: 'void' },
       { say: ['Hester', ['You’re the one who frees things. Don’t look away from me, I’m too old for that.', 'Free my memories. All of them. Give the space to Arlo. He can have the whole eighty-one years’ worth. He only needs a little of it to be a boy again.']] },
       { say: ['Void', ['You would forget him.']] },
-      { say: ['Hester', ['Yes. And he’d remember me. That’s the right way round. Grandmothers go first.']] },
+      { say: ['Hester', ['Yes. And he’d remember me. Grandmothers go first.']] },
       { face: 'vee', who: 'void' },
       { say: ['Void', ['Vee. I can do this and sleep fine. Can you? Because I won’t unless you can.']] },
       { choose: ['Void', ['Tell me.'], [
@@ -198,7 +198,7 @@
       { walk: 'pl', toVee: 1, face: 'vee' },
       { say: ['Pell', ['Nobody ordered this. The Board doesn’t exist anymore, technically. We came down anyway.', 'We’ll stand at the doors while the districts close. No looting, no stampedes. Someone ought to.']] },
       { say: ['Vee', ['You don’t believe in any of it. Not the Lift. Not the seed. Not the city.']] },
-      { say: ['Pell', ['I believe in doing a job properly. It’s about all they left in me when they fitted the armour.', 'Your copy thinks it’s a mercy. The baker thinks it isn’t happening. The man at the Terminal thinks a train’s coming.', 'Me, I think it’s a job. And nobody should have to do it alone.']] },
+      { say: ['Pell', ['I believe in doing a job properly. It’s about all they left in me when they fitted the armour.', 'Me, I think it’s a job. And nobody should have to do it alone.']] },
       { say: ['Pell', ['Don’t tell the others I said that. They think we’re just following procedure.']] },
       { leave: 'pl' }
     ]);
@@ -212,7 +212,7 @@
     G.scene([{ music: 'interlude' }, 
       { actor: 'cv', hero: WD.heroes && WD.heroes.corvin, name: 'Corvin Vane', at: [2, 1], dir: 'left' },
       { say: ['', ['Corvin Vane is sitting on the right side of the bench, in a suit two days unwashed.']] },
-      { say: ['Corvin Vane', ['I won’t apologise for the numbers. Forty thousand is more than nothing. I’d write the same list again.', 'What I’d do differently is come down here first. Sit on this bench. Meet a few of the names.', 'I did it on a spreadsheet so I wouldn’t have to look at anyone. That’s the part I’m sorry for.']] },
+      { say: ['Corvin Vane', ['I won’t apologise for the numbers. Forty thousand is more than nothing. I’d write the same list again.', 'What I’d do differently is come down here first. Sit on this bench. Meet a few of the names.', 'I did it on a spreadsheet. I never had to look at anyone.']] },
       { choose: ['Corvin Vane', ['I don’t expect you to forgive me.'], [
         { label: 'I don’t.', then: [{ say: ['Vee', ['I don’t.']] }, { say: ['Corvin Vane', ['Fair. I’ll sit here anyway, if nobody minds.']] }] },
         { label: 'Sit, then.', then: [{ say: ['Vee', ['Sit, then. That’s what the bench is for.']] }, { say: ['Corvin Vane', ['…It’s very uncomfortable.']] }, { say: ['Vee', ['You get used to it.']] }] }]] },
