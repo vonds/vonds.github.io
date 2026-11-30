@@ -1727,7 +1727,7 @@
     }
     // easy to read in grayscale: exits get a pulsing arrow, and anything worth pressing A on gets a small glint
     /* ---------- the current objective, and the way there ---------- */
-    var OBJ = { t: 0, o: null, hop: null };
+    var OBJ = { t: 0, o: null, d: null, goal: null, hop: null };
     function areaGraph() {
       if (areaGraph.g) return areaGraph.g; var g = {};
       Object.keys(WD.areas).forEach(function (id) { var a = WD.areas[id], n = g[id] = {}; Object.keys(a.exits || {}).forEach(function (k) { n[a.exits[k][0]] = 1; }); Object.keys(a.gates || {}).forEach(function (k) { var gt = a.gates[k]; if (gt && gt.to) n[gt.to[0]] = 1; }); });
@@ -1740,36 +1740,56 @@
     }
     function objTick(now) {
       if (!WD.objective || now - OBJ.t < 700) return; OBJ.t = now;
-      var o = WD.objective(G); OBJ.o = o; OBJ.hop = o && o.area ? hopToward(o.area) : null;
+      var o = WD.objective(G); OBJ.o = o; OBJ.d = WD.objectiveDetail ? WD.objectiveDetail(G, o) : null;
+      var goal = OBJ.d && OBJ.d.area ? OBJ.d.area : o && o.area; OBJ.goal = goal; OBJ.hop = goal ? hopToward(goal) : null; MARKS.t = -1e9;
       if (!objEl) { objEl = document.createElement('div'); objEl.className = 'ff4w rpg-obj'; root.querySelector('.rpg-scr').appendChild(objEl); }
       var hopName = OBJ.hop && WD.areas[OBJ.hop] ? WD.areas[OBJ.hop].name : '';
-      objEl.innerHTML = o ? '<b>NEXT</b> ' + o.text + (o.area && o.area === AREA.id ? ' <i>You’re here.</i>' : hopName ? ' <i>Way: ' + hopName + '</i>' : '') : '';
+      var d = OBJ.d, dHere = d && d.area === AREA.id, dName = d && d.area && d.area !== (o && o.area) && WD.areas[d.area] ? WD.areas[d.area].name : '';
+      objEl.innerHTML = o ? '<b>NEXT</b> ' + o.text + (dHere ? ' <i class="here">\u25b6 ' + d.text + '</i>' : d && dName ? ' <i class="here">\u25b6 ' + d.text + '</i>' + (hopName ? '<i>Way: ' + hopName + '</i>' : '') : o.area && o.area === AREA.id ? ' <i>You’re here.</i>' : hopName ? ' <i>Way: ' + hopName + '</i>' : '') : '';
     }
     var objEl = null;
     /* ---------- story marks: who has something new to say, and which door the story is behind ---------- */
     function newsFor(id) { var L = WD.news && WD.news[id]; if (!L) return false; for (var i = 0; i < L.length; i++) { try { if (L[i](G)) return true; } catch (e) {} } return false; }
     function doorOf(kind) { var b = (AREA.blds || []).filter(function (b2) { return b2.kind === kind && b2.door != null; })[0]; return b ? [b.x + b.door, b.doorTop ? b.y : b.y + b.h - 1] : null; }
+    function detailPos() {   // where, in this district, the current step of the story is: a person, a door, a tile, the wagon, or the nearest ground that will set it off
+      var d = OBJ.d; if (!d || d.area !== AREA.id) return null;
+      if (d.npc) { var n = visNpcs().filter(function (q) { return q.id === d.npc; })[0]; return n ? [n.x, n.y, n] : null; }
+      if (d.door) { var b = (AREA.blds || []).filter(function (b2) { return b2.kind === d.door && b2.door != null && (!d.sign || b2.sign === d.sign); })[0]; return b ? [b.x + b.door, b.doorTop ? b.y : b.y + b.h - 1] : null; }
+      if (d.at) return d.at;
+      if (d.wagon) { var w = wagonAt(); return w ? [w[0], w[1]] : null; }
+      if (d.zone) {
+        if (d.zone(me.x, me.y)) return null;
+        var best = null, bd = 1e9;
+        for (var y = 1; y < MAP.length - 1; y++) for (var x = 1; x < MAP[0].length - 1; x++) {
+          if (!d.zone(x, y) || 'TX~pdsocFlGMr'.indexOf(MAP[y][x]) >= 0) continue; var dd = Math.abs(x - me.x) + Math.abs(y - me.y); if (dd < bd) { bd = dd; best = [x, y]; }
+        }
+        return best;
+      }
+      return null;
+    }
     var MARKS = { t: -1e9, area: null, list: [] };
     function storyMarks(now) {
       if (MARKS.area === AREA.id && now - MARKS.t < 400) return MARKS.list;
-      var out = [], at = {}, here = !!(OBJ.o && OBJ.o.area === AREA.id);
+      var out = [], at = {};
       function add(x, y, kind, goal, n) { var k = x + ',' + y; if (at[k]) { if (goal) at[k].goal = 1; return; } at[k] = { x: x, y: y, kind: kind, goal: !!goal, n: n }; out.push(at[k]); }
       if (AREA.id !== 'sprawl') {
         visNpcs().forEach(function (n) { if (n.look === 'drone' || n.boss) return; if (newsFor(n.id) || (COMP[n.id] && !inParty(n.id))) add(n.x, n.y, 'npc', false, n); });
-        (WD.storyTargets || []).forEach(function (t) {
-          if (t.area !== AREA.id) return; try { if (!t.when(F, G)) return; } catch (e) { return; }
-          if (t.npc) { var n = visNpcs().filter(function (q) { return q.id === t.npc; })[0]; if (n) add(n.x, n.y, 'npc', here, n); }
-          else { var p = t.door ? doorOf(t.door) : t.at; if (p) add(p[0], p[1], 'place', here); }
-        });
-        (WD.anchors || []).forEach(function (a) { if (save.lit[a.id]) return; var p = doorOf(a.id); if (p) add(p[0], p[1], 'place', here); });
-        var w = wagonAt(); if (w && !isLit('wagon') && AREA.id === 'gardens') add(w[0], w[1], 'place', here);
+        var p = detailPos(); if (p) add(p[0], p[1], p[2] ? 'npc' : 'place', true, p[2]);
       }
       MARKS = { t: now, area: AREA.id, list: out }; return out;
     }
     function drawStoryMarks(t) {
       if (talking || SCENE) return;
+      var under = false, ob = objEl && objEl.classList.contains('on') ? objEl.getBoundingClientRect() : null, cr = ob && cv.getBoundingClientRect();
       storyMarks(t * 1000).forEach(function (m) {
         var px = (m.n && m.n.px != null ? m.n.px : m.x * TS) + 8 - cam.x, py = (m.n && m.n.py != null ? m.n.py : m.y * TS) - cam.y, bob = Math.round(Math.sin(t * 4 + m.x) * 1.5);
+        if (m.goal && ob && cr.width) { var sx = cr.left + px / W * cr.width, sy = cr.top + (py - 13) / H * cr.height; if (sx > ob.left - 6 && sx < ob.right + 6 && sy > ob.top - 6 && sy < ob.bottom + 10) under = true; }
+        if (m.goal && (px < 6 || px > W - 6 || py < 18 || py > H - 4)) {   // off screen: an arrow at the edge, pointing the way
+          var ex = Math.max(8, Math.min(W - 8, px)), ey = Math.max(20, Math.min(H - 8, py)), ang = Math.atan2(py - ey, px - ex) || (py < 18 ? -Math.PI / 2 : 0), pul = .55 + .45 * Math.sin(t * 6);
+          cx.save(); cx.translate(Math.round(ex), Math.round(ey)); cx.rotate(ang); cx.fillStyle = '#000'; cx.beginPath(); cx.moveTo(6, 0); cx.lineTo(-4, -6); cx.lineTo(-4, 6); cx.closePath(); cx.fill();
+          cx.fillStyle = 'rgba(255,255,255,' + pul + ')'; cx.beginPath(); cx.moveTo(4, 0); cx.lineTo(-3, -4); cx.lineTo(-3, 4); cx.closePath(); cx.fill(); cx.restore();
+          return;
+        }
         if (px < -8 || px > W + 8 || py < -16 || py > H + 16) return;
         var X = Math.round(px), Y = Math.round(py - 13 + bob);
         if (m.goal) {   // where the story is waiting: a bouncing arrow, like the one over the exits
@@ -1781,6 +1801,7 @@
         cx.fillStyle = '#000'; cx.fillRect(X - 4, Y - 6, 9, 10); cx.fillStyle = '#f4f4f8'; cx.fillRect(X - 3, Y - 5, 7, 8); cx.fillRect(X - 1, Y + 3, 2, 1);
         cx.fillStyle = '#000'; cx.fillRect(X, Y - 4, 1, 4); cx.fillRect(X, Y + 1, 1, 1);
       });
+      if (objEl) objEl.classList.toggle('see', under);   // the box steps aside, see-through, when the thing it points at is under it
     }
     /* ---------- the radar: this district at a glance, top right ---------- */
     var RADAR = { id: null, img: null };
