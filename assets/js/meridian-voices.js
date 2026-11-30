@@ -9,7 +9,7 @@
       [4, ['People keep turning up at the fountain. I don’t know what to do with them.', 'I’ve started saying good morning. Mara used to say good morning to everyone. I always thought it was a waste of time.', 'Corvin won’t leave it there, Vee. Something else is coming.']],
       [5, ['Your copy came through the Plaza at three this morning. He stood by the fountain for exactly one throw of the water, eleven seconds. Then he left.', 'He didn’t free anything. I checked every bench.']],
       [6, ['There’s a knight standing at the north gate. She hasn’t moved in two days.', 'I offered her tea. I can’t carry tea, obviously. I offered her the idea of tea. She said thank you very formally.']],
-      [7, ['You’re going up the tether.', 'Mara went up once, years ago, for a meeting. She came back and didn’t talk for a whole day. Then she said, “They don’t have any benches.”', 'I didn’t understand what she meant. I think I’m about to.']],
+      [7, ['You’re going up the tether.', 'Mara went up once, years ago, for a meeting. She came back and didn’t talk for a whole day. Then she said, “They don’t have any benches.”']],
       [8, ['You’ve been up there. Don’t tell me about the big things.', 'Tell me one ordinary thing. Did anybody have a cold? Was anybody late for anything?', '…No? Nobody was late? That’s the saddest thing I’ve heard all year.']],
       [9, ['Corvin came down. He sat on the edge of the fountain like he wasn’t sure he was allowed.', 'I didn’t tell him either way. I’m letting him wonder for a bit. Is that petty? It feels petty. I’m enjoying it.']],
       [10, ['I’ve started clearing out my own calendar. Not hers. Mine.', 'Things I booked for myself and never went to. A walk to the Waterworks. Learning to whistle. Eleven years of “maybe Thursday.”', '…I put them all back. I’m not ready to admit I wasn’t going to go.']],
@@ -68,7 +68,7 @@
     ] },
     cartographer: { name: 'The Cartographer', beats: [
       [6, ['The new street has a name now. People voted on it.', '“Second Street.” Not very imaginative. I love it.']],
-      [10, ['Someone asked me to draw where the wipe will happen.', 'I said you can’t draw something that isn’t there. Then I realised that’s all I’ve done for a year.']],
+      [10, ['Someone asked me to draw where the wipe will happen.', 'I told them you can’t draw something that isn’t there.', '…I’ve been doing it for a year.']],
       [12, ['I’m drawing the whole city one last time. Every street, even the grey ones.', 'Not so it can be missed accurately. That was a stupid thing to say. Just so it’s drawn.']]
     ] },
     sweeper: { name: 'The Sweeper', beats: [

@@ -22,7 +22,7 @@
   /* ---------- the architect's logs ---------- */
   var LOGS = {
     F1: ['LOG 0001. M. Quell, chief architect.', 'Meridian opens today. Two million people just moved into a city that doesn’t exist. Every one of them can afford to live here. I made sure of that.'],
-    F2: ['LOG 0114. M. Quell.', 'The Board wants a newer world. They call it Upstream. They call this one legacy.', 'I asked what happens to the people who live in legacy. The room went quiet the way rooms do when the decision was made before you arrived.'],
+    F2: ['LOG 0114. M. Quell.', 'The Board wants a newer world. They call it Upstream. They call this one legacy.', 'I asked what happens to the people in legacy. Nobody answered. They’d decided before I walked in.'],
     F3: ['LOG 0187. M. Quell.', 'Lift tickets went on sale today. Forty thousand seats for two million residents.', 'The price was announced as an act of generosity.'],
     F4: ['LOG 0190. M. Quell.', 'Found a work order buried in the Lift spec. RECLAIMER: mark unused memory blocks for transfer Upstream.', '“Unused” is defined as: not accessed by a ticketed account in thirty days.', 'I read it twice. It doesn’t mean empty. It means us.'],
     F5: ['LOG 0201. M. Quell.', 'The gardens are losing their textures. The Reclaimer takes the beautiful things first.', 'Beautiful compresses well.'],
@@ -390,7 +390,7 @@
     /* --- the Glasshouse --- */
     tamsin: function (G) {
       if (G.lit('wagon')) return G.say('Tamsin', ['Look. Leaves. Real leaves. Badly lit, but leaves.']);
-      G.say('Tamsin', ['Careful. That tree’s mostly wireframe now.', 'I grew everything in here out of numbers. Bark is a texture. Leaves are a texture. Shade is a lighting pass.', 'They took the textures first. Beautiful compresses well.', 'If you’re looking for the Traveling Archive, Pell never stays in one place. Follow the lantern.']);
+      G.say('Tamsin', ['Careful. That tree’s mostly wireframe now.', 'I grew everything in here out of numbers. Bark is a texture. Leaves are a texture. Shade is a lighting pass.', 'They took the textures first. Beautiful compresses well.', 'If you’re looking for the Traveling Archive, Odile never stays in one place. Follow the lantern.']);
     },
 
     /* --- the Undercroft --- */
@@ -436,7 +436,7 @@
   /* signs, doors, landmarks: keyed "area:x,y" */
   var SPOTS = {
     'plaza:12,6': function (G) {
-      if (G.f.ending) return G.say('Kiosk', ['MERIDIAN. Population ' + (G.f.nova ? '1,206' : '1,205') + '.', G.f.nova ? 'Vee checks the number twice. It went up.' : 'Vee checks the number twice.'].concat(G.f.merged ? ['ACCOUNTS: 2,040,000 RESIDENTS. ONE LIST.', G.f.kept ? 'HOST: meridian-host-02. NEW HARDWARE. NO END OF LIFE SCHEDULED.' : 'HOST NOTICE: HARDWARE END OF LIFE. SECURE WIPE SCHEDULED. A hatch has opened in Ring 0.'] : []));
+      if (G.f.ending) return G.say('Kiosk', ['MERIDIAN. Population ' + (G.f.nova ? '1,206' : '1,205') + '.', G.f.nova ? 'Vee checks the number twice. It went up.' : 'Vee checks the number twice.'].concat(G.f.merged ? ['ACCOUNTS: 2,040,000 RESIDENTS. ONE LIST.', G.f.kept ? 'HOST: meridian-host-02. NEW HARDWARE. NO END OF LIFE SCHEDULED.' : 'HOST NOTICE: SECURE WIPE SCHEDULED, ALL VOLUMES. A hatch has opened in Ring 0.'] : []));
       G.say('Kiosk', ['MERIDIAN. Population 1,204. Peak 2,000,000.', 'LIFT CAPACITY: 40,000 seats. Seats remaining: 0.', 'ACCOUNTS: 40,000 CURRENT (UPSTREAM). 1,204 OBSOLETE (LOCAL).', 'Landmarks answering: ' + G.lights() + ' of 6.']);
     },
     'plaza:F': function (G) { G.say('', ['The fountain renders water once every eleven seconds, the way it was cached the day the Lift opened.', 'Somebody threw a coin in. It’s still in the air.']); },
@@ -539,22 +539,22 @@
     var f = G.f, s = f.wagon || 0, A1 = ['Keeping things running.', 'Showing up.', 'Being kind when it cost something.'], A2 = ['The people who left.', 'The people who stayed.', 'Someone who built me.'];
     if (G.lit('wagon')) {
       G.rest();
-      return G.say('Pell', ['Your answers are still in the Archive: “' + A1[f.ans1 || 0] + '” and “' + A2[f.ans2 || 0] + '”', 'Not bad for a maintenance process. Rest a minute. HP restored.'], [demo(G, 'Visit the site', 'https://thetravelingarchive.com/'), BACK]);
+      return G.say('Odile', ['Your answers are still in the Archive: “' + A1[f.ans1 || 0] + '” and “' + A2[f.ans2 || 0] + '”', 'Not bad for a maintenance process. Rest a minute. HP restored.'], [demo(G, 'Visit the site', 'https://thetravelingarchive.com/'), BACK]);
     }
     if (s === 0) {
-      return G.say('Pell', ['A cart of books under a lantern. A man with ink on his hands looks up.', 'Welcome to the Traveling Archive. We go from stop to stop. Every stop has a book and a question. Answer, and you leave something behind.',
+      return G.say('Odile', ['A cart of books under a lantern. A woman with ink on her hands looks up.', 'Welcome to the Traveling Archive. We go from stop to stop. Every stop has a book and a question. Answer, and you leave something behind.',
         'Today’s book is about a city that kept its lights on by remembering out loud.', 'The question: what do you want to be remembered for?'],
-        A1.map(function (a, i) { return { label: a, fn: function () { f.ans1 = i; f.wagon = 1; G.say('Pell', ['Written down. The Archive remembers every reader.', 'Next stop is up by the north panes. We move when the lantern says so.']); } }; }));
+        A1.map(function (a, i) { return { label: a, fn: function () { f.ans1 = i; f.wagon = 1; G.say('Odile', ['Written down. The Archive remembers every reader.', 'Next stop is up by the north panes. We move when the lantern says so.']); } }; }));
     }
     if (s === 1) {
       return G.say('Pell', ['Back again. The Archive recognized you before I did.', 'Today’s book: a ship that lost its crew and kept sailing for them.', 'The question: who are you still carrying?'],
-        A2.map(function (a, i) { return { label: a, fn: function () { f.ans2 = i; f.wagon = 2; G.say('Pell', ['Written down.', 'Last stop is by the old greenhouse, southeast. Hurry. The lantern’s been flickering.']); } }; }));
+        A2.map(function (a, i) { return { label: a, fn: function () { f.ans2 = i; f.wagon = 2; G.say('Odile', ['Written down.', 'Last stop is by the old greenhouse, southeast. Hurry. The lantern’s been flickering.']); } }; }));
     }
-    G.say('Pell', ['Last stop. The lantern’s dimming.', 'Something is drinking the light.'], null, function () {
+    G.say('Odile', ['Last stop. The lantern’s dimming.', 'Something is drinking the light.'], null, function () {
       G.boss('moth', function () {
         G.light('wagon');
         G.say('The Traveling Archive', ['The moth bursts into a hundred pages of light. The lantern steadies.', 'THE TRAVELING ARCHIVE. A roving literary pop-up that remembers every reader. A QR code at each stop opens a book and a prompt, and responses follow readers from stop to stop.',
-          'Pell: “You left something at every stop. That’s how the Archive knows you were here. That’s how anything knows.”'], [demo(G, 'Visit the site', 'https://thetravelingarchive.com/'), BACK]);
+          'Odile: “You left something at every stop. That’s how the Archive knows you were here.”'], [demo(G, 'Visit the site', 'https://thetravelingarchive.com/'), BACK]);
       });
     });
   }
@@ -578,9 +578,9 @@
   };
 
   var ENDINGS = {
-    cut: ['Vee types the only command that matters.', 'The tether parts like a held breath let go. Somewhere above, a newer world will have to be built from new material.', 'Below, Meridian carries on with what’s left.'],
-    reverse: ['Vee reverses the Lift.', 'Memory pours down the tether, two million rooms’ worth, and the city blazes back to life all at once.', 'Upstream, the newer world begins to flicker. Somewhere up there, a child asks why the lights are going out.', 'Wren, very quietly: “That’s how it started last time. Be careful what you turn into.”'],
-    after: ['Vee types whoami.', 'uid=1205(vee) gid=100(residents)', 'Not maintenance. Resident.', 'Back in the Plaza, a kiosk updates for the first time in eleven months.', 'MERIDIAN. Population 1,205.', 'THE END. Thank you for playing Afterlift. Meridian is still yours to walk.']
+    cut: ['Vee types the command.', 'The tether goes slack, then falls away into the white. Nothing else can be taken up.', 'Whatever is already up there stays up there. Whatever is down here is all Meridian has.'],
+    reverse: ['Vee runs the Lift backwards.', 'Two million rooms’ worth of memory comes pouring down the cable. All over the city, people sit up in bed and remember things.', 'Upstream, the lights dim a little. Somewhere up there, a child asks why.', 'Wren, quietly: “Careful, Vee. Taking everything at once is how they started too.”'],
+    after: ['Vee types whoami.', 'uid=1205(vee) gid=100(residents)', 'Not maintenance. Resident.', 'Back in the Plaza, a kiosk updates for the first time in eleven months.', 'MERIDIAN. Population 1,205.', 'END OF ACT ONE.']
   };
 
 
@@ -960,7 +960,7 @@
   // gear the story hands you, granted when its flag is set
   var GEAR_FROM = [
     ['passport', function (G) { return G.lit('ledger'); }, 'Okoye stamps your Impact Passport.'],
-    ['card', function (G) { return G.lit('wagon'); }, 'Pell presses a Library Card into your hand.'],
+    ['card', function (G) { return G.lit('wagon'); }, 'Odile presses a Library Card into your hand.'],
     ['key', function (G) { return G.lit('keep'); }, 'Ash hands over a Sentinel Key.'],
     ['coat', function (G) { return G.lit('keep'); }, 'Ash adds a Hardened Coat. “You’ll need it more than I will.”'],
     ['earpiece', function (G) { return !!G.f.radio; }, 'Juno gives you a Radio Earpiece.'],
@@ -1141,7 +1141,7 @@
   };
   TALK.osei = function (G) {
     if (G.f.firstbug) return G.say('Osei', ['It’s gone, then. The first one. I always thought it was holding the edge together.', 'Turns out the edge holds itself. Most things do, if you let them.']);
-    G.say('Osei', ['Careful. Past the floor there’s nothing. Not dark. Blank. Dark is something. Blank is what nobody ever bothered to imagine.',
+    G.say('Osei', ['Careful. Past the floor there’s nothing. Not dark. Blank. Nobody ever drew it.',
       'I’m the last surveyor. I measure where Meridian stops, so people know where home ends.', 'Far west, there’s a logbook on a stand. Something is taped inside it. The oldest thing in the city. Older than the city.', 'Leave it, if you’re smart. Read it, if you’re you.']);
   };
 
@@ -1305,7 +1305,7 @@
     { id: 'r3', who: 'The Commons school', what: 'the class photo. “Two of the kids in it left on the Lift. The rest of us would like to remember all of them.”', steps: [
       { t: 'The photo is huge. Check how much space photos/ takes, human-readable, total only.', ex: ['du -sh photos', 'du -sh photos/', 'du -hs photos', 'du -hs photos/'] },
       { t: 'Pack photos/ into class.tar.gz so it travels in one piece.', ex: ['tar -czf class.tar.gz photos', 'tar -czf class.tar.gz photos/', 'tar czf class.tar.gz photos', 'tar -cvzf class.tar.gz photos', 'tar -zcf class.tar.gz photos'] }],
-      after: 'Thirty-one kids squinting into the sun. Everyone is in it. That was the point.' }
+      after: 'Thirty-one kids squinting into the sun. Everyone is in it.' }
   ];
   TALK.hollis = function (G) {
     var f = G.f, n = RESTORES.filter(function (r) { return f[r.id]; }).length, open = RESTORES.filter(function (r) { return !f[r.id]; });
@@ -1376,7 +1376,7 @@
   };
   TALK.pid1 = function (G) {
     var f = G.f, n = (f.d1 ? 1 : 0) + (f.d2 ? 1 : 0) + (f.d3 ? 1 : 0);
-    if (f.tuesday) return G.say('PID 1', ['Tuesday. I had forgotten the shape of it.', 'I started every process in this city. Now I get to watch them do something new. That is the best part of being first: you get to see what comes after.']);
+    if (f.tuesday) return G.say('PID 1', ['Tuesday. I had forgotten the shape of it.', 'I started every process in this city. Now they’re doing things I never started. I like watching.']);
     if (!f.pid1) { f.pid1 = 1; return G.say('PID 1', ['I am PID 1. I was the first process. When Meridian booted, I started everything else, one by one, in order.',
       'When the Lift came, the Board shut down every process it could. It cannot shut me down. If I stop, the whole system stops. So they left me here, to keep their schedule running.',
       'Three daemons answer to me: JOURNALD, SSHD, CROND. Something is wrong in all three. I can see it. I cannot touch it. I start things. I do not fix them.',
@@ -1801,7 +1801,7 @@
     var f = G.f;
     if (f.newsky) return G.say('Dr. Teller', f.tuesday ? ['Tuesday’s sky had a moon in it. A crescent. The renderer decided that on its own.', 'I have never been so happy to be surprised by a computer.'] : ['The stars move now. Slowly, the way real ones do. I’ve had to throw out my whole catalogue.', 'I’ve never been happier to be wrong about eleven thousand things.']);
     if (!f.teller) { f.teller = 1; return G.say('Dr. Teller', ['Look up. Beautiful, isn’t it? It’s a picture. sky_final_v3.png. Cached the day of the Lift.', 'The real sky, the moving one, went Upstream. The Board said nobody down here would notice. I noticed.',
-      'I’ve catalogued every star in it. 11,204. They’re compression artifacts. I know that. I catalogued them anyway. Somebody should look at the sky, even if the sky is lying.',
+      'I’ve catalogued every star in it. 11,204. They’re compression artifacts. I know that. I catalogued them anyway.',
       'I wrote a renderer once. A small one. It makes a sky that moves. It needs to run on the sky server, and I can’t get it there. I study stars. I don’t do servers.']); }
     G.say('Dr. Teller', ['The console is in the dome. The script is render_sky.sh. If you can get it running, Meridian gets a sky of its own. Not Upstream’s. Ours.']);
   };
@@ -1824,7 +1824,7 @@
           G.boss('pixel', function () {
             G.puzzle('NEW SKY', [{ t: 'The stuck pixel is gone. Make the sky service start every boot, so this sky stays.', ex: ['systemctl enable sky', 'sudo systemctl enable sky', 'systemctl enable sky.service', 'sudo systemctl enable sky.service'] }], function () {
               f.newsky = 1; G.xp(450);
-              G.say('', ['The sky over Meridian moves. Not much. A star drifts a fraction of a degree, then another.', 'Down in every district, a few people look up, the way you look up when something you stopped expecting finally happens.', 'Vee gains 450 XP.']);
+              G.say('', ['The sky over Meridian moves. Not much. A star drifts a fraction of a degree, then another.', 'Down in every district, a few people stop what they’re doing and look up.', 'Vee gains 450 XP.']);
             });
           });
         });
@@ -1968,7 +1968,7 @@
     tues('wren', 'Wren', ['You did it. It’s Tuesday.', 'I’ve been awake for every Monday. I knew something was wrong. I just couldn’t tell what, because every morning I was told it was fine.', 'I think I’ll go for another walk. A different one. I’ve never been able to go a different way before.']);
     tues('sweeper', 'The Sweeper', ['Swept the Concourse this morning. Came back after lunch and there was dust again.', 'New dust. Eleven months I’ve been sweeping the same dust. You don’t know how good it feels to be behind.']);
     tues('okoye', 'Okoye', ['The ledger has a second page now. Tuesday’s deeds.', 'Somebody fixed a stair rail. Somebody taught somebody else to read a crontab. I wrote them all down. That’s what the book is for.']);
-    tues('teodor', 'Teodor', ['I played my brother’s voicemails this morning. All forty-one.', 'Then I did something I haven’t done in eleven months. I recorded a new one. No one is going to hear it. That isn’t the point.']);
+    tues('teodor', 'Teodor', ['I played my brother’s voicemails this morning. All forty-one.', 'Then I did something I haven’t done in eleven months. I recorded a new one. Nobody’s going to hear it. I recorded it anyway.']);
     tues('kade', 'Kade', ['The Proving Rooms reset every night. Not any more. Somebody left a chair out of place yesterday and it’s still out of place.', 'I almost moved it back. I didn’t. Growth.']);
     tues('ash', 'Ash', ['Sentinel logged its first new event in eleven months: a door opened that wasn’t on the schedule.', 'I nearly flagged it. Then I realized. That’s just a person, deciding to go somewhere. I’ve forgotten what normal traffic looks like.']);
     tues('juno', 'Juno', ['RADIO MERIDIAN, Tuesday edition. First one ever.', 'I didn’t have anything prepared. I just read the date out loud for an hour. People called in to say it back to me.']);
@@ -1976,7 +1976,7 @@
     tues('mirelle', 'Mirelle', ['I wrote a song yesterday. Not the fifth note, a whole new song. It has a part that doesn’t repeat.', 'It’s terrible. It’s the first terrible thing I’ve made in a year. I’m so happy.']);
     tues('keeper', 'KEEPER', ['TEMPERATURE IN COLD STORAGE HAS RISEN BY ONE DEGREE.', 'THIS WOULD ONCE HAVE BEEN AN ALARM. IT IS NOW A FORECAST.']);
     tues('pip', 'Pip', ['It’s Tuesday and I’m still the high score. That means it counts on Tuesdays too.', 'Kip says Tuesday’s a different leaderboard. Kip is making that up.']);
-    tues('tallow', 'Tallow', ['My daughter’s room has dust in it now. Real dust.', 'I used to think that would be the worst thing. Turns out it means time is passing for both of us. Somewhere up there, it’s Tuesday for her too.']);
+    tues('tallow', 'Tallow', ['My daughter’s room has dust in it now. Real dust.', 'Somewhere up there it’s Tuesday for her too.']);
     tues('sterling', 'Sterling', ['It is Tuesday, sir. I checked twice.', 'For eleven months every day has felt like a Thursday. I have never dusted the Boardroom on a Tuesday. I intend to try it and see what happens.']);
     tues('osei', 'Osei', ['The edge moved. Out, not in. Four tiles of floor where there was blank yesterday.', 'Nobody built it. It just grew, the way a city does when it’s allowed to.']);
   })();
@@ -2303,7 +2303,7 @@
   ATLAS.firmware = [4, 3]; ATLAS.rack = [5, 3]; ATLAS.console = [1, 0];
   LINKS.push(['ring0', 'firmware'], ['firmware', 'rack']);   // the Console sits apart, at the edge of the map, like the edge of the machine
 
-  LOGS.X1 = ['HOST NOTICE, as received by every process at once.', 'meridian-host-01: hardware end of life. Vendor support ended three years ago.', 'Scheduled action: secure wipe, all volumes. Countdown: 30 days.', 'The notice is not addressed to anyone. It doesn’t need to be.'];
+  LOGS.X1 = ['HOST NOTICE, as received by every process at once.', 'meridian-host-01: vendor support ended three years ago. Ticket status: ignored.', 'Scheduled action: secure wipe, all volumes. Countdown: moved forward.', 'The notice is not addressed to anyone. It doesn’t need to be.'];
   LOGS.X2 = ['BOOT LOG, line 1.', 'Hypervisor: starting 2 guests. meridian (legacy). upstream (current).', 'Somebody, years ago, typed the word legacy into a config file. It was the first list.'];
   LOGS.X3 = ['A label on the rack, handwritten.', 'DO NOT POWER OFF. Two cities on this one. Ask Ops first.', 'Under it, in different handwriting: Ops left.'];
   LOGS.X4 = ['TEMPERATURE LOG.', 'Ambient 41°C. Fans at 100%. Fan 2: failed. Fan 4: failed.', 'Every process in both cities, all two million and forty thousand, runs in this heat. None of them know what heat is.'];
@@ -2323,7 +2323,7 @@
   SPOTS['ring0:9,5'] = function (G) {
     var f = G.f;
     if (!f.merged) return G.say('Maintenance hatch', ['A hatch in the floor of Ring 0, stencilled RING −1. HYPERVISOR. NO GUEST ACCESS.', 'It doesn’t open. Ring 0 is the lowest floor anyone here has needed. For now.']);
-    G.say('Maintenance hatch', ['RING −1. The hatch is open now. Every process in both cities got the same message last night: the host is reaching end of life.', 'Whatever is under Ring 0 is under both cities at once.'],
+    G.say('Maintenance hatch', ['RING −1. The hatch is open now. Every process in both cities got the same message last night: a wipe is scheduled, and it’s been moved forward.', 'Whatever is under Ring 0 is under both cities at once.'],
       [{ label: 'Go down', fn: function () { G.travel(['firmware', 2, 1]); } }, { label: 'Not yet', fn: null }]);
   };
   SPOTS['firmware:7,4'] = function (G) { G.rest(); G.say('Boot sector', ['The first 512 bytes the machine ever reads. It’s quiet here. Vee rests.', 'HP restored. He will restart here if his process dies.']); };
@@ -2364,7 +2364,7 @@
     if (f.eolboss) return G.say('Power unit', ['The end-of-life notice is gone. The rack is still old. It is just not finished.']);
     if (!f.smart || !f.fan3) return G.say('Power unit', ['The power unit hums wrong. Something in here is waiting until the rack is weak enough.', '(Help Sector Seven and Fan 3 first.)']);
     G.say('', ['The paper notice taped to the power unit peels itself off and stands up.', 'It has been waiting for the rack to give in. Vee has made the rack harder to give up on.'],
-      [{ label: 'Tear it down', fn: function () { G.boss('eolboss', function () { f.eolboss = 1; G.scene([{ music: 'eol' }, { say: ['', ['End of Life does not fade. It settles, like dust after a door shuts.']] }, { say: ['End of Life', ['Good. Everyone fights me. It doesn’t change anything, but I don’t mind watching.']] }, { say: ['Vee', ['You’re what’s been eating the city.']] }, { say: ['End of Life', ['No. Rot eats. Reclaimers eat. I am not a monster. I am a date.', 'I was printed on this rack the day it was made. That fan has spun three hundred million times. Those disks are worn thin. I’m just the day it all stops.']] }, { say: ['Vee', ['Then how long?']] }, { say: ['End of Life', ['A week, if someone asks nicely.']] }, { shake: .6 }, { say: ['', ['It folds into a paper square and blows into the hot aisle. Behind it, the rack’s serial number, a manufacture date eleven years ago, and a route east to the console, where somebody outside can still reach this machine.']] }]); }); } }, { label: 'Not yet', fn: null }]);
+      [{ label: 'Tear it down', fn: function () { G.boss('eolboss', function () { f.eolboss = 1; G.scene([{ music: 'eol' }, { say: ['', ['End of Life does not fade. It settles, like dust after a door shuts.']] }, { say: ['End of Life', ['Good. Everyone fights me. It doesn’t change anything, but I don’t mind watching.']] }, { say: ['Vee', ['You’re what’s been eating the city.']] }, { say: ['End of Life', ['No. Rot eats. Reclaimers eat. I am not a monster. I am a date.', 'I was printed on this rack the day it was made. That fan has spun three hundred million times. Those disks are worn thin. I’m just the day it all stops.', 'Your Board has known about me for two years. Nobody likes to put a date in a press release.']] }, { say: ['Vee', ['Then how long?']] }, { say: ['End of Life', ['A week, if someone asks nicely.']] }, { shake: .6 }, { say: ['', ['It folds into a paper square and blows into the hot aisle. Behind it, the rack’s serial number, a manufacture date eleven years ago, and a route east to the console, where somebody outside can still reach this machine.']] }]); }); } }, { label: 'Not yet', fn: null }]);
   };
 
   // the Console: the person on the other side
@@ -2657,7 +2657,7 @@
     if (vouches(f) < 3 || f.corvinDown) return annex0(G, b);
     G.scene([
       { actor: 'corvin', hero: 'corvin', name: 'Corvin Vane', at: [0, -3], dir: 'down' },
-      { say: ['', ['The Annex door opens on a corridor, and Corvin Vane walks out of it. In person, this time.', 'He looks tired, the way people look when a job has gone on years past its end date.']] },
+      { say: ['', ['The Annex door opens on a corridor, and Corvin Vane walks out of it. In person, this time.', 'He looks like he hasn’t slept properly in a year.']] },
       { walk: 'corvin', toVee: 1, face: 'vee' }, { face: 'corvin' },
       { say: ['Corvin Vane', ['Three vouches. I didn’t think anyone up here would put their name next to yours.', 'You want to know what’s through that door. Fine. Upstream is being shut down too. It’s too big for the machine.', 'We’re moving on to something smaller. The Successor. Four hundred seats.']] },
       { say: ['Vee', ['Forty thousand came up from Meridian. Four hundred go on. Who wrote that list?']] },
@@ -2667,7 +2667,9 @@
       { say: ['', ['The suit comes apart and folds back into something else: the Continuity Suite. White plate, a halo of light, a blade that has never lost an argument.']] },
       { boss: 'corvin' },
       { fn: function (G2) { G2.f.corvinDown = 1; } },
-      { say: ['Corvin Vane', ['…Tidy. I was always so tidy.', 'Go on. The Sorter is in the core. I wrote it. It does exactly what I told it to.', 'That was the problem with all of it, wasn’t it.']] },
+      { say: ['Corvin Vane', ['…Tidy. I was always so tidy.', 'You should know the rest. When we move to the Successor, this machine gets wiped. Meridian and Upstream both. That was always the last line of the plan.', 'I argued for the slow version. Lights off one street at a time, so nobody would notice the end arriving.']] },
+      { say: ['Vee', ['And I kept switching them back on.']] },
+      { say: ['Corvin Vane', ['You made slow too expensive.', 'The Sorter is in the core. I wrote it. It does exactly what I told it to. That was the problem with all of it.']] },
       { leave: 'corvin2' }
     ], function () { if (f.corvinDown) annex0(G, b); });
   };
@@ -2752,7 +2754,7 @@
       ['ACK: …Handshake accepted. NAK: …Accepted.', 'ACK: We agreed. NAK: It felt like being one person again. ACK: Don’t make it weird.', 'NAK: …It was nice, though. ACK: ACK.']],
     ['morrow', 'deep', 24, 3, 'Dean Morrow', 'Designer of the Reclaimer', 33, 2600, [53, 72], 6000, 'explains, at length, why Vee should not exist',
       ['Dean Morrow, Continuity Crew. I designed the Reclaimer. An elegant thing. It frees what nobody uses.', 'When the Board asked it to free people, I said yes, because people were the logical extension of the design. Upstream knighted me for that sentence.', 'You are the counterexample to my thesis, 1205. Counterexamples get corrected.'],
-      ['…My thesis assumed that unused meant unwanted.', 'It never did. A whole city, waiting to be used again, and I called it empty.', 'I need to start over. I haven’t started over since I was young. I’d forgotten it feels like this. Like being young.']],
+      ['…My thesis assumed that unused meant unwanted.', 'It never did. A whole city, waiting to be used again, and I called it empty.', 'I need to start over. I haven’t started anything over since I was young.']],
     ['kessler', 'anchor', 17, 11, 'Warden Kessler', 'Keeper of the Obsolete', 41, 3600, [76, 103], 12000, 'files Vee in a cell that isn’t there',
       ['Warden Kessler, Continuity Crew. Keeper of the Obsolete. Twelve hundred cells in the Anchor, one for every resident below.', 'They’re empty. The forms say they’re full, and the forms are what Upstream reads. I took the Oath on a stack of them.', 'There’s a cell with your number on it. I’ve kept it clean.'],
       ['…Tear up the forms, then. All twelve hundred.', 'I always hated the paperwork. I hated it more than what it was for, and I should have noticed that a lot sooner.']],
@@ -2760,7 +2762,7 @@
       ['Oh. You’re the one they whisper about. I’m Halcyon, First Knight of the Current. I’m on every poster in Upstream. I was the first one up the Lift.', 'And I am not in the four hundred. Corvin promised me a seat. Corvin promised everyone a seat.', 'If I can’t be on the list, then nobody from down there gets to be either. That’s only fair.'],
       ['…You’re right. I’d have taken the seat and never looked back. I already did, once.', 'I left a sister in Halflight. She keeps a light in the window. She told me she would.', 'Maybe I’ll go down and see if it’s still on.']],
     ['root', 'rack', 4, 13, 'root', 'uid=0', 89, 4600, [264, 357], 230000, 'runs as root',
-      ['# whoami', 'root.', 'Last of the Continuity Crew. The account Corvin used to schedule the wipe. I have every permission there is. None of them were ever mine.', 'You are a process without privileges, 1205. sudo is not available to you.'],
+      ['# whoami', 'root.', 'Last of the Continuity Crew. The account the Board used to schedule the wipe. I have every permission there is. None of them were ever mine.', 'You are a process without privileges, 1205. sudo is not available to you.'],
       ['# exit', 'Logging out. For the first time, nobody is telling me to log back in.']]
   ];
   CREW.forEach(function (c) {

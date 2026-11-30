@@ -61,7 +61,7 @@
       { walk: 'mg', toVee: 1, face: 'vee' },
       { say: ['Marguerite', ['You. You’re official, aren’t you? Some kind of process. Take this to the Board.', '“I do not consent.” That’s all it says. That’s all any of them say.']] },
       { say: ['Vee', ['The Board doesn’t read letters.']] },
-      { say: ['Marguerite', ['I know that. Do you think I don’t know that?', 'I’m still sending it. If I stop, it’s like saying it was fine. It wasn’t fine.']] }
+      { say: ['Marguerite', ['I know that. Do you think I don’t know that?', 'I’m still sending it.']] }
     ].concat(kes ? [
       { actor: 'ks', hero: 'kes', at: [-2, 0], dir: 'right' },
       { say: ['Kes', ['…There’s a Dead Letter Office under the Commons. Two hundred thousand letters. Nobody delivers them. I go down there sometimes and just… look at them.']] },
@@ -113,7 +113,7 @@
           { fn: function (G2) { G2.f.ilFreedHouse = 1; } }] },
         { label: 'No. Leave it.', then: [
           { say: ['Vee', ['No. Leave it. She might come back.']] },
-          { say: ['Void', ['She won’t. And there’s a boy in Halflight who’ll lose another song tonight.', 'Fine. It’s yours. But come and visit it, at least. Otherwise what was the point.']] }] }]] },
+          { say: ['Void', ['She won’t. And there’s a boy in Halflight who’ll lose another song tonight.', 'Fine. It’s yours. Come and visit it sometimes.']] }] }]] },
       { leave: 'vd' }
     ]; } },
 
@@ -122,7 +122,7 @@
       { actor: 'pl', hero: KNIGHT, name: 'Pell', at: [3, -1], dir: 'left' }
     ].concat(rook ? [{ actor: 'rk', hero: 'rook', at: [-2, -1], dir: 'right' }] : []).concat([
       { say: ['', ['A white knight is standing in the Bastion gate, completely still.']] },
-      { say: ['Pell', ['Pell. First Watch. We’re here to make sure the gates close on schedule.']] },
+      { dyn: function (G2) { return ['Pell', G2.f.crew_pell ? ['Pell. The auditor. You beat me in Halflight, if you remember. I re-ran the whole audit by hand afterwards. It took a month.', 'Now they’ve got me watching gates. We’re here to make sure they close on schedule.'] : ['Pell. Auditor, First Watch. We’re here to make sure the gates close on schedule.']]; } },
       { say: [rook ? 'Rook' : 'Vee', [rook ? 'This gate stays open an hour past the watch. It has every night for a year.' : 'This gate stays open. The guard here holds it.']] },
       { say: ['Pell', ['For whom?']] },
       { say: [rook ? 'Rook' : 'Vee', [rook ? 'Forty people I shut out the night of the Lift.' : 'For forty people who got shut out the night of the Lift.']] },
@@ -144,7 +144,6 @@
       { say: ['Gus', ['Lemon ones are out. Come and eat. Ignore him.']] },
       { say: ['Orrin', ['Numbers. Fine. A seed’s a smaller number.']] },
       { say: ['Hester', ['So nobody was judged. Then nobody should be ashamed to give what they’ve got to someone who needs it.']] },
-      { say: ['', ['Everyone heard the same message. Nobody heard the same thing. Vee stands in the middle of it and doesn’t know who to argue with.']] },
       { fn: function (G2) { ['tally', 'amelie', 'gus', 'marguerite', 'orrin', 'hester'].forEach(function (k) { G2.f['met_' + k] = 1; }); } }
     ]; } },
 
@@ -153,7 +152,7 @@
       { actor: 'wr', p: { hair: 'bun', body: 'suit', skin: '#8d5a3a', top: '#3a3a44' }, name: 'Wren', look: 'holo', at: [1, 0], dir: 'left' },
       { say: ['Wren', ['I’ve kept Mara’s calendar for eleven years. Every appointment she had, I moved forward, week after week. Lunch with the water engineers. A dentist. Her mother’s birthday.', 'She isn’t coming to any of them. I knew that by year two.']] },
       { say: ['Vee', ['Then why move them?']] },
-      { say: ['Wren', ['If I delete them she’s really gone. If her mum’s birthday is still in there, somebody’s still got the date.']] },
+      { say: ['Wren', ['Her mum’s birthday is the fourteenth. Somebody should still have the date.']] },
       { say: ['Wren', ['The hardware’s failing, Vee. I can feel the clock drifting. I don’t think we get a next year.', 'I’ll keep moving the birthday anyway. Till there’s nowhere to move it to.']] },
       { remove: 'wr' }
     ]; } }

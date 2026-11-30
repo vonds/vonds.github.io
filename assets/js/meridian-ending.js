@@ -124,7 +124,7 @@
       { say: ['Piper', ['…Okay. Now you.']] },
       { music: 'chorus' },
       { say: ['', ['She opens every line at once. The whole city comes through the radios: a kettle, an argument about a card game, someone singing badly, a child counting, a man saying “I love you, I love you, I’m sorry” to someone, laughter.']] },
-      { say: ['Piper', ['…That’s the show, folks.', 'Vee. Did you hear that? All that was under there the whole time.']] },
+      { say: ['Piper', ['…That’s the show, folks.', 'Vee. Did you hear that?']] },
       { remove: 'piper' }, { flash: .6 }
     ] }
   };
@@ -211,7 +211,7 @@
     else steps.push({ actor: 'wren', p: WREN, name: 'Wren', look: 'holo', at: [1, 0], dir: 'left' }, { say: ['Wren', ['This came to the Plaza this morning. It’s been in the Dead Letter Office for eleven years. It’s addressed to whoever was still running at the end.']] });
     steps.push(
       { music: 'letter' },
-      { say: ['Mara Quell', ['Vee, if you’re reading this, the city is ending and you’re still here. Good.', 'I always knew Meridian would end. Everything I’ve loved has. I loved it anyway, every street.', 'I didn’t build you to keep it running forever. I built you so somebody would still be around at the end to enjoy it.', 'The left side of the bench is for whoever’s waiting. The right side is for whoever’s staying. You can sit in the middle. — M.']] },
+      { say: ['Mara Quell', ['Vee, if you’re reading this, the city is ending and you’re still here. Good.', 'I always knew Meridian would end. Everything I’ve loved has. I loved it anyway, every street.', 'I gave you one command and a broom. Everything else was yours.', 'The left side of the bench is for whoever’s waiting. The right side is for whoever’s staying. You can sit in the middle. — M.']] },
       { music: 'bench' });
     steps.push(
       { actor: 'corvin', hero: H.corvin, name: 'Corvin Vane', at: [1, 1], dir: 'left' },
@@ -222,10 +222,12 @@
       { say: ['Lio', ['Mama came back. I saved the left side. Now there’s two of us on it.']] },
       { say: ['', ['Without being asked, Lio moves over a little more. There is a space in the middle.']] },
       { actor: 'wren', p: WREN, name: 'Wren', look: 'holo', at: [0, -1], dir: 'down' },
+      { dyn: function (G2) { var v = WD.veeFinale ? WD.veeFinale(G2) : []; return v.length ? v[0] : ['', ['Wren looks at Vee for a long moment.']]; } },
       { say: ['Wren', ['I cleared the calendar. There’s one entry left.', '“Nothing scheduled. Sit.”']] },
       { dyn: function (G2) { var c = WD.creedFinale ? WD.creedFinale(G2) : []; return ['', c.length ? c : ['The Plaza is full. Nobody is in a hurry.']]; } },
       { face: 'down' }, { wait: 900 },
       { say: ['', ['Vee sits down. The fountain throws up its water, one arc, eleven seconds.', 'Then once more.']] },
+      { say: ['', ['Vee’s log adds a line. No timestamp.', 'sat down.']] },
       { wait: 2000 },
       { fn: function (G2, next) { G2.puzzle('WHOAMI', [{ t: 'The same five letters as the first minute of the game.', ex: ['whoami'] }], function () { next(); }); return 'async'; } },
       { say: ['', ['$ whoami'].concat(chunk(names(G).join(' · '))).concat(['vee'])] }
@@ -234,11 +236,11 @@
       { actor: 'void', hero: 'ves', at: [2, 0], dir: 'left' },
       { say: ['', ['Void is standing at the end of the bench. He doesn’t sit. He never has.']] },
       { say: ['Void', ['You’ve got the middle. I’ll stand.', 'I go last. I asked for that, remember.']] },
-      { say: ['Void', ['I’ve been thinking about the house with the height marks. You read them out loud before I freed it.', 'I think about that a lot.']] },
+      { say: ['Void', ['I keep thinking about the house with the height marks.']] },
       { choose: ['Void', ['$ free /meridian', 'Say when.'], [
         { label: 'Now.', then: [{ say: ['Vee', ['Now.']] }] },
         { label: 'One more minute.', then: [{ say: ['Vee', ['One more minute.']] }, { say: ['', ['Void waits. The fountain goes up and comes down five more times. Nobody says anything. Nobody needs to.']] }, { say: ['Vee', ['Now.']] }] },
-        { label: 'Sit with us.', then: [{ say: ['Vee', ['Sit with us first.']] }, { walk: 'void', toVee: 1, face: 'down' }, { say: ['', ['Void sits down for the first time in his life. He doesn’t know what to do with his hands. Lio shows him.']] }, { say: ['Void', ['…Oh. Huh. It’s nice, isn’t it.', 'Okay. Now.']] }] }]] },
+        { label: 'Sit with us.', then: [{ say: ['Vee', ['Sit with us first.']] }, { walk: 'void', toVee: 1, face: 'down' }, { say: ['', ['Void sits down. He doesn’t know what to do with his hands. Lio shows him.']] }, { say: ['Void', ['…Oh. Huh. It’s nice, isn’t it.', 'Okay. Now.']] }] }]] },
       { say: ['Void', ['Thanks for letting me do it slowly.']] }
     );
     steps.push(
