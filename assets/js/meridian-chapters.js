@@ -28,10 +28,10 @@
       so: 'Vee got past the Board’s Watchdog at the Anchor. The tether, the cable the Lift ran on, goes all the way up to Upstream.',
       q: 'What is Upstream really like?' },
     { t: 'Upstream', when: function (f) { return f.upIn; },
-      so: 'Upstream is clean and bright, and mostly unfinished: grey boxes, placeholder trees. Forty thousand people in a city built for millions. Corvin is here.',
-      q: 'Why did Corvin pick who went up?' },
+      so: 'Upstream is clean and bright, and mostly unfinished: grey boxes, placeholder trees. Forty thousand people in a city built for millions. People up here whisper about something called the Successor.',
+      q: 'What is the Successor?' },
     { t: 'Two Lists', when: function (f) { return f.corvinDown; },
-      so: 'Corvin made the list of who went up and who stayed. He doesn’t apologise for the numbers, only for never looking anyone in the eye. Vee joined the two lists into one.',
+      so: 'Upstream is being shut down too. Corvin is moving it to the Successor, a smaller world with four hundred seats, and he wrote that list as well as the first one. Vee broke the Sorter and joined every name, from both cities, onto one list.',
       q: 'Who is above Corvin?' },
     { t: 'The Wipe', when: function (f) { return f.merged; },
       so: 'Someone above Corvin has scheduled a wipe: every city on the machine, erased in one command, to save on power. It runs from the Console, at the very bottom of the system.',
@@ -55,7 +55,12 @@
       var f = G.f, n = current(G);
       if (!f.theEnd && !window.__chaptersOff && G.chapter && (f.chap == null || n > f.chap)) {
         f.chap = n;
-        if (n > 0 || f.metWren) { G.scene([{ fn: function (G2, next) { G2.chapter(NUM[n], CH[n].t, CH[n].q, next); return 'async'; } }]); return; }
+        if (n > 0 || f.metWren) {
+          var steps = [{ fn: function (G2, next) { G2.chapter(NUM[n], CH[n].t, CH[n].q, next); return 'async'; } }];
+          var R = WD.chapterReact && WD.chapterReact[n], who = R && (G.party() || []).filter(function (id) { return R[id]; })[0];
+          if (who) steps.push({ say: [WD.companions[who].name, [R[who]]] });   // whoever's walking with Vee says what they're thinking
+          G.scene(steps); return;
+        }
       }
       if (prev) return prev(G, x, y);
     };

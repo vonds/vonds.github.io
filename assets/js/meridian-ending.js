@@ -63,7 +63,7 @@
       { say: ['', ['Every machine in the workshop is running. Some of them haven’t moved in years. They’re clanking. Moth looks delighted.']] },
       { say: ['Moth', ['I’m going tonight. Not at sunset with everyone else. Tonight, while I can still do it properly.']] },
       { say: ['Vee', ['You don’t have to go early.']] },
-      { say: ['Moth', ['I know.', 'LARK-1 should’ve been scrapped in year two. I kept him going nine more years. New gears, new eyes, a voice box from a vending machine.', 'I told everyone it was because he was useful. He wasn’t. I just couldn’t be the one to switch him off.']] },
+      { say: ['Moth', ['I know.', 'LARK-1 should’ve been scrapped in year two. I kept him going nine more years. New gears, new eyes. I kept my sister’s voice in him.', 'I told everyone it was because he was useful. He wasn’t. I just couldn’t be the one to switch him off.']] },
       { say: ['', ['She switches them off one at a time. The fans. The little robots. The press. She says something to each one, too quietly to hear. She takes longer with LARK-1.']] },
       { say: ['Moth', ['Four seconds. Nine years, and it took four seconds.', 'He was so tired, Vee. I should’ve noticed.']] },
       { say: ['Moth', ['I’ve got a sentence for you. It’s long. Don’t interrupt.', 'You were the first person who let me finish, and then I started having things to say, and then I was actually here, and I liked it, I liked it so much, I don’t need more of it, I just wanted you to know I liked it.', '…Okay. That’s it. Goodnight, Vee.']] },
