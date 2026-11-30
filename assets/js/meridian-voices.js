@@ -88,6 +88,16 @@
     };
   });
 
+  // the map marks anyone whose next beat hasn't been heard yet
+  Object.keys(V).forEach(function (id) {
+    if (!WD.addNews) return;
+    WD.addNews(id, function (G) {
+      var n = ch(G); if (n < 4) return false; var beat = null; V[id].beats.forEach(function (b) { if (b[0] <= n) beat = b; });
+      if (!beat || (beat[0] === 12 && !G.f.lastweek)) return false;
+      return !G.f['vz_' + id + '_' + beat[0]] && !!(typeof beat[1] === 'function' ? beat[1](G) : beat[1]);
+    });
+  });
+
   /* companions react when a chapter begins: the first one in the party says what they're thinking */
   WD.chapterReact = {
     5: { kes: 'He walks exactly like you. That’s the creepiest thing I’ve seen all year, and I deliver to the Quiet.', odessa: 'A copy of you with the part that can’t let go removed. Professionally, I’d like to meet him. Personally, I’d like to hit him.', moth: 'If he’s made from your backup then some of him is you, and if some of him is you then — no. I’ll finish that thought later.', rook: 'Same face, different orders. I served next to men like that. You don’t hate them. You keep an eye on them.', piper: 'I’m not putting this on air. “Maintenance process has evil twin.” Nobody would believe it. I don’t believe it.', sable: 'He reads every book before he erases it. I want to be furious. Mostly I want to ask him what he thought of them.', juni: 'Does he have your laugh? I bet he doesn’t have your laugh.' },
