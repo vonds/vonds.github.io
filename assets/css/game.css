@@ -457,3 +457,5 @@
 .ff4w.rpg-bark::after{background:#111114;border-right:2px solid #ececf2;border-bottom:2px solid #ececf2;bottom:-6px}
 .rpg-order i{background:linear-gradient(180deg,#55555c 0%,#2c2c31 42%,#111114 100%);border:2px solid #ececf2;border-radius:4px;color:#fff;box-shadow:0 0 0 1px #11131f;text-shadow:1px 1px 0 rgba(0,0,0,.55)}
 .rpg-order i.foe{color:#b4b4be;border-style:dashed}.rpg-order i.on{background:linear-gradient(180deg,#ffffff,#c8c8d2);color:#000;text-shadow:none}
+.ff4w.rpg-obj i.here{color:#fff;margin-top:4px}
+.ff4w.rpg-obj.on.see{opacity:.28}
