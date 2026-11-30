@@ -139,6 +139,11 @@
     if (!save.opened) save.opened = {};
     if (!save.keys) save.keys = {};
     if (!save.seen) save.seen = {};
+    if (WD.sprawlT && !save.sprawlV) {   // the Sprawl grew; anyone standing on it, or resting there, moves out with it
+      if (save.area === 'sprawl') { var sp0 = WD.sprawlT(save.x, save.y); save.x = sp0[0]; save.y = sp0[1]; }
+      if (save.rest && save.rest[0] === 'sprawl') { var sp1 = WD.sprawlT(save.rest[1], save.rest[2]); save.rest[1] = sp1[0]; save.rest[2] = sp1[1]; }
+      save.sprawlV = 2;
+    }
     if (!save.area || !WD.areas[save.area]) { save.area = 'plaza'; save.x = WD.areas.plaza.spawn[0]; save.y = WD.areas.plaza.spawn[1]; }
     if (!save.rest) save.rest = ['plaza', 6, 7];
     var F = save.flags;
@@ -254,7 +259,7 @@
     root.querySelector('.rpg-scr').appendChild(areaEl);
     var koEl = document.createElement('div'); koEl.className = 'rpg-ko'; koEl.innerHTML = '<b>PROCESS TERMINATED</b><i></i><pre></pre><span></span><em></em>'; root.querySelector('.rpg-scr').appendChild(koEl);
     var areaT = 0;
-    function showArea() { areaEl.querySelector('b').textContent = AREA.name; var lvT = AREA.enc ? ' Bugs: level ' + AREA.lv + (AREA.lvMax && AREA.lvMax !== AREA.lv ? '–' + AREA.lvMax : '') + '.' + (AREA.lv > save.lvl + 2 ? ' DANGER.' : '') : ''; areaEl.querySelector('span').textContent = AREA.sub + lvT; areaEl.classList.add('on'); clearTimeout(areaT); areaT = setTimeout(function () { areaEl.classList.remove('on'); }, 3200); }
+    function showArea() { areaEl.querySelector('b').textContent = AREA.name; var zz = AREA.zone && AREA.zone(me.x, me.y, ','), zl = zz ? zz.lv : AREA.lv, zm = zz ? zz.lvMax : AREA.lvMax; var lvT = AREA.enc ? (zz ? ' Bugs here: level ' : ' Bugs: level ') + zl + (zm && zm !== zl ? '–' + zm : '') + '.' + (zl > save.lvl + 2 ? ' DANGER.' : '') : ''; areaEl.querySelector('span').textContent = AREA.sub + lvT; areaEl.classList.add('on'); clearTimeout(areaT); areaT = setTimeout(function () { areaEl.classList.remove('on'); }, 3200); }
     /* chapter cards: the screen dims, the chapter's name and its one question, then back to the street */
     var chapEl = document.createElement('div'); chapEl.className = 'rpg-chap'; chapEl.innerHTML = '<i></i><small></small><b></b><p></p>'; root.querySelector('.rpg-scr').appendChild(chapEl);
     function chapterCard(num, title, q, cb) {
@@ -1756,7 +1761,7 @@
       var o = WD.objective(G); OBJ.o = o; OBJ.d = WD.objectiveDetail ? WD.objectiveDetail(G, o) : null;
       var goal = OBJ.d && OBJ.d.area ? OBJ.d.area : o && o.area; OBJ.goal = goal; OBJ.hop = goal ? hopToward(goal) : null; MARKS.t = -1e9;
       if (!objEl) { objEl = document.createElement('div'); objEl.className = 'ff4w rpg-obj'; root.querySelector('.rpg-scr').appendChild(objEl); }
-      var hopName = OBJ.hop && WD.areas[OBJ.hop] ? WD.areas[OBJ.hop].name : '';
+      var hopName = OBJ.hop && WD.areas[OBJ.hop] ? WD.areas[OBJ.hop].name : ''; if (OBJ.hop === 'sprawl' && OBJ.goal && OBJ.goal !== 'sprawl' && WD.areas[OBJ.goal]) hopName = 'out to the Sprawl, then ' + WD.areas[OBJ.goal].name;
       var d = OBJ.d, dHere = d && d.area === AREA.id, dName = d && d.area && d.area !== (o && o.area) && WD.areas[d.area] ? WD.areas[d.area].name : '';
       objEl.classList.toggle('has-here', !!(d && d.text)); objEl.innerHTML = o ? '<b>NEXT</b> <span class="mt">' + o.text + '</span>' + (dHere ? ' <i class="here">\u25b6 ' + d.text + '</i>' : d && dName ? ' <i class="here">\u25b6 ' + d.text + '</i>' + (hopName ? '<i>Way: ' + hopName + '</i>' : '') : o.area && o.area === AREA.id ? ' <i>You’re here.</i>' : hopName ? ' <i>Way: ' + hopName + '</i>' : '') : '';
     }
@@ -2045,6 +2050,9 @@
         var A2 = WD.areas[st.id]; if (!A2) return; var p = at(st.x + 1, st.y + 1), seen = save.seen[st.id], dg = A2.dungeon, done = dg && F['dg_' + st.id];
         if (dg) { cx.fillStyle = done ? '#ffffff' : '#9a9aa6'; cx.fillRect(p[0] - 1, p[1] - 3, 3, 1); cx.fillRect(p[0] - 2, p[1] - 2, 5, 3); cx.fillRect(p[0] - 1, p[1] + 1, 3, 1); if (!done) { cx.fillStyle = '#030304'; cx.fillRect(p[0], p[1] - 1, 1, 1); } }
         else { cx.fillStyle = seen ? '#ffffff' : '#5a5a66'; cx.fillRect(p[0] - 2, p[1] - 2, 4, 4); cx.fillStyle = '#030304'; if (!seen) cx.fillRect(p[0] - 1, p[1] - 1, 2, 2); }
+        if (!dg && WD.siteLock && WD.siteLock(G, st.id)) {   // a small padlock: the story hasn't opened this place yet
+          cx.fillStyle = '#030304'; cx.fillRect(p[0] - 3, p[1] - 4, 7, 8); cx.strokeStyle = '#c8c8d4'; cx.strokeRect(p[0] - 1.5, p[1] - 4.5, 4, 3); cx.fillStyle = '#c8c8d4'; cx.fillRect(p[0] - 2, p[1] - 1, 6, 4); cx.fillStyle = '#030304'; cx.fillRect(p[0], p[1], 1, 2);
+        }
         if (seen && (sc > 2.2 || dg)) ART.text(cx, (A2.name || st.id).replace(/^The /, '').toUpperCase().slice(0, 12), p[0] + 4, p[1] - 2, dg ? '#c8c8d4' : '#8a8a96');
         // a companion whose story is ready here gets a blinking star
         var ready = party.some(function (id) { var arc = WD.arcs && WD.arcs[id]; return arc && arc.area === st.id && !F['arc_' + id] && save.lvl >= arc.lv; });
@@ -2158,7 +2166,7 @@
     function update(dt) {
       if (fade) {
         fade.t += dt;
-        if (!fade.swapped && fade.t >= .35) { fade.swapped = true; load(fade.to[0], fade.to[1], fade.to[2]); }
+        if (!fade.swapped && fade.t >= .35) { fade.swapped = true; load(fade.to[0], fade.to[1], fade.to[2]); if (fade.to[3] && fade.to[3].face) me.dir = fade.to[3].face; }
         if (fade.t >= .7) { fade = null; showArea(); }
         return;
       }
@@ -2174,7 +2182,12 @@
           me.moving = false; me.steps++; save.x = me.x; save.y = me.y; if (me.steps % 6 === 0) store();
           if (SCENE) return;
           var k = key(me.x, me.y), ex = AREA.exits && AREA.exits[k], gt = AREA.gates && AREA.gates[k];
-          if (ex && ex[3] && ex[3].site && !save.seen[ex[0]] && !(WD.areas[ex[0]] && WD.areas[ex[0]].open)) { var nm = WD.areas[ex[0]] ? WD.areas[ex[0]].name : ex[0]; say('', [nm.toUpperCase() + '.', 'The gate is sealed from this side. It only opens for processes the district already knows.', 'Vee will have to find his way in from the city first.']); return; }
+          if (ex && ex[3] && ex[3].site) {   // a place on the Sprawl: the story may still have it shut; otherwise in by the road on the side Vee came from
+            var lock = WD.siteLock && WD.siteLock(G, ex[0]);
+            if (lock) { say('', lock); return; }
+            if (!WD.areas[ex[0]] || !WD.areas[ex[0]].roadsIn) { if (!save.seen[ex[0]] && !(WD.areas[ex[0]] && WD.areas[ex[0]].open)) { var nm = WD.areas[ex[0]] ? WD.areas[ex[0]].name : ex[0]; say('', [nm.toUpperCase() + '.', 'The gate is sealed from this side. It only opens for processes the district already knows.']); return; } }
+            else { var ent = WD.siteEntry(ex[0], { right: 'W', left: 'E', down: 'N', up: 'S' }[me.dir] || 'S'); if (ent) { if (me.boat) { me.boat = 0; save.boat = 0; } return travel([ex[0], ent[0], ent[1], ent[2]]); } }
+          }
           if (ex) { if (me.boat) { me.boat = 0; save.boat = 0; } return travel(ex); }
           zoneAt();
           if (gt && gt.to && gateOpen(me.x, me.y)) return travel(gt.to);

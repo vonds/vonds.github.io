@@ -1,7 +1,10 @@
 /* The Sprawl: the open country between Meridian's districts. Walk it, ride across it in the Packet, and find what the city left lying out here. */
 (function () {
   var WD = window.MeridianWorld; if (!WD) return;
-  var A = WD.areas, W = 120, H = 90;
+  var A = WD.areas, W = 180, H = 130;
+  // the country was drawn at 120x90; everything placed on it is stretched out from the middle, so the districts sit further apart
+  function T(x, y) { return [Math.round(90 + (x - 60) * 1.5), Math.round(65 + (y - 46) * 1.42)]; }
+  WD.sprawlT = T;
   function hs(n) { n = Math.sin(n * 127.1 + 311.7) * 43758.5453; return n - Math.floor(n); }
   function vn(x, y, s, seed) {   // smooth value noise
     var gx = x / s, gy = y / s, x0 = Math.floor(gx), y0 = Math.floor(gy), fx = gx - x0, fy = gy - y0;
@@ -9,7 +12,7 @@
     var u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
     return (c(x0, y0) * (1 - u) + c(x0 + 1, y0) * u) * (1 - v) + (c(x0, y0 + 1) * (1 - u) + c(x0 + 1, y0 + 1) * u) * v;
   }
-  function fbm(x, y, seed) { return vn(x, y, 14, seed) * .55 + vn(x, y, 7, seed + 3) * .3 + vn(x, y, 3.5, seed + 7) * .15; }
+  function fbm(x, y, seed) { return vn(x, y, 21, seed) * .55 + vn(x, y, 10.5, seed + 3) * .3 + vn(x, y, 5.25, seed + 7) * .15; }
 
   // where each district sits out in the country (top-left of its 2x2 marker). Islands need the Packet.
   var SITES = [
@@ -25,13 +28,14 @@
     ['halflight', 'concourse'], ['gardens', 'upper'], ['upper', 'observatory'], ['line', 'patchwork'], ['commons', 'waterworks'], ['patchwork', 'margin'], ['margin', 'unalloc'],
     ['undercroft', 'cold'], ['undercroft', 'deep'], ['cold', 'stacks'], ['stacks', 'ring0'], ['bastion', 'registry'], ['bastion', 'quiet'], ['quiet', 'terminal'], ['terminal', 'anchor']];
   var EXTRA = WD.sprawlExtra = WD.sprawlExtra || { sites: [], roads: [], islands: [] };   // dungeons and camps add themselves here (see meridian-dungeons.js)
+  SITES.concat(EXTRA.sites).forEach(function (s) { if (s.scaled) return; var q = T(s.x, s.y); s.x = q[0]; s.y = q[1]; s.scaled = 1; });
 
   var g = []; for (var y = 0; y < H; y++) { g.push([]); for (var x = 0; x < W; x++) g[y].push(','); }
   function set(x, y, c) { if (x >= 0 && y >= 0 && x < W && y < H) g[y][x] = c; }
   function get(x, y) { return x >= 0 && y >= 0 && x < W && y < H ? g[y][x] : '~'; }
   // terrain: a ring of data sea, server ridges, circuit forests, corrupted wastes, still lakes
   for (var y1 = 0; y1 < H; y1++) for (var x1 = 0; x1 < W; x1++) {
-    var cx = (x1 - 60) / 60, cy = (y1 - 46) / 45, d = Math.sqrt(cx * cx + cy * cy) + (fbm(x1, y1, 9) - .5) * .3;
+    var cx = (x1 - 90) / 90, cy = (y1 - 65) / 64, d = Math.sqrt(cx * cx + cy * cy) + (fbm(x1, y1, 9) - .5) * .3;
     var n1 = fbm(x1, y1, 1), n2 = fbm(x1, y1, 2), n3 = fbm(x1, y1, 4), c = ',';
     if (d > .96) c = '~';
     else if (d < .05) c = '.';   // the city's own outskirts: paved and quiet
@@ -43,10 +47,10 @@
   }
   // two rivers of streaming data, running down to the sea
   [[56, 2, 1], [24, 8, -1]].forEach(function (rv, ri) {
-    var x = rv[0], len = 0;
-    for (var y = rv[1]; y < H && len < 140; y++, len++) {
-      x += Math.round(Math.sin(y / 6 + ri * 2) * .9 + rv[2] * .35); x = Math.max(2, Math.min(W - 3, x));
-      if (get(x, y) === '~' && y > 20) break;
+    var r0 = T(rv[0], rv[1]), x = r0[0], len = 0;
+    for (var y = r0[1]; y < H && len < 210; y++, len++) {
+      x += Math.round(Math.sin(y / 9 + ri * 2) * .9 + rv[2] * .35); x = Math.max(2, Math.min(W - 3, x));
+      if (get(x, y) === '~' && y > 30) break;
       set(x, y, 'r'); if (ri === 1 || y % 3) set(x + 1, y, 'r');
     }
   });
@@ -78,15 +82,17 @@
   var ISLES = [{ x: 8, y: 10, item: 'gb', n: 1, text: 'Half-buried in the sand of an island nobody mapped: a gigabyte of clean data, wrapped in an old flag.' }, { x: 112, y: 58, item: 'gb', n: 2, text: 'A message in a bottle. No message. Just two gigabytes and a note: FOR WHOEVER GETS THIS FAR.' },
     { x: 10, y: 44, item: 'mb', n: 4, text: 'A lighthouse that lights nothing. At its foot, a cache: four megabytes and a keeper’s log that just says WAITING.' }, { x: 60, y: 86, item: 'gb', n: 1, text: 'On a sandbar at the bottom of the world: a gigabyte, and someone’s initials scratched into a rock beside a heart.' }];
   var caches = {};
+  ISLES.forEach(function (o) { var q = T(o.x, o.y); o.x = q[0]; o.y = q[1]; });
   ISLES.forEach(function (o) { for (var dy = -2; dy <= 2; dy++) for (var dx = -2; dx <= 2; dx++) if (Math.abs(dx) + Math.abs(dy) <= 3) set(o.x + dx, o.y + dy, Math.abs(dx) + Math.abs(dy) <= 1 ? '.' : ','); set(o.x, o.y, 'c'); caches[o.x + ',' + o.y] = { item: o.item, n: o.n, text: o.text }; });
   // hidden caches out in the open country too, tucked in forests and behind ridges
   var LOOSE = [[30, 24, 'mb', 2], [70, 12, 'mb', 3], [92, 64, 'gb', 1], [14, 54, 'mb', 3], [46, 80, 'mb', 2], [100, 50, 'gb', 1], [40, 16, 'kb', 6], [84, 30, 'mb', 2]];
+  LOOSE.forEach(function (c) { var q = T(c[0], c[1]); c[0] = q[0]; c[1] = q[1]; });
   LOOSE.forEach(function (c) { set(c[0], c[1], 'c'); set(c[0], c[1] + 1, get(c[0], c[1] + 1) === 'M' ? ',' : get(c[0], c[1] + 1)); caches[c[0] + ',' + c[1]] = { item: c[2], n: c[3] }; });
 
   // the harbor: where Vee gets the Packet
-  var HARBOR = { x: 44, y: 64 };
+  var HARBOR = (function () { var q = T(44, 64); return { x: q[0], y: q[1] }; })();
   for (var hy = -2; hy <= 2; hy++) for (var hx = -3; hx <= 3; hx++) set(HARBOR.x + hx, HARBOR.y + hy, hy === 2 ? '~' : '.');
-  for (var hr = 57; hr < HARBOR.y; hr++) set(45, hr, '=');
+  for (var hr = at.line.y + 2; hr < HARBOR.y; hr++) set(at.line.x + 1, hr, '=');   // the road down from the Line to the water
 
   var spawn = [at.plaza.x, at.plaza.y + 2];
   A.sprawl = {
@@ -97,16 +103,20 @@
     npcs: [
       { id: 'ada', p: { hair: 'beanie', body: 'coat', skin: '#4a2e1e', top: '#3a3a44', gray: 1 }, x: HARBOR.x - 2, y: HARBOR.y, name: 'Ada', look: 'echo', h: 13, solid: 1, still: 1 },
       { id: 'cartog', p: { hair: 'long', body: 'coat', glasses: 1, skin: '#c89a78', top: '#5a5a62' }, x: at.plaza.x + 3, y: at.plaza.y + 3, name: 'The Cartographer', look: 'echo', h: 13, solid: 1 },
-      { id: 'pilgrim', p: { hair: 'hood', skin: '#6b4a32', top: '#2e2e36' }, x: 88, y: 46, name: 'Pilgrim', look: 'echo', h: 13 },
-      { id: 'surveyor', p: { hair: 'cap', body: 'apron', skin: '#8a5a3c', top: '#4a5a62' }, x: 30, y: 66, name: 'Surveyor', look: 'echo', h: 13 }
+      { id: 'pilgrim', p: { hair: 'hood', skin: '#6b4a32', top: '#2e2e36' }, x: T(88, 46)[0], y: T(88, 46)[1], name: 'Pilgrim', look: 'echo', h: 13 },
+      { id: 'surveyor', p: { hair: 'cap', body: 'apron', skin: '#8a5a3c', top: '#4a5a62' }, x: T(30, 66)[0], y: T(30, 66)[1], name: 'Surveyor', look: 'echo', h: 13 }
     ],
-    // bugs out here are as strong as the nearest district's, and stronger in the corrupted wastes
+    // bugs out here match the country they're in: a blend of the districts nearby, weighted by how close each one is,
+    // so the plains round the Plaza stay gentle and the road to the Terminal climbs as Vee walks it. Forests are a step meaner, the wastes two
     zone: function (x, y, tileCh) {
-      var best = null, bd = 1e9;
-      SITES.forEach(function (s) { var a2 = A[s.id]; if (!a2 || !a2.enc || s.island) return; var dd = (s.x - x) * (s.x - x) + (s.y - y) * (s.y - y); if (dd < bd) { bd = dd; best = a2; } });
-      if (!best) return null;
-      var bump = tileCh === 'x' ? 3 : tileCh === 'f' ? 1 : 0;
-      return { lv: best.lv + bump, lvMax: (best.lvMax || best.lv) + bump, foes: best.enc.foes, tier: best.tier || 1 };
+      var near = [];
+      SITES.forEach(function (s) { var a2 = A[s.id]; if (!a2 || !a2.enc || s.island) return; var dd = Math.sqrt((s.x + .5 - x) * (s.x + .5 - x) + (s.y + .5 - y) * (s.y + .5 - y)); near.push({ a: a2, d: Math.max(1, dd) }); });
+      if (!near.length) return null;
+      near.sort(function (p, q) { return p.d - q.d; }); near = near.slice(0, 3);
+      var wsum = 0, lv = 0, lvM = 0; near.forEach(function (n) { var w = 1 / Math.pow(n.d, 4); wsum += w; lv += n.a.lv * w; lvM += (n.a.lvMax || n.a.lv) * w; });
+      lv = Math.round(lv / wsum); lvM = Math.max(lv, Math.round(lvM / wsum));
+      var bump = tileCh === 'x' ? 2 : tileCh === 'f' ? 1 : 0, best = near[0].a;
+      return { lv: lv + bump, lvMax: lvM + bump, foes: best.enc.foes, tier: best.tier || 1 };
     }
   };
 
@@ -141,6 +151,77 @@
     for (var j = 0; j < 2; j++) for (var i = 0; i < 2; i++) exits[(s.x + i) + ',' + (s.y + j)] = [id, best[2], best[3], { site: id }];
   }
   ALL.forEach(function (s) { if (s.custom) { for (var j = 0; j < 2; j++) for (var i = 0; i < 2; i++) exits[(s.x + i) + ',' + (s.y + j)] = [s.id, s.to[0], s.to[1], { site: s.id }]; var da = A[s.id]; if (da && da.dungeonExit) da.exits[da.dungeonExit[0] + ',' + da.dungeonExit[1]] = ['sprawl', s.x, s.y + 2]; } else gateFor(s.id, s); });
+
+
+  /* ---------- the districts stand apart: every road out of a district leads onto the Sprawl ----------
+     Roads that used to run straight from one district into the next now open onto the country, on the side of the district's marker
+     they face. Going in, Vee arrives by the road on the side he walked up from. Places reached only by climbing or descending
+     (Upstream, the Successor, the Rack, the Console, the Infirmary) keep their own way in. */
+  var SITE = {}; SITES.forEach(function (s) { SITE[s.id] = s; });
+  var FACE = { N: 'up', S: 'down', W: 'left', E: 'right' }, INWARD = { N: 'down', S: 'up', W: 'right', E: 'left' };
+  function outside(st, side) { return side === 'N' ? [st.x, st.y - 1] : side === 'S' ? [st.x, st.y + 2] : side === 'W' ? [st.x - 1, st.y + 1] : [st.x + 2, st.y]; }
+  function sideOf(a, x, y) {
+    var w = a.map[0].length, h = a.map.length, d = [['W', x], ['E', w - 1 - x], ['N', y], ['S', h - 1 - y]];
+    d.sort(function (p, q) { return p[1] - q[1]; }); return d[0][0];
+  }
+  function inner(a, x, y, side) { var w = a.map[0].length, h = a.map.length; return side === 'W' ? [Math.min(w - 2, x + 1), y] : side === 'E' ? [Math.max(1, x - 1), y] : side === 'N' ? [x, Math.min(h - 2, y + 1)] : [x, Math.max(1, y - 1)]; }
+  // which story gates stand between the Plaza and each district (worked out on the old road map, before the roads are turned outward)
+  var GATES = [], LOCKS = {};
+  Object.keys(SITE).forEach(function (id) { var a = A[id]; if (!a) return; Object.keys(a.gates || {}).forEach(function (k) { var gt = a.gates[k]; if (gt && gt.to && SITE[gt.to[0]] && !GATES.some(function (g0) { return g0.from === id && g0.to === gt.to[0]; })) GATES.push({ from: id, to: gt.to[0], need: gt.need, shut: gt.shut }); }); });   // a gate two tiles wide is one gate
+  function reach(skip) {
+    var seen = { plaza: 1 }, q = ['plaza'];
+    while (q.length) {
+      var c = q.shift(), a = A[c]; if (!a) continue;
+      var nx = Object.keys(a.exits || {}).map(function (k) { return a.exits[k][0]; }).filter(function (t) { return t !== 'sprawl' && SITE[t]; });
+      GATES.forEach(function (g) { if (g.from === c && g !== skip) nx.push(g.to); });
+      nx.forEach(function (t) { if (!seen[t]) { seen[t] = 1; q.push(t); } });
+    }
+    return seen;
+  }
+  GATES.forEach(function (g) { var r = reach(g); Object.keys(SITE).forEach(function (id) { if (!r[id] && reach(null)[id]) (LOCKS[id] = LOCKS[id] || []).push(g); }); });
+  // the two places out at sea are reached by Packet; the story still decides when they open
+  LOCKS.tether = [{ need: function (G) { return !!(G.f.watchdog && G.f.ending); }, shut: ['THE TETHER.', 'The cable rises out of the sea into the dark. The Board’s Watchdog still guards the Anchor, and nothing climbs while it does.'] }];
+  LOCKS.firmware = [{ need: function (G) { return !!G.f.merged; }, shut: ['FIRMWARE.', 'A chip the size of an island, sealed shut. Nothing below Ring 0 opens until there is one list, not two.'] }];
+  var SHUT = {
+    bastion: function (G) { return ['THE BASTION.', 'The outer gate is shut. A panel reads: FIVE LANDMARKS REQUIRED.', 'Answering: ' + (G.lights ? G.lights() : 0) + ' of 6.']; },
+    quiet: function () { return ['THE QUIET.', 'The only road in runs past the Bastion, and the Keep holds it shut. Whatever sits in the Keep has to be dealt with first.']; }
+  };
+  WD.siteLock = function (G, id) {   // null if Vee may go in; otherwise what the closed way says
+    var L = LOCKS[id]; if (!L) return null;
+    for (var i = 0; i < L.length; i++) { var g = L[i], ok = false; try { ok = g.need ? !!g.need(G) : false; } catch (e) {} if (ok) continue;
+      if (!g.to) return g.shut;
+      var NM = (A[id] && A[id].name || id).toUpperCase() + '.', via = g.to !== id ? ['The only way in runs through ' + (A[g.to] ? A[g.to].name.replace(/^The /, 'the ') : g.to) + ', and that way is still shut.'] : [];
+      if (SHUT[g.to]) return g.to === id ? SHUT[g.to](G) : [NM].concat(via, SHUT[g.to](G).slice(1));
+      return [NM].concat(via, g.shut || ['The way in is sealed. The story hasn’t opened it yet.']); }
+    return null;
+  };
+  Object.keys(SITE).forEach(function (id) {
+    var a = A[id], st = SITE[id]; if (!a || !a.map) return;
+    var roads = a.roadsIn = {};
+    function addIn(side, p) { (roads[side] = roads[side] || []).push(p); }
+    Object.keys(a.exits || {}).forEach(function (k) {
+      var e = a.exits[k], xy = k.split(',').map(Number);
+      if (e[0] !== 'sprawl' && !SITE[e[0]]) return;   // a way up or down stays as it is
+      var side = sideOf(a, xy[0], xy[1]), o = outside(st, side);
+      a.exits[k] = ['sprawl', o[0], o[1], { side: side, face: FACE[side] }];
+      addIn(side, inner(a, xy[0], xy[1], side));
+    });
+    Object.keys(a.gates || {}).forEach(function (k) {
+      var gt = a.gates[k]; if (!gt || !gt.to || !SITE[gt.to[0]]) return;
+      var xy = k.split(',').map(Number), side = sideOf(a, xy[0], xy[1]), o = outside(st, side);
+      gt.to = ['sprawl', o[0], o[1], { side: side, face: FACE[side] }];
+    });
+    if (!Object.keys(roads).length) addIn('S', a.spawn);
+  });
+  if (A.tether && A.tether.roadsIn) delete A.tether.roadsIn.N;   // the Tether is climbed from its foot, whichever way the Packet came in
+  var ORDER = { N: ['N', 'W', 'E', 'S'], S: ['S', 'E', 'W', 'N'], W: ['W', 'S', 'N', 'E'], E: ['E', 'N', 'S', 'W'] };
+  WD.siteEntry = function (id, side) {   // the tile just inside the road on the side Vee walked up from, or the nearest road there is
+    var a = A[id]; if (!a || !a.roadsIn) return null;
+    var pick = (ORDER[side] || ORDER.S).filter(function (sd) { return a.roadsIn[sd]; })[0]; if (!pick) return null;
+    var L = a.roadsIn[pick], p = L[Math.floor(L.length / 2)];
+    return [p[0], p[1], { face: INWARD[pick] }];
+  };
+  WD.siteSides = { outside: outside };
 
   /* ---------- talking out in the country ---------- */
   WD.talk.ada = function (G) {

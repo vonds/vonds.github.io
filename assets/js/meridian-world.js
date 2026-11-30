@@ -2115,8 +2115,8 @@
   DOORS['anchor:gate'] = function (G, b) {
     var f = G.f; if (!f.watchdog) return anchorGate(G, b);
     if (!f.ending) return G.say('Anchor gate', ['The gate stands open. The tether rises into the dark.', 'Not yet. Meridian still needs Vee down here. (Finish the story at the Terminal first.)']);
-    G.say('Anchor gate', ['The gate stands open. The Watchdog lifts its head, then puts it down again.', f.ending === 'cut' ? 'The tether still hangs from the sky, cut somewhere far above. There are rungs. Someone put rungs on it.' : 'The tether hums. Everything Meridian got back came down this cable. There are rungs on it, for whoever maintains it.'],
-      [{ label: 'Climb', fn: function () { G.travel(['tether', 12, 31]); } }, { label: 'Not yet', fn: null }]);
+    G.say('Anchor gate', ['The gate stands open. The Watchdog lifts its head, then puts it down again.', f.ending === 'cut' ? 'The tether still hangs from the sky, cut somewhere far above. There are rungs. Someone put rungs on it.' : 'The tether hums. Everything Meridian got back came down this cable. There are rungs on it, for whoever maintains it.',
+      'The cable’s foot stands out in the north sea, past the shore. The Watchdog has stood down: the Tether will let the Packet tie up now.']);
   };
   SPOTS['tether:15,26'] = function (G) { G.rest(); G.say('Rung station', ['A maintenance alcove bolted to the cable. A cot, a heater, a sign: REST BEFORE CLIMBING.', 'Vee rests. HP restored. He will restart here if his process dies.']); };
   STEPS.tether = function (G, x, y) {
@@ -2323,8 +2323,7 @@
   SPOTS['ring0:9,5'] = function (G) {
     var f = G.f;
     if (!f.merged) return G.say('Maintenance hatch', ['A hatch in the floor of Ring 0, stencilled RING −1. HYPERVISOR. NO GUEST ACCESS.', 'It doesn’t open. Ring 0 is the lowest floor anyone here has needed. For now.']);
-    G.say('Maintenance hatch', ['RING −1. The hatch is open now. Every process in both cities got the same message last night: a wipe is scheduled, and it’s been moved forward.', 'Whatever is under Ring 0 is under both cities at once.'],
-      [{ label: 'Go down', fn: function () { G.travel(['firmware', 2, 1]); } }, { label: 'Not yet', fn: null }]);
+    G.say('Maintenance hatch', ['RING −1. The hatch is open now. Every process in both cities got the same message last night: a wipe is scheduled, and it’s been moved forward.', 'Whatever is under Ring 0 is under both cities at once.', 'Below the hatch the shaft is full of seawater. Far out past the south-east shore, something the size of an island has surfaced: Firmware. The Packet can reach it now.']);
   };
   SPOTS['firmware:7,4'] = function (G) { G.rest(); G.say('Boot sector', ['The first 512 bytes the machine ever reads. It’s quiet here. Vee rests.', 'HP restored. He will restart here if his process dies.']); };
   DOORS['firmware:daemon'] = function (G) {
