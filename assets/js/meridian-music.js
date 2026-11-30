@@ -144,15 +144,17 @@
   var LAYER = { lead: 0, harm: 1, drum: 2, bass: 3 };
   function tick(until) {
     if (!song || !AC) return; if (until == null) until = AC.currentTime + .2;
-    var S = song, sd = 60 / S.bpm / 4, beat = S.m === 12 ? 4 : 4;
+    var S = song, sd = 60 / S.bpm / 4, beat = 4;
     while (nextT < until) {
-      var swing = (step % 2 === 1 && S.sw) ? S.sw * sd : 0, inBar = step % S.C.M;
-      S.C.V.forEach(function (vv) {
+      // the form, four passes long: A, A with a lifted echo, the B section (or A again with a fill), then A as a sparse breath
+      var ph = (S.loops || 0) % 4, C = ph === 2 && S.CB ? S.CB : S.C, swing = (step % 2 === 1 && S.sw) ? S.sw * sd : 0, inBar = step % C.M, last = C.L - step;
+      var fillHere = (ph === 1 || ph === 2) && last <= 4 && C.hasDr;
+      C.V.forEach(function (vv) {
         var v = vv.v, lay = LAYER[v.l || (v.mel ? 'lead' : v.dr ? 'drum' : v.bass ? 'bass' : 'harm')] || 0;
         if (thinN >= 1 && lay === 1) return; if (thinN >= 2 && lay === 2) return; if (thinN >= 3 && lay === 3) return;
-        if (v.from && S.loops < v.from) return;
-        var e = vv.ev[step % vv.ev.length], ph = (S.loops || 0) % 4, last = S.C.L - (step % S.C.L);   // the form: A, A with a lifted echo, A with a fill, then a sparse breath
-        if (ph === 2 && v.dr && last <= 4 && lay === 2 && S.C.hasDr) { drum(last % 2 ? 's' : 't', nextT + swing, (v.g || 1) * (.6 + (4 - last) * .12)); return; }
+        if (v.from && S.loops < v.from && C === S.C) return;
+        var e = vv.ev[step % vv.ev.length];
+        if (fillHere && v.dr) { drum(last % 2 ? 's' : 't', nextT + swing, (v.g || 1) * (.6 + (4 - last) * .12)); return; }
         if (!e) return;
         if (e.k) { if (ph === 3 && e.k !== 'k' && e.k !== 'c') return; drum(e.k, nextT + swing, (v.g || 1) * (inBar === 0 ? 1.1 : 1)); return; }
         if (ph === 3 && v.mel && inBar % beat !== 0 && e.d < 4) return;
@@ -163,8 +165,28 @@
         if (ph === 1 && v.mel && !S.amb) note(e.n[0] + 12, nextT + swing + hum + .012, Math.min(len, 1.2), 'glass', g * .22, { room: .9, echo: .5 });
       });
       step++; nextT += sd;
-      if (step % S.C.L === 0) S.loops = (S.loops || 0) + 1;
+      if (step >= C.L) { step = 0; S.loops = (S.loops || 0) + 1; }
     }
+  }
+
+  // a B section: its own chords and melody over the song's own band. Songs without one get theirs from their own bars, in a new order
+  function bSection(S) {
+    var B = S.b, ch = toks(S.chords), sh = Math.floor(ch.length / 2);
+    if (!B) {
+      if (ch.length < 4) return null;
+      var rot = function (arr) { return arr.slice(sh).concat(arr.slice(0, sh)); };
+      B = { chords: rot(ch).join(' '), i: S.bi, rotMel: rot };
+    }
+    var v2 = (S.v || []).map(function (v) {
+      var c = {}; Object.keys(v).forEach(function (k) { c[k] = v[k]; });
+      if (v.mel) {
+        if (B.mel) c.mel = B.mel; else if (B.rotMel) { var bars = v.mel.split('|'), k = sh % bars.length; if (bars.length % ch.length === 0 || ch.length % bars.length === 0) c.mel = bars.slice(k).concat(bars.slice(0, k)).join('|'); }
+        c.i = B.i || ({ lead: 'box', box: 'lead', glass: 'lead', p12: 'pluck', p25: 'glass', p50: 'box', pluck: 'glass' }[v.i] || v.i);
+        if (B.oct != null) c.oct = B.oct; c.g = (v.g || 1) * (B.mg || 1);
+      }
+      return c;
+    });
+    return compile({ chords: B.chords, m: S.m, v: v2 });
   }
 
   /* ============================== THE SCORE ============================== */
@@ -175,36 +197,36 @@
   };
   var SONGS = {
     /* ----- the title, and the way down ----- */
-    title: { name: 'Afterlift', bpm: 62, m: 12, echo: [6, .45, .35], wow: 8, chords: 'Gmaj7 Dmaj7 Em9 Cmaj7#11',
+    title: { b: { chords: 'Em9 Cmaj7 Am9 D7sus4', mel: 'G5 - - - - - E5 - - - B4 - | C5 - - - - - - - E5 - G5 - | A5 - - - G5 - E5 - - - C5 - | D5 - - - - - - - - - - -' }, name: 'Afterlift', bpm: 62, m: 12, echo: [6, .45, .35], wow: 8, chords: 'Gmaj7 Dmaj7 Em9 Cmaj7#11',
       v: [{ pad: 'x - - - - - - - - - - -', o: 3, i: 'pad', g: .9 }, { bass: 'R - - - - - 5 - - - - -', i: 'hum', g: .7 },
         { mel: 'B4 - - - - - A4 - D5 - - - | C#5 - - - - - A4 - - - - - | B4 - - - G4 - F#4 - - - E4 - | F#4 - - - - - - - - - - - | B4 - - - - - D5 - F#5 - - - | E5 - - - - - C#5 - - - - - | D5 - - - B4 - A4 - - - G4 - | B4 - - - - - - - - - - -', i: 'box', g: .9, echo: .6 }] },
 
     /* ----- the city, district by district ----- */
-    plaza: { name: 'Plaza at Dusk', bpm: 66, m: 12, echo: [6, .38, .3], wow: 6, chords: 'Gmaj7 Dmaj7 Gmaj7 Dmaj7 Em7 Bm7 Cmaj7 D7sus4',
+    plaza: { b: { chords: 'Cmaj7 Bm7 Am7 D7sus4', mel: 'E5 - - - - - G5 - - - E5 - | D5 - - - - - B4 - - - - - | C5 - - - E5 - - - A5 - - - | F#5 - - - - - - - - - - -' }, name: 'Plaza at Dusk', bpm: 66, m: 12, echo: [6, .38, .3], wow: 6, chords: 'Gmaj7 Dmaj7 Gmaj7 Dmaj7 Em7 Bm7 Cmaj7 D7sus4',
       v: [{ bass: 'R - - - . . . . . . . .', i: 'tri', g: .75 }, { arp: '. . . . 1 - 2 - 3 - . .', o: 4, i: 'p50', g: .32 },
         { mel: 'F#5 - - - - - E5 - - - - - | F#5 - - - - - A5 - - - F#5 - | E5 - - - - - D5 - - - - - | C#5 - - - - - - - - - - - | B4 - - - - - D5 - - - E5 - | F#5 - - - - - A5 - - - - - | G5 - - - - - E5 - - - D5 - | E5 - - - - - - - - - - -', i: 'lead', g: .7, echo: .4 }] },
     lastweek: { name: 'Seven Days', bpm: 58, m: 12, echo: [6, .5, .45], wow: 12, chords: 'Gmaj7 Dmaj7 Em9 Cmaj7',
       v: [{ bass: 'R - - - - - - - - - - -', i: 'hum', g: .6 }, { arp: '. . . . 2 - . . 3 - . .', o: 4, i: 'box', g: .5, echo: .7 },
         { mel: 'F#5 - - - - - - - - - E5 - | D5 - - - - - - - - - - - | B4 - - - - - - - D5 - - - | E5 - - - - - - - - - - -', i: 'glass', g: .8, echo: .7 }] },
-    commons: { name: 'Spring Orders', bpm: 82, m: 16, sw: .28, echo: [3, .3, .25], wow: 14, chords: 'Fmaj9 Em7 Dm9 Cmaj7 Fmaj9 Em7 Dm9 G7sus4',
+    commons: { b: { chords: 'Bbmaj7 Am7 Gm9 C7sus4', mel: 'D5 - - - F5 - A5 - - - G5 F5 - - . . | E5 - - - C5 - - - . . . . . . . . | F5 - - - D5 - Bb4 - - - A4 - G4 - . . | G4 - - - - - - - . . . . . . . .' }, name: 'Spring Orders', bpm: 82, m: 16, sw: .28, echo: [3, .3, .25], wow: 14, chords: 'Fmaj9 Em7 Dm9 Cmaj7 Fmaj9 Em7 Dm9 G7sus4',
       v: [{ pad: 'x - - - - - - - . . x - - - - -', o: 3, i: 'pad', g: .9 }, { bass: 'R - . . . . R 5 . . 8 . 7 . 5 .', i: 'tri', g: .85 }, { dr: DR.lofi, g: .8 }, { dr: 'h . h h . h h . h . h h . h . h', g: .5 },
         { mel: 'A4 - C5 - E5 - D5 C5 - - . . . . . . | B4 - - - G4 - - - . . . . . . . . | A4 - C5 - F5 - E5 D5 - - C5 - . . . . | E5 - - - - - - - . . . . D5 - C5 - | A4 - C5 - E5 - G5 - - F5 E5 - . . . . | D5 - - - B4 - - - . . G4 - A4 - B4 - | C5 - - - A4 - F4 - . . E4 - F4 - A4 - | G4 - - - - - - - . . . . . . . .', i: 'lead', g: .6, echo: .3 }] },
-    halflight: { name: 'Halflight Lullaby', bpm: 70, m: 12, echo: [6, .4, .35], wow: 7, chords: 'Abmaj7 Fm9 Dbmaj7 Eb7sus4 Abmaj7 Cm7 Dbmaj7 Eb',
+    halflight: { b: { chords: 'Dbmaj7 Cm7 Bbm9 Eb7sus4', mel: 'F5 - - - Ab5 - - - F5 - Eb5 - | Eb5 - - - - - - - C5 - - - | Db5 - - - F5 - - - Ab5 - G5 - | G5 - - - - - - - - - - -' }, name: 'Halflight Lullaby', bpm: 70, m: 12, echo: [6, .4, .35], wow: 7, chords: 'Abmaj7 Fm9 Dbmaj7 Eb7sus4 Abmaj7 Cm7 Dbmaj7 Eb',
       v: [{ arp: '0 - 2 - 3 - 1 - 2 - 3 -', o: 3, i: 'p50', g: .26 }, { bass: 'R - - - - - . . . . . .', i: 'tri', g: .7 },
         { mel: 'C5 - - - Eb5 - - - C5 - Bb4 - | Ab4 - - - - - - - - - - - | F4 - - - Ab4 - - - C5 - Db5 - | Bb4 - - - - - - - - - - - | C5 - - - Eb5 - - - F5 - Eb5 - | G4 - - - Bb4 - - - C5 - - - | Ab4 - - - F4 - - - Db5 - C5 - | Bb4 - - - - - - - G4 - - -', i: 'box', g: .85, echo: .5 }] },
-    gardens: { name: 'Glasshouse', bpm: 92, m: 16, echo: [3, .45, .4], chords: 'Cmaj7#11 Cmaj7#11 Am9 D9 Cmaj7#11 Em9 Fmaj9 G69',
+    gardens: { b: { chords: 'Am9 Fmaj9 Dm9 G69', mel: 'C6 - - - - - - - A5 - - - E5 - - - | F5 - - - - - - - . . . . A5 - C6 - | D6 - - - C6 - A5 - F5 - - - D5 - - - | E5 - - - - - - - D5 - - - - - - -' }, name: 'Glasshouse', bpm: 92, m: 16, echo: [3, .45, .4], chords: 'Cmaj7#11 Cmaj7#11 Am9 D9 Cmaj7#11 Em9 Fmaj9 G69',
       v: [{ arp: '0 2 4 1 3 2 4 3 0 2 4 1 3 4 2 1', o: 4, i: 'glass', g: .55, echo: .6 }, { bass: 'R - - - . . 5 - . . R - . . . .', i: 'tri', g: .7 }, { dr: 'c . . c . . c . . c . . c . c .', g: .6 },
         { mel: 'E5 - - - F#5 - - - G5 - - - B5 - - - | A5 - - - - - - - - - - - . . . . | C6 - - - B5 - A5 - G5 - - - E5 - - - | F#5 - - - - - - - - - - - - - - -', i: 'lead', g: .5, echo: .5, from: 1 }] },
-    undercroft: { name: 'Moth’s Workshop', bpm: 104, m: 16, sw: .15, echo: [3, .35, .3], wow: 10, chords: 'Dm9 Dm9 G9 G9 Bbmaj7 A7sus4 Dm9 Em7',
+    undercroft: { b: { chords: 'Bbmaj7 C6 Am7 Dm9', mel: 'F5 - . . D5 - . . F5 - G5 - A5 - . . | . . . . . . . . E5 - G5 - C6 - . . | A5 - . . E5 - . . C5 - E5 - A5 - . . | . . . . . . . . D5 - - - - - - -' }, name: 'Moth’s Workshop', bpm: 104, m: 16, sw: .15, echo: [3, .35, .3], wow: 10, chords: 'Dm9 Dm9 G9 G9 Bbmaj7 A7sus4 Dm9 Em7',
       v: [{ dr: DR.glitch, g: .9 }, { dr: 'h h . h h . h h . h h . h . h h', g: .35 }, { bass: 'R . . R . . 8 . R . . 5 . 7 . .', i: 'tri', g: .85 }, { arp: '0 . 2 . 4 . 3 . 0 . 2 . 4 3 2 .', o: 4, i: 'pluck', g: .55 },
         { mel: 'A4 - C5 - . . F5 - E5 - D5 - C5 - . . | . . . . . . . . . . . . . . . . | B4 - D5 - . . G5 - F5 - E5 - D5 - . . | . . . . . . . . . . . . . . . .', i: 'p12', g: .5, from: 1 }] },
-    bastion: { name: 'Gatekeeper', bpm: 76, m: 16, echo: [4, .3, .25], chords: 'Em Em C D Em Em Am B7',
+    bastion: { b: { chords: 'C G Am B7', mel: 'G5 - - - - - - - E5 - - - C5 - - - | D5 - - - - - - - B4 - - - G4 - - - | A4 - - - C5 - - - E5 - - - A5 - - - | F#5 - - - - - - - D#5 - - - - - - -' }, name: 'Gatekeeper', bpm: 76, m: 16, echo: [4, .3, .25], chords: 'Em Em C D Em Em Am B7',
       v: [{ dr: DR.march, g: .8 }, { bass: 'R - - - R - - - R - - - 5 - - -', i: 'tri', g: .9 }, { pad: 'x - - - - - - - x - - - - - - -', o: 3, i: 'p50', g: .45, max: 3 },
         { mel: 'E5 - - - - - - - B4 - - - - - - - | G4 - - - A4 - B4 - - - - - - - - - | C5 - - - B4 - A4 - G4 - - - F#4 - - - | E4 - - - - - - - - - - - - - - - | E5 - - - D5 - - - B4 - - - - - - - | G4 - A4 - B4 - - - E5 - - - - - - - | C5 - - - B4 - A4 - - - E4 - - - - - | D#4 - - - - - - - F#4 - - - B4 - - -', i: 'lead', g: .6 }] },
     quiet: { name: 'The Quiet', bpm: 50, m: 16, echo: [8, .62, .55], wow: 10, chords: 'Dmaj7 Dmaj7 Bm9 Gmaj7#11',
       v: [{ pad: 'x - - - - - - - - - - - - - - -', o: 3, i: 'pad', g: .7 },
         { mel: 'A5 - - - - - - - . . . . . . . . | . . . . . . . . . . . . . . . . | F#5 - - - - - - - . . . . E5 - - - | . . . . . . . . . . . . . . . . | C#6 - - - - - - - . . . . . . . . | . . . . . . . . B5 - - - - - - - | . . . . . . . . . . . . . . . . | . . . . . . . . . . . . . . . .', i: 'glass', g: .7, echo: .8 }] },
-    terminal: { name: 'Platform Nine', bpm: 72, m: 16, echo: [6, .45, .35], wow: 6, chords: 'Bbmaj7 Bbmaj7 Gm9 Gm9 Ebmaj7 F7sus4 Bbmaj7 F',
+    terminal: { b: { chords: 'Ebmaj7 Dm7 Cm9 F7sus4', mel: 'G5 - - - - - - - Bb5 - - - G5 - - - | F5 - - - - - - - D5 - - - . . . . | Eb5 - - - D5 - C5 - - - Bb4 - C5 - - - | C5 - - - - - - - . . . . . . . .' }, name: 'Platform Nine', bpm: 72, m: 16, echo: [6, .45, .35], wow: 6, chords: 'Bbmaj7 Bbmaj7 Gm9 Gm9 Ebmaj7 F7sus4 Bbmaj7 F',
       v: [{ arp: 'D6 . . . . . . . . . . . . . . .'.replace('D6', '0'), o: 5, i: 'glass', g: .55, echo: .6 }, { pad: 'x - - - - - - - - - - - - - - -', o: 3, i: 'pad', g: .7 }, { bass: 'R - - - - - - - 5 - - - - - - -', i: 'tri', g: .6 },
         { mel: 'F5 - - - D5 - - - . . . . . . . . | C5 - - - Bb4 - - - . . . . . . . . | D5 - - - - - - - F5 - - - G5 - - - | F5 - - - - - - - - - - - . . . . | G5 - - - F5 - Eb5 - D5 - - - . . . . | C5 - - - - - - - . . . . . . . . | D5 - - - Bb4 - - - F4 - - - Bb4 - - - | A4 - - - - - - - - - - - . . . .', i: 'lead', g: .55, echo: .4 }] },
     line: { name: 'The Line', bpm: 88, m: 16, sw: .3, wow: 12, echo: [3, .3, .2], chords: 'Am7 D9 Gmaj7 Cmaj7 F#m7b5 B7 Em7 Em7',
@@ -285,18 +307,18 @@
       v: [{ pad: 'x - - - - - - - - - - - - - - -', o: 3, i: 'pad', g: .55 }, { arp: '4 . . . . . . . . . . . 2 . . .', o: 5, i: 'glass', g: .5, echo: .85 }, { dr: DR.heart, g: .6 }] },
 
     /* ----- out on the Sprawl ----- */
-    sprawl: { name: 'The Sprawl', bpm: 94, m: 16, sw: .22, echo: [3, .35, .28], wow: 10, chords: 'Gadd9 Gadd9 Em7 Em7 Cmaj7 Cmaj7 Dsus4 D',
+    sprawl: { b: { chords: 'Cmaj7 D6 Bm7 Em7', mel: 'E5 - G5 - . . C6 - - - B5 - A5 - G5 - | A5 - - - - - - - . . . . F#5 - G5 - | F#5 - D5 - . . B4 - - - D5 - F#5 - A5 - | G5 - - - - - - - . . . . . . . .' }, name: 'The Sprawl', bpm: 94, m: 16, sw: .22, echo: [3, .35, .28], wow: 10, chords: 'Gadd9 Gadd9 Em7 Em7 Cmaj7 Cmaj7 Dsus4 D',
       v: [{ arp: '0 . 2 . 3 . 2 . 0 . 2 . 3 . 4 .', o: 4, i: 'pluck', g: .45 }, { bass: 'R - . . R . 5 . R - . . 8 . 5 .', i: 'tri', g: .8 }, { dr: 'k . h . s . h . k . h k s . h .', g: .65 },
         { mel: 'B4 - D5 - . . G5 - - - F#5 - E5 - D5 - | E5 - - - - - - - . . . . . . . . | B4 - D5 - . . G5 - - - A5 - B5 - G5 - | E5 - - - - - - - . . . . . . . . | C5 - E5 - G5 - - - B5 - A5 - G5 - E5 - | G5 - - - - - - - . . . . D5 - E5 - | F#5 - - - E5 - D5 - - - A4 - B4 - C5 - | D5 - - - - - - - . . . . . . . .', i: 'lead', g: .55 }] },
 
     /* ----- fights ----- */
-    battle: { name: 'Exception', bpm: 138, m: 16, sw: .12, echo: [3, .25, .2], chords: 'Am7 Am7 Fmaj7 G6 Am7 Am7 Dm9 E7',
+    battle: { b: { chords: 'Dm9 Am7 Bbmaj7 E7', mel: 'A5 - . A5 F5 - D5 - . . F5 - A5 - C6 - | C6 - - - B5 - A5 - G5 - E5 - . . . . | D5 - F5 - Bb5 - A5 - F5 - D5 - F5 - A5 - | G#5 - - - - - - - E5 - - - B4 - - -' }, name: 'Exception', bpm: 138, m: 16, sw: .12, echo: [3, .25, .2], chords: 'Am7 Am7 Fmaj7 G6 Am7 Am7 Dm9 E7',
       v: [{ dr: 'k . h . s . h k . k h . s . h h', g: .9 }, { bass: 'R . R 8 . R . 5 R . R 8 . 7 . 5', i: 'tri', g: .9 }, { arp: '0 2 3 2 0 2 3 2 1 2 3 2 1 2 3 4', o: 4, i: 'p12', g: .3 },
         { mel: 'E5 - . E5 G5 - E5 - D5 - C5 - D5 - E5 - | A4 - - - - - - - . . C5 - D5 - E5 - | F5 - . F5 A5 - F5 - E5 - D5 - C5 - D5 - | E5 - - - - - - - G5 - - - - - - - | E5 - . E5 G5 - E5 - D5 - C5 - D5 - E5 - | A5 - - - - - G5 - E5 - - - . . . . | F5 - E5 - D5 - C5 - D5 - F5 - A5 - G5 - | G#5 - - - - - - - B5 - - - - - - -', i: 'lead', g: .6 }] },
     battle2: { name: 'Kernel Panic Waltz', bpm: 168, m: 12, echo: [3, .25, .2], chords: 'Dm Dm Bbmaj7 A7 Dm Gm A7 A7',
       v: [{ dr: 'k . . . s . k . s . s .', g: .9 }, { bass: 'R . . . 5 . . . 8 . . .', i: 'tri', g: .9 }, { arp: '. . . . 0 2 . . 1 3 . .', o: 4, i: 'p25', g: .35 },
         { mel: 'A5 - - - - - F5 - - - D5 - | E5 - - - - - - - - - . . | F5 - - - - - D5 - - - Bb4 - | C#5 - - - - - E5 - - - A5 - | D6 - - - - - A5 - - - F5 - | G5 - - - - - Bb5 - - - G5 - | E5 - - - F5 - - - G5 - - - | A5 - - - - - - - - - - -', i: 'lead', g: .6 }] },
-    boss: { name: 'Army of Bugs', bpm: 150, m: 16, echo: [3, .3, .25], wow: 8, chords: 'Em Em C D Em Em Am B',
+    boss: { b: { chords: 'Am C B7 Em', mel: 'A5 - - - C6 - - - E6 - - - D6 - C6 - | G5 - - - - - - - E5 - - - G5 - - - | F#5 - - - A5 - - - B5 - - - D#6 - - - | E6 - - - - - - - - - - - . . . .' }, name: 'Army of Bugs', bpm: 150, m: 16, echo: [3, .3, .25], wow: 8, chords: 'Em Em C D Em Em Am B',
       v: [{ dr: 'k . c k s . k c k . c k s c s s', g: 1 }, { bass: 'R R 8 R R 8 R 8 R R 8 R 5 5 7 7', i: 'tri', g: .95 }, { pad: 'x - - . x - - . x - - . x - . .', o: 3, i: 'p25', g: .32, max: 3 },
         { mel: 'B5 - - - - - A5 - G5 - - - F#5 - - - | E5 - - - - - - - . . . . D5 - E5 - | G5 - - - - - F#5 - E5 - - - D5 - - - | E5 - - - - - - - - - - - . . . . | E6 - - - - - D6 - B5 - - - A5 - - - | G5 - - - - - - - . . E5 - G5 - B5 - | C6 - - - B5 - A5 - G5 - - - E5 - - - | D#5 - - - - - - - F#5 - - - - - - -', i: 'lead', g: .65 }] },
     corvin: { name: 'Continuity Suite', bpm: 132, m: 12, echo: [3, .3, .25], chords: 'Cm Cm Ab Ab Fm G Cm G7',
@@ -322,7 +344,7 @@
     letter: { name: 'Mara’s Letter', bpm: 56, m: 12, echo: [6, .5, .45], wow: 6, chords: 'Dbmaj7 Bbm9 Gbmaj7 Ab7sus4 Dbmaj7 Fm7 Gbmaj7#11 Ab',
       v: [{ pad: 'x - - - - - - - - - - -', o: 3, i: 'pad', g: .75 },
         { mel: 'F5 - - - - - Eb5 - - - Db5 - | C5 - - - - - - - - - - - | Bb4 - - - Db5 - - - Gb5 - - - | F5 - - - - - Eb5 - - - - - | F5 - - - - - Ab5 - - - F5 - | Eb5 - - - - - C5 - - - - - | Db5 - - - - - Bb4 - - - C5 - | Db5 - - - - - - - - - - -', i: 'glass', g: .75, echo: .7 }] },
-    bench: { name: 'Nothing Scheduled. Sit.', bpm: 60, m: 12, echo: [6, .48, .42], wow: 7, chords: 'Gmaj7 Dmaj7 Em9 Cmaj7 Gmaj7 Bm7 Cmaj7#11 D69',
+    bench: { b: { chords: 'Am9 D9 Bm7 Em9', mel: 'C5 - - - - - E5 - - - G5 - | F#5 - - - - - D5 - - - - - | D5 - - - B4 - - - A4 - F#4 - | G4 - - - - - - - - - - -' }, name: 'Nothing Scheduled. Sit.', bpm: 60, m: 12, echo: [6, .48, .42], wow: 7, chords: 'Gmaj7 Dmaj7 Em9 Cmaj7 Gmaj7 Bm7 Cmaj7#11 D69',
       v: [{ pad: 'x - - - - - - - - - - -', o: 3, i: 'pad', g: .7 }, { bass: 'R - - - - - - - - - - -', i: 'hum', g: .55 }, { arp: '. . . . 2 . . . 3 . . .', o: 4, i: 'box', g: .45, echo: .7, from: 1 },
         { mel: 'B4 - - - - - A4 - D5 - - - | C#5 - - - - - A4 - - - - - | B4 - - - G4 - F#4 - - - E4 - | G4 - - - - - - - - - - - | B4 - - - - - D5 - F#5 - - - | F#5 - - - - - D5 - - - - - | E5 - - - D5 - B4 - - - G4 - | A4 - - - - - - - - - - -', i: 'lead', g: .55, echo: .45 }] },
     ending: { name: 'It Was Enough', bpm: 54, m: 12, echo: [8, .6, .55], wow: 5, chords: 'Gmaj7 Cmaj7#11',
@@ -331,7 +353,7 @@
   // loudness, measured song by song so nothing jumps out or disappears when the music changes
   var VOL = {"title":1.0,"plaza":1.31,"lastweek":1.2,"commons":0.81,"halflight":0.82,"gardens":0.87,"undercroft":0.86,"bastion":0.56,"quiet":2.6,"terminal":0.81,"line":0.84,"patchwork":1.01,"upper":0.8,"cold":0.98,"concourse":0.78,"infirmary":0.59,"margin":0.66,"stacks":0.98,"ring0":0.87,"waterworks":0.71,"registry":0.92,"observatory":2.13,"deep":0.6,"anchor":0.6,"unalloc":2.28,"tether":0.62,"upstream":0.77,"successor":0.67,"firmware":0.54,"rack":0.59,"console":2.6,"index":1.26,"deadletter":0.7,"renderfarm":0.86,"coldboot":2.6,"sprawl":0.83,"battle":0.62,"battle2":0.91,"boss":0.53,"corvin":0.85,"void":1.45,"eol":0.53,"interlude":0.7,"chorus":0.66,"farewell":1.16,"letter":1.98,"bench":1.32,"ending":2.6};
   Object.keys(VOL).forEach(function (k) { if (SONGS[k]) SONGS[k].vol = VOL[k]; });
-  Object.keys(SONGS).forEach(function (k) { SONGS[k].C = compile(SONGS[k]); });
+  Object.keys(SONGS).forEach(function (k) { SONGS[k].C = compile(SONGS[k]); if (!SONGS[k].amb) SONGS[k].CB = bSection(SONGS[k]); });
 
   // where each district's music lives
   var AREA_SONG = { plaza: 'plaza', commons: 'commons', halflight: 'halflight', gardens: 'gardens', undercroft: 'undercroft', bastion: 'bastion', quiet: 'quiet', terminal: 'terminal', line: 'line', patchwork: 'patchwork',
@@ -368,8 +390,26 @@
       return buf;
     });
   }
+  // short cues over whatever is playing: the song ducks under them and comes back
+  var JINGLES = {
+    win: [['lead', 'G4', 0, .09], ['lead', 'C5', .1, .09], ['lead', 'E5', .2, .09], ['lead', 'G5', .3, .22], ['lead', 'E5', .55, .09], ['lead', 'G5', .65, .16], ['lead', 'C6', .85, 1.1],
+      ['pad', 'C4', .85, 1.3], ['pad', 'E4', .85, 1.3], ['pad', 'G4', .85, 1.3], ['pad', 'B4', .85, 1.3], ['tri', 'C3', .85, 1.2], ['glass', 'G6', 1.0, .5]],
+    lvl: [['glass', 'E5', 0, .12], ['glass', 'G#5', .09, .12], ['glass', 'B5', .18, .12], ['glass', 'E6', .27, .6], ['box', 'F#6', .5, .5],
+      ['pad', 'E4', .27, 1], ['pad', 'G#4', .27, 1], ['pad', 'B4', .27, 1], ['pad', 'D#5', .27, 1]]
+  };
+  function jingle(name) {
+    var J = JINGLES[name]; if (!J || !enabled || !ctx()) return false; if (AC.state === 'suspended') AC.resume();
+    var now = AC.currentTime + .03, jb = AC.createGain(), keep = bus, len = 0; jb.gain.value = .9; jb.connect(master);
+    if (keep) { keep.gain.cancelScheduledValues(now); keep.gain.setValueAtTime(keep.gain.value, now); keep.gain.linearRampToValueAtTime((song && song.vol || 1) * .3, now + .08); }
+    bus = jb;
+    J.forEach(function (n) { note(midi(n[1]), now + n[2], n[3], n[0], .9, { room: .7 }); len = Math.max(len, n[2] + n[3]); });
+    bus = keep;
+    if (keep) { keep.gain.setValueAtTime((song && song.vol || 1) * .3, now + len); keep.gain.linearRampToValueAtTime(song && song.vol || 1, now + len + .8); }
+    setTimeout(function () { try { jb.disconnect(); } catch (e) {} }, (len + 3) * 1000);
+    return true;
+  }
   window.MeridianMusic = {
-    render: render,
+    render: render, jingle: jingle,
     play: play, stop: stop, tracks: Object.keys(SONGS), songs: SONGS, now: function () { return cur; },
     forArea: function (id) { return AREA_SONG[id] || 'plaza'; },
     volume: function (v) { vol = v; if (master) master.gain.value = vol * .5; },

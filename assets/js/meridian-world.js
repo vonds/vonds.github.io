@@ -306,11 +306,11 @@
       if (f.ending) return G.say('Wren', f.ending === 'cut' ? ['The tether’s gone. The city sounds different. Smaller.', 'Like a room after the party, when you can finally hear the people you came with.'] : ['It’s so bright. I keep telling myself bright is good.', 'She wouldn’t have wanted it this way. She also wouldn’t have wanted it the other way. She was difficult like that.']);
       if (!f.metWren) {
         f.metWren = 1;
-        return G.say('Wren', ['Oh. You’re still running. I thought I was the last one awake.', 'I’m Wren. I used to keep the calendar for Mara, the woman who built this city. Now I just keep an eye on things.',
-          'A year ago the owners left on the Lift. They took forty thousand people up with them, to a new city called Upstream. Everyone else stayed.',
-          'Ever since, things go dark. A shop nobody visits, a street nobody walks. Somebody switches them off, and the people who lived there start forgetting.',
-          'The city runs on a few old landmarks. Most of them have gone dark too. Two still work: the Spire, which can patch you up, and the Archive, which has a map.',
-          'If you can wake the rest, the lights might stay on. Start in the Commons, west of here. The Ledger Hall.']);
+        return G.say('Wren', ['Oh. You’re still running.', 'Sorry. I stopped expecting anyone. I’m Wren. I kept the calendar for Mara. Mara built all this.',
+          '(She looks past Vee, at the empty Plaza.)', 'Eleven months ago there was a queue from this fountain to the gate. Forty thousand tickets for the Lift, up to Upstream. I watched every one of them scan.',
+          'Everyone else is still here. Fewer every week. A shop goes quiet, then it goes grey, then nobody can remember what it sold.',
+          'The old landmarks used to hold the lights on. Most of them have stopped answering. The Spire still mends you. The Archive still has a map. That’s the whole inventory.',
+          'The Ledger Hall is west, in the Commons. Okoye keeps it. She won’t believe you’re real until she watches you do something.']);
       }
       var n = G.lights();
       if (G.lit('keep')) return G.say('Wren', f.F4 ? ['Past the Bastion is the Quiet, and past the Quiet, the Terminal.', 'The Reclaimer. She knew about it. She told me to forget, so I did. I’m very good at doing what she said.', 'Go. Whatever you find at the tether, I’d like to know it was you who found it.'] : ['Past the Bastion is the Quiet. I don’t have a map of it. Nobody does.', 'Whatever is eating the city is on the other side.']);
@@ -322,7 +322,7 @@
         if (!G.lit('exit0')) left.push('the Proving Rooms, down the stairs south');
         return G.say('Wren', ['Another light came back on. I felt it like a word I’d forgotten.', 'Still dark: ' + left.join('; ') + '.']);
       }
-      return G.say('Wren', ['The Commons is west. Okoye doesn’t sign anything she didn’t see. Give her something to see.', 'If you’re hurt, the Spire mends. The Archive will show you the city, what’s left of it.']);
+      return G.say('Wren', ['Okoye doesn’t sign anything she didn’t see. Give her something to see.', 'I moved Mara’s nine o’clock again. Habit. If you’re hurt, the Spire still mends.']);
     },
     sweeper: function (G) {
       if (G.f.ending) return G.say('The Sweeper', ['Three people walked the Concourse today. Three. I swept all their footprints. Didn’t mind at all.']);
@@ -826,7 +826,7 @@
       });
     });
   };
-  TALK.trimmer = function (G) { G.say('Groundskeeper', ['HEDGE 114: WITHIN TOLERANCE. HEDGE 115: WITHIN TOLERANCE.', '(Every leaf here is perfect. Somebody Upstream is still looking at this garden, so the Reclaimer never comes.)']); };
+  TALK.trimmer = function (G) { G.say('Groundskeeper', ['HEDGE 114: WITHIN TOLERANCE. HEDGE 115: WITHIN TOLERANCE.', '(Every leaf here is perfect. A small lens in the hedge blinks once, as if someone very far away has just looked.)']); };
   TALK.keeper = function (G) {
     if (G.f.mara) return G.say('KEEPER', ['ONE ARCHIVE RESTORED. 1,999,999 REMAIN.', 'THAT IS FEWER THAN BEFORE.']);
     G.say('KEEPER', ['THIS IS COLD STORAGE.', 'EVERYTHING THE RECLAIMER TAKES PASSES THROUGH HERE ON ITS WAY UP. SOME OF IT GETS STUCK.', 'I KEEP THE STUCK THINGS COLD. IT IS NOT A GOOD JOB. IT IS THE JOB.']);
