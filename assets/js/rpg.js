@@ -452,6 +452,7 @@
     /* ---------- a few small sounds, synthesized; off with one setting ---------- */
     var AC = null;
     function sfx(kind) {
+      if ((kind === 'win' || kind === 'lvl') && save.cfg.music && window.MeridianMusic && MeridianMusic.jingle && MeridianMusic.jingle(kind)) return;   // with music on, wins and level-ups get a real cue
       if (!save.cfg.sound) return;
       try {
         AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume();
@@ -476,7 +477,7 @@
     menuEl.innerHTML = '<div class="mn-side"></div><div class="mn-main"></div>';
     root.querySelector('.rpg-scr').appendChild(menuEl);
     var mnSide = menuEl.querySelector('.mn-side'), mnMain = menuEl.querySelector('.mn-main');
-    var MN = null, VIEWS = [['home', 'Vee'], ['party', 'Party'], ['grow', 'Level Up'], ['items', 'Items'], ['cmds', 'Commands'], ['equip', 'Equip'], ['status', 'Status'], ['journal', 'Journal'], ['bestiary', 'Bestiary'], ['records', 'Records'], ['music', 'Soundtrack'], ['map', 'Map'], ['config', 'Config'], ['close', 'Close']];
+    var MN = null, VIEWS = [['home', 'Vee'], ['quests', 'Quests'], ['party', 'Party'], ['grow', 'Level Up'], ['items', 'Items'], ['cmds', 'Commands'], ['equip', 'Equip'], ['status', 'Status'], ['journal', 'Journal'], ['bestiary', 'Bestiary'], ['records', 'Records'], ['music', 'Soundtrack'], ['map', 'Map'], ['config', 'Config'], ['close', 'Close']];
     function openMenu() { MN = { view: 'home', side: 0, focus: 'side', sel: 0, slot: null, confirm: false, detail: -1 }; held = null; areaEl.classList.remove('on'); mode = 'menu'; renderMenu(); menuEl.classList.add('on'); }
     function closeMenu() { var jb = MN && MN.jukebox; MN = null; menuEl.classList.remove('on'); mode = 'map'; store(); if (jb) music(); }   // leaving the soundtrack puts the district's own song back
     function bar(v, m) { return '<i class="mn-bar"><b style="width:' + Math.max(0, Math.min(100, Math.round(v / m * 100))) + '%"></b></i>'; }
@@ -628,6 +629,18 @@
         }).join('');
         var bn = Object.keys(WD.bosses).map(function (id) { return WD.bosses[id].name; }), bdown = bn.filter(function (n2) { return bd[n2]; });
         h += '<h4>Named bugs · ' + bdown.length + ' of ' + bn.length + '</h4>' + (bdown.length ? '<p>' + bdown.join(' · ') + '</p>' : '<p class="mn-dim">None yet.</p>');
+      } else if (v === 'quests') {
+        var e2 = function (t) { return String(t).replace(/</g, '&lt;'); }, o2 = WD.objective ? WD.objective(G) : null, d2 = o2 && WD.objectiveDetail ? WD.objectiveDetail(G, o2) : null;
+        h = '<h4>Quests</h4>' + (o2 ? '<p><b>Now:</b> ' + e2(o2.text) + '</p>' + (d2 ? '<p class="q-here">▶ ' + e2(d2.text) + (d2.area && WD.areas[d2.area] ? ' <em class="mn-dim">(' + e2(WD.areas[d2.area].name) + ')</em>' : '') + '</p>' : '') : '<p class="mn-dim">Nothing pressing. Walk the city.</p>');
+        var L2 = WD.ladder || [], cur = -1; for (var qi = 0; qi < L2.length; qi++) { if (!L2[qi][0](F, G)) { cur = qi; break; } }
+        h += '<h4>The main road</h4><ul class="q-list">' + L2.map(function (q, i) {
+          var done = cur < 0 || i < cur ? q[0](F, G) : false; if (i > cur && cur >= 0 && !done) return i === cur + 1 ? '<li class="q-next">···</li>' : '';
+          return '<li class="' + (i === cur ? 'q-cur' : 'q-done') + '">' + (i === cur ? '▶ ' : '✓ ') + e2(q[1]) + '</li>';
+        }).join('') + '</ul>';
+        var side = [];
+        Object.keys(WD.arcs || {}).forEach(function (id) { var a3 = WD.arcs[id]; if (!inParty(id) || !COMP[id]) return; side.push('<li class="' + (F['arc_' + id] ? 'q-done' : save.lvl >= a3.lv ? 'q-cur' : 'q-lock') + '">' + (F['arc_' + id] ? '✓ ' : save.lvl >= a3.lv ? '▶ ' : '· ') + e2(COMP[id].name + ': ' + a3.story) + (F['arc_' + id] ? '' : ' <em class="mn-dim">' + e2(a3.hint) + '</em>') + '</li>'); });
+        (WD.interludes || []).forEach(function (it) { if (F[it.id]) return; if (save.lvl >= it.lv && it.when(F) && WD.areas[it.area]) side.push('<li class="q-cur">▶ ' + e2(it.text) + ' <em class="mn-dim">(' + e2(WD.areas[it.area].name) + ')</em></li>'); });
+        if (side.length) h += '<h4>Other stories</h4><ul class="q-list">' + side.join('') + '</ul>';
       } else if (v === 'journal') {
         var jr = WD.journal ? WD.journal(G) : [];
         var cn = WD.chapterNow ? WD.chapterNow(G) : null, esc = function (t) { return String(t).replace(/</g, '&lt;'); };
@@ -782,7 +795,7 @@
       if (SCENE) return;
       var f = facing(), x = f[0], y = f[1], t = tile(x, y), k = key(x, y), n = npcAt(x, y), w = wagonAt(); if (n) LIFE.facing = n;   // whoever Vee talks to turns to look at him
       if (n) {
-        var r0 = WD.talk[n.id] ? WD.talk[n.id](G) : null, ap0 = activeParty().filter(function (id) { return id !== n.id; });
+        TALKED = n.id; var r0 = WD.talk[n.id] ? WD.talk[n.id](G) : null, ap0 = activeParty().filter(function (id) { return id !== n.id; });
         if (ap0.length && !COMP[n.id] && Math.random() < .3) {   // the people Vee walks with have opinions about the people he talks to
           var REACT = { kes: ['Kes: They talk slow. I like them anyway.', 'Kes: I delivered to them once. Good tipper.', 'Kes: You’re too nice to people. Keep doing it.'],
             odessa: ['Dr. Odessa: That one needs to sleep more.', 'Dr. Odessa: I’ve treated them. They complained the whole time. Healthy sign.', 'Dr. Odessa: Kind. Tired. Like everyone here.'],
@@ -1739,17 +1752,47 @@
       if (prev[target] == null) return null; var cur = target; while (prev[cur] !== AREA.id) cur = prev[cur]; return cur;
     }
     function objTick(now) {
-      if (!WD.objective || now - OBJ.t < 700) return; OBJ.t = now;
+      heardCheck(); if (!WD.objective || now - OBJ.t < 700) return; OBJ.t = now;
       var o = WD.objective(G); OBJ.o = o; OBJ.d = WD.objectiveDetail ? WD.objectiveDetail(G, o) : null;
       var goal = OBJ.d && OBJ.d.area ? OBJ.d.area : o && o.area; OBJ.goal = goal; OBJ.hop = goal ? hopToward(goal) : null; MARKS.t = -1e9;
       if (!objEl) { objEl = document.createElement('div'); objEl.className = 'ff4w rpg-obj'; root.querySelector('.rpg-scr').appendChild(objEl); }
       var hopName = OBJ.hop && WD.areas[OBJ.hop] ? WD.areas[OBJ.hop].name : '';
       var d = OBJ.d, dHere = d && d.area === AREA.id, dName = d && d.area && d.area !== (o && o.area) && WD.areas[d.area] ? WD.areas[d.area].name : '';
-      objEl.innerHTML = o ? '<b>NEXT</b> ' + o.text + (dHere ? ' <i class="here">\u25b6 ' + d.text + '</i>' : d && dName ? ' <i class="here">\u25b6 ' + d.text + '</i>' + (hopName ? '<i>Way: ' + hopName + '</i>' : '') : o.area && o.area === AREA.id ? ' <i>You’re here.</i>' : hopName ? ' <i>Way: ' + hopName + '</i>' : '') : '';
+      objEl.classList.toggle('has-here', !!(d && d.text)); objEl.innerHTML = o ? '<b>NEXT</b> <span class="mt">' + o.text + '</span>' + (dHere ? ' <i class="here">\u25b6 ' + d.text + '</i>' : d && dName ? ' <i class="here">\u25b6 ' + d.text + '</i>' + (hopName ? '<i>Way: ' + hopName + '</i>' : '') : o.area && o.area === AREA.id ? ' <i>You’re here.</i>' : hopName ? ' <i>Way: ' + hopName + '</i>' : '') : '';
     }
     var objEl = null;
     /* ---------- story marks: who has something new to say, and which door the story is behind ---------- */
     function newsFor(id) { var L = WD.news && WD.news[id]; if (!L) return false; for (var i = 0; i < L.length; i++) { try { if (L[i](G)) return true; } catch (e) {} } return false; }
+    // what someone would say if Vee talked to them now, worked out in a sandbox: nothing they say or do here touches the real save
+    var TALKED = null, DRY = { t: -1e9, area: null, m: {} };
+    function dryTalk(id) {
+      var h = WD.talk[id]; if (!h) return null;
+      var out = [], SG = {}, R = { inParty: 1, has: 1, count: 1, items: 1, ownsGear: 1, lit: 1, lights: 1, logCount: 1, pos: 1, area: 1, party: 1 };
+      Object.keys(G).forEach(function (k) {
+        if (typeof G[k] !== 'function') return;
+        SG[k] = R[k] ? G[k] : function (a, b) {
+          if (k === 'say') out.push(a + ':' + [].concat(b || []).join('|'));
+          else if (k === 'scene') (a || []).forEach(function (st) { if (st && st.say) out.push(st.say[0] + ':' + [].concat(st.say[1] || []).join('|')); });
+          else if (k === 'spend') return false;
+          else if (k === 'puzzle' || k === 'boss' || k === 'recruit') out.push(k + ':' + a);
+        };
+      });
+      SG.save = JSON.parse(JSON.stringify(save)); SG.f = SG.save.flags;
+      var rnd = Math.random; Math.random = function () { return 0; };
+      try { h(SG); } catch (e) { out.push('!'); } finally { Math.random = rnd; }
+      var t = out.join('\n').replace(/\d+/g, '#'), x = 5381; for (var i = 0; i < t.length; i++) x = ((x << 5) + x + t.charCodeAt(i)) | 0;
+      return t ? x : null;
+    }
+    function changedSince(id) {   // they've said something before, and what they'd say now is different
+      if (!save.heard || save.heard[id] == null) return false;
+      var now = performance.now(); if (DRY.area !== AREA.id || now - DRY.t > 1500) { DRY = { t: now, area: AREA.id, m: {} }; }
+      if (!(id in DRY.m)) DRY.m[id] = dryTalk(id);
+      return DRY.m[id] != null && DRY.m[id] !== save.heard[id];
+    }
+    function heardCheck() {   // once a conversation is over, remember what they'd say next, so the mark only comes back when that changes
+      if (!TALKED || talking || SCENE || PZ || mode !== 'map') return;
+      save.heard = save.heard || {}; save.heard[TALKED] = dryTalk(TALKED); TALKED = null; DRY.t = -1e9; MARKS.t = -1e9; store();
+    }
     function doorOf(kind) { var b = (AREA.blds || []).filter(function (b2) { return b2.kind === kind && b2.door != null; })[0]; return b ? [b.x + b.door, b.doorTop ? b.y : b.y + b.h - 1] : null; }
     function detailPos() {   // where, in this district, the current step of the story is: a person, a door, a tile, the wagon, or the nearest ground that will set it off
       var d = OBJ.d; if (!d || d.area !== AREA.id) return null;
@@ -1773,7 +1816,7 @@
       var out = [], at = {};
       function add(x, y, kind, goal, n) { var k = x + ',' + y; if (at[k]) { if (goal) at[k].goal = 1; return; } at[k] = { x: x, y: y, kind: kind, goal: !!goal, n: n }; out.push(at[k]); }
       if (AREA.id !== 'sprawl') {
-        visNpcs().forEach(function (n) { if (n.look === 'drone' || n.boss) return; if (newsFor(n.id) || (COMP[n.id] && !inParty(n.id))) add(n.x, n.y, 'npc', false, n); });
+        visNpcs().forEach(function (n) { if (n.look === 'drone' || n.boss) return; if (newsFor(n.id) || (COMP[n.id] && !inParty(n.id)) || changedSince(n.id)) add(n.x, n.y, 'npc', false, n); });
         var p = detailPos(); if (p) add(p[0], p[1], p[2] ? 'npc' : 'place', true, p[2]);
       }
       MARKS = { t: now, area: AREA.id, list: out }; return out;
@@ -1904,7 +1947,7 @@
       var vp = P(me.px / TS, me.py / TS);
       cx.fillStyle = '#000'; cx.fillRect(vp[0] - 3, vp[1] - 3, 7, 7); cx.fillStyle = Math.floor(t * 4) % 2 ? '#fff' : '#bdbdc8'; cx.fillRect(vp[0] - 2, vp[1] - 2, 5, 5);
       ART.text(cx, (AREA.name || AREA.id).toUpperCase(), 8, 6, '#ffffff', 2);
-      var leg = 'YOU  ' + '▼ GOAL  ! NEW', help = 'M: CLOSE' + (save.seen.sprawl || WD.atlas ? '  A: CITY MAP' : '');
+      var leg = 'YOU  ' + '▼ GOAL  ! NEW', help = (TOUCH ? 'TAP: CLOSE' : 'M: CLOSE') + (save.seen.sprawl || WD.atlas ? '  A: CITY MAP' : '');
       ART.text(cx, help, W - 8 - ART.textW(help), 8, blink ? '#c6c6cc' : '#8a8a96');
       var ot = OBJ.o ? 'NEXT: ' + OBJ.o.text.replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').toUpperCase() : ''; if (ot.length > 62) ot = ot.slice(0, 60) + '..';
       ART.text(cx, ot, 8, H - 11, '#c6c6cc');
@@ -1916,7 +1959,7 @@
       if (root.querySelector('.rpg-end')) return;
       var ov = document.createElement('div'); ov.className = 'rpg-end'; ov.innerHTML = '<div class="w"></div><p></p><h2>AFTERLIFT</h2><button type="button" class="rpg-again">Begin again</button>'; root.querySelector('.rpg-scr').appendChild(ov);
       ov.querySelector('p').textContent = (lines || ['Meridian ran for 11 years, 4 months and 7 days.', 'It was enough.']).join(' ');
-      ov.querySelector('.rpg-again').addEventListener('click', function () { try { localStorage.removeItem('vonds-quest'); sessionStorage.setItem('afterlift-reopen', '1'); } catch (e) {} location.reload(); });
+      ov.querySelector('.rpg-again').addEventListener('click', function () { var bt = ov.querySelector('.rpg-again'); if (!bt.classList.contains('sure')) { bt.classList.add('sure'); bt.textContent = 'Erase this run and begin again?'; return; } try { localStorage.removeItem('vonds-quest'); sessionStorage.setItem('afterlift-reopen', '1'); } catch (e) {} location.reload(); });
       if (instant) { ov.className = 'rpg-end on txt ttl again'; return; }
       setTimeout(function () { ov.classList.add('on'); }, 50);
       setTimeout(function () { ov.classList.add('txt'); }, 6000);
@@ -2338,7 +2381,7 @@
       setTimeout(function () { if (!root.classList.contains('show')) { root.classList.remove('open'); cancelAnimationFrame(raf); } }, 400);
       if (opener && opener.focus) opener.focus({ preventScroll: true });
     }
-    window.__quest = { battle: function (n) { startBattle(n); }, boss: function (id) { startBattle({ boss: id }); }, go: function (id, x, y) { if (!AREA) load(id, x, y); else travel([id, x, y]); }, state: function () { return { mode: mode, B: B, me: me, talking: !!talking, save: save, area: AREA && AREA.id, PZ: PZ, map: MAP, scene: SCENE && SCENE.i, fade: !!fade, held: held, sceneOn: !!SCENE, actors: (AREA && AREA.npcs || []).filter(function (n) { return n.scene; }).map(function (n) { return [n.id, n.x, n.y, Math.round(n.px), Math.round(n.py)]; }) }; }, press: press, release: release, advance: advance, interact: function () { interact(); }, face: function (d) { me.dir = d; }, puzzle: function (v) { submitPuzzle(v); }, marks: function () { MARKS.t = -1e9; return storyMarks(performance.now()).map(function (m) { return { x: m.x, y: m.y, kind: m.kind, goal: m.goal, id: m.n && m.n.id }; }); } };
+    window.__quest = { battle: function (n) { startBattle(n); }, boss: function (id) { startBattle({ boss: id }); }, go: function (id, x, y) { if (!AREA) load(id, x, y); else travel([id, x, y]); }, state: function () { return { mode: mode, B: B, me: me, talking: !!talking, save: save, maxHp: maxHp(), area: AREA && AREA.id, PZ: PZ, map: MAP, scene: SCENE && SCENE.i, fade: !!fade, held: held, sceneOn: !!SCENE, actors: (AREA && AREA.npcs || []).filter(function (n) { return n.scene; }).map(function (n) { return [n.id, n.x, n.y, Math.round(n.px), Math.round(n.py)]; }) }; }, press: press, release: release, advance: advance, interact: function () { interact(); }, face: function (d) { me.dir = d; }, puzzle: function (v) { submitPuzzle(v); }, talkTo: function (id) { TALKED = id; return WD.talk[id] && WD.talk[id](G); }, marks: function () { MARKS.t = -1e9; return storyMarks(performance.now()).map(function (m) { return { x: m.x, y: m.y, kind: m.kind, goal: m.goal, id: m.n && m.n.id }; }); } };
     return { open: open, close: close };
   })();
 })();

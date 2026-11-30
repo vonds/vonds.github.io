@@ -459,3 +459,18 @@
 .rpg-order i.foe{color:#b4b4be;border-style:dashed}.rpg-order i.on{background:linear-gradient(180deg,#ffffff,#c8c8d2);color:#000;text-shadow:none}
 .ff4w.rpg-obj i.here{color:#fff;margin-top:4px}
 .ff4w.rpg-obj.on.see{opacity:.28}
+.rpg-menu .q-list{list-style:none;margin:0 0 8px;padding:0}.rpg-menu .q-list li{margin:0 0 5px;line-height:1.7}
+.rpg-menu .q-done{color:#8a8a96}.rpg-menu .q-cur{color:#fff}.rpg-menu .q-lock{color:#6a6a76}.rpg-menu .q-next{color:#6a6a76;letter-spacing:.3em}.rpg-menu .q-here{color:#fff;margin-top:-2px}
+/* phones: text you can read without squinting, and a radar big enough to tap */
+@media (hover:none),(pointer:coarse),(max-width:760px){
+  .rpg-msg{font-size:10px;line-height:1.9}
+  .ff4w.rpg-obj{font-size:8px;max-width:58%}
+  .ff4w.rpg-bark{font-size:7px;max-width:60%}
+  .rpg-menu{font-size:9px}
+}
+.rpg-again.sure{background:#fff;color:#000}
+@media (hover:none),(pointer:coarse),(max-width:760px){
+  .ff4w.rpg-obj{font-size:7px;max-width:56%;padding:4px 7px 5px}
+  .ff4w.rpg-obj.has-here .mt{display:none}
+  .ff4w.rpg-obj.has-here i.here{margin-top:0}
+}

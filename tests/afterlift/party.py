@@ -30,7 +30,7 @@ async def main():
         print('levels after:', json.dumps(lv))
         print('level-up lines:', [x[:70] for x in said if 'reached level' in x])
         # menu card: stats and shape
-        await pg.keyboard.press('x'); await pg.wait_for_timeout(400); await pg.keyboard.press('ArrowDown'); await pg.keyboard.press('Enter'); await pg.wait_for_timeout(300); await pg.keyboard.press('ArrowDown'); await pg.keyboard.press('Enter'); await pg.wait_for_timeout(400)
+        await pg.keyboard.press('x'); await pg.wait_for_timeout(400); await pg.keyboard.press('ArrowDown'); await pg.keyboard.press('ArrowDown'); await pg.keyboard.press('Enter'); await pg.wait_for_timeout(300); await pg.keyboard.press('ArrowDown'); await pg.keyboard.press('Enter'); await pg.wait_for_timeout(400)
         card=await pg.evaluate("document.querySelector('.rpg-menu')?document.querySelector('.rpg-menu').textContent:''")
         print('card:', 'Best at' in card, 'SPD' in card, 'FOCUS' in card, 'XP' in card)
         await pg.screenshot(path=os.environ.get('OUT','/tmp')+'/party.png')
