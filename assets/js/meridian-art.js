@@ -36,11 +36,11 @@
     terminal:   { g0: '#101015', g1: '#1d1d25', dot: '#30303b', road: '#15151c', edge: '#d0d0da' }
   };
 
-  function paintGround(g, map, theme, W, H, ov) {
-    var px = P(g), T = THEMES[theme] || THEMES.plaza;
+  function paintGround(g, map, theme, W, H, ov, reg) {   // reg: [x0, y0, x1, y1] to paint just part of a big map
+    var px = P(g), T = THEMES[theme] || THEMES.plaza, RX0 = reg ? Math.max(0, reg[0]) : 0, RY0 = reg ? Math.max(0, reg[1]) : 0, RX1 = reg ? Math.min(W, reg[2]) : W, RY1 = reg ? Math.min(H, reg[3]) : H;
     function tile(x, y) { return (map[y] || '')[x] || '~'; }
-    px(0, 0, W * TS, H * TS, theme === 'quiet' ? '#000000' : '#07070a');
-    for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) {
+    px(RX0 * TS, RY0 * TS, (RX1 - RX0) * TS, (RY1 - RY0) * TS, theme === 'quiet' ? '#000000' : '#07070a');
+    for (var y = RY0; y < RY1; y++) for (var x = RX0; x < RX1; x++) {
       var t = tile(x, y), X = x * TS, Y = y * TS, r = hs(x * 13 + y * 31);
       if (t === '~') { if (!voidX(px, theme, X, Y, x, y, tile)) paintVoid(px, theme, X, Y, x, y, tile); continue; }
       if (floorX(px, theme, X, Y, x, y, tile)) { /* themed floor */ } else
@@ -84,7 +84,7 @@
     }
     // the plaza fountain, as one piece
     var fx = -1, fy = -1;
-    for (var yy = 0; yy < H && fx < 0; yy++) for (var xx = 0; xx < W; xx++) if (tile(xx, yy) === 'F') { fx = xx; fy = yy; break; }
+    for (var yy = RY0; yy < RY1 && fx < 0; yy++) for (var xx = RX0; xx < RX1; xx++) if (tile(xx, yy) === 'F') { fx = xx; fy = yy; break; }
     if (fx >= 0) { if (theme === 'patch') paintBonfire(g, px, fx * TS, fy * TS); else paintFountain(g, px, fx * TS, fy * TS); }
     return fx >= 0 ? [fx * TS, fy * TS] : null;
   }
@@ -1037,7 +1037,23 @@
   }
 
   /* ---------- paint a whole district ---------- */
+  // a map too big for one canvas (the Sprawl) is painted a square at a time, only where Vee is looking, and the squares are kept for a while
+  function paintAreaLazy(area, map, litFn) {
+    var W = map[0].length, H = map.length, pad = 4 * TS, CS = 16 * TS, M = TS, sites = area.sites || [];
+    function chunk(cx, cy) {
+      var vx = cx * CS, vy = cy * CS, base = mk(CS + 2 * M, CS + 2 * M), over = mk(CS + 2 * M, CS + 2 * M), g = base.getContext('2d'), o = over.getContext('2d');
+      g.translate(M - vx, M - vy); o.translate(M - vx, M - vy);
+      if (vy - M < pad) paintSky(g, area.theme, W * TS, pad);
+      g.translate(0, pad); o.translate(0, pad);
+      var tx0 = Math.floor((vx - M) / TS) - 2, tx1 = Math.ceil((vx + CS + M) / TS) + 2, ty0 = Math.floor((vy - pad - M) / TS) - 2, ty1 = Math.ceil((vy - pad + CS + M) / TS) + 2;
+      paintGround(g, map, area.theme, W, H, o, [tx0, ty0, tx1, ty1]);
+      sites.forEach(function (s2) { if (s2.x + 4 >= tx0 && s2.x - 3 <= tx1 && s2.y + 3 >= ty0 && s2.y - 18 <= ty1) siteIcon(g, o, s2, litFn); });
+      return { base: base, over: over };
+    }
+    return { lazy: true, chunk: chunk, CS: CS, M: M, W: W, H: H, pad: pad, lights: [], rises: [], fpos: null };
+  }
   function paintArea(area, map, litFn) {
+    if (map[0].length * map.length > 30000) return paintAreaLazy(area, map, litFn);
     var W = map[0].length, H = map.length, need = 0;
     (area.blds || []).forEach(function (b) { if (b.w) need = Math.max(need, (b.rise || 0) - b.y); });
     var pad = Math.max(4, need + 1) * TS;

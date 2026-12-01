@@ -139,10 +139,15 @@
     if (!save.opened) save.opened = {};
     if (!save.keys) save.keys = {};
     if (!save.seen) save.seen = {};
-    if (WD.sprawlT && !save.sprawlV) {   // the Sprawl grew; anyone standing on it, or resting there, moves out with it
-      if (save.area === 'sprawl') { var sp0 = WD.sprawlT(save.x, save.y); save.x = sp0[0]; save.y = sp0[1]; }
-      if (save.rest && save.rest[0] === 'sprawl') { var sp1 = WD.sprawlT(save.rest[1], save.rest[2]); save.rest[1] = sp1[0]; save.rest[2] = sp1[1]; }
-      save.sprawlV = 2;
+    if (WD.sprawlT && save.sprawlV !== 3) {   // the Sprawl grew (twice now); anyone standing on it, or resting there, moves out with it
+      var unV2 = function (x, y) { return save.sprawlV === 2 ? [60 + (x - 90) / 1.5, 46 + (y - 65) / 1.42] : [x, y]; };
+      if (save.area === 'sprawl') { var u0 = unV2(save.x, save.y), sp0 = WD.sprawlT(u0[0], u0[1]); save.x = sp0[0]; save.y = sp0[1]; }
+      if (save.rest && save.rest[0] === 'sprawl') { var u1 = unV2(save.rest[1], save.rest[2]), sp1 = WD.sprawlT(u1[0], u1[1]); save.rest[1] = sp1[0]; save.rest[2] = sp1[1]; }
+      if (save.area === 'sprawl') {   // and if that lands him in the sea or on a ridge, he steps to the nearest open ground
+        var SM = WD.areas.sprawl.map, okT = function (x, y) { var c = (SM[y] || '').charAt(x); return c && '~MrTX'.indexOf(c) < 0 && c !== 'E'; };
+        if (!okT(save.x, save.y)) for (var rr = 1; rr < 30; rr++) { var hit = null; for (var dy = -rr; dy <= rr && !hit; dy++) for (var dx = -rr; dx <= rr; dx++) if (okT(save.x + dx, save.y + dy)) { hit = [save.x + dx, save.y + dy]; break; } if (hit) { save.x = hit[0]; save.y = hit[1]; break; } }
+      }
+      save.sprawlV = 3;
     }
     if (!save.area || !WD.areas[save.area]) { save.area = 'plaza'; save.x = WD.areas.plaza.spawn[0]; save.y = WD.areas.plaza.spawn[1]; }
     if (!save.rest) save.rest = ['plaza', 6, 7];
@@ -164,7 +169,19 @@
       return true;
     }
     // the whole city in 16-bit: each painted map layer gets the scenery pass once, the first time it's drawn
+    function drawLazy(which, x, y) {   // the Sprawl: squares painted on demand (both layers at once), with the 16-bit pass per square
+      var P0 = PAINTED, st = P0.store = P0.store || { m: {}, order: [] }, CS = P0.CS, M = P0.M, budget = 6, hd = hdOn() && SP.hdScene;
+      var c0 = Math.max(0, Math.floor(-x / CS)), c1 = Math.min(Math.ceil(P0.W * TS / CS) - 1, Math.floor((-x + W) / CS)), r0 = Math.max(0, Math.floor(-y / CS)), r1 = Math.min(Math.ceil((P0.H * TS + P0.pad) / CS) - 1, Math.floor((-y + H) / CS));
+      for (var r = r0; r <= r1; r++) for (var c = c0; c <= c1; c++) {
+        var k = c + ',' + r, ch = st.m[k];
+        if (!ch && budget-- > 0) { ch = st.m[k] = P0.chunk(c, r); st.order.push(k); if (st.order.length > 24) { var old = st.order.shift(); delete st.m[old]; } }
+        if (!ch) continue;
+        var img = ch[which], sc = 1; if (hd) { var hk = which + 'HD'; if (!ch[hk]) ch[hk] = SP.hdScene(img); img = ch[hk]; sc = 2; }
+        cx.drawImage(img, M * sc, M * sc, CS * sc, CS * sc, x + c * CS, y + r * CS, CS, CS);
+      }
+    }
     function drawLayer(which, x, y) {
+      if (PAINTED.lazy) return drawLazy(which, x, y);
       var img = PAINTED[which];
       if (hdOn() && SP.hdScene && img.width * img.height > 1200000) return drawChunked(which, img, x, y);   // big maps (the Sprawl) get the 16-bit pass a piece at a time, only where Vee can see
       if (hdOn() && SP.hdScene) { var k = which + 'HD'; if (!PAINTED[k]) PAINTED[k] = SP.hdScene(img); img = PAINTED[k]; }
