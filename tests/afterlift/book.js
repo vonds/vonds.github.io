@@ -2,7 +2,7 @@
 // and random playthroughs reach every ending. Usage: node tests/afterlift/book.js assets/js
 var dir = process.argv[2] || 'assets/js', path = require('path');
 global.window = {};
-require(path.resolve(dir, 'meridian-book.js')); require(path.resolve(dir, 'meridian-story.js'));
+require(path.resolve(dir, 'meridian-book.js')); require(path.resolve(dir, 'meridian-stage.js')); require(path.resolve(dir, 'meridian-story.js'));
 var ST = window.AfterliftStory, P = ST.pages, fails = [], ok = 0;
 function check(c, msg) { if (c) ok++; else fails.push(msg); }
 

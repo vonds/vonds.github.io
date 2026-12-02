@@ -13,6 +13,7 @@
   function SP() { return window.__aflFast ? .02 : 1; }   // tests run the clock fast
   var THROW = 11000;
   var D = WD.director = {};
+  (function () { var st = document.createElement('style'); st.textContent = '.rpg-msg.afl-top{top:13%;bottom:auto}'; document.head.appendChild(st); })();
 
   /* ---------- music cues: the direction file's cue names, played on the soundtrack we have ---------- */
   var CUE = { prologue: 'dream_coin', mara: 'letter', windows: 'dream_wren', void_theme: 'void', commons_day: 'commons', lift_night: 'dream_lift', ledger: 'commons',
@@ -71,6 +72,34 @@
   function reset() { V.boxTo = 0; V.zoomTo = 1; V.zoomRate = 3; V.tiltTo = 0; V.drift = 0; V.lock = 0; }
   D.reset = reset;
 
+  /* ---------- emotes: the little bubbles chip-era characters think in, and a hop for laughs and shocks ---------- */
+  var EMOTES = [];
+  D.emote = function (ref, kind, hop) {
+    EMOTES.push({ ref: ref, kind: kind, t0: performance.now() });
+    if (hop) { var n = findActor(ref); if (n && n !== 'vee') { n.py -= 5; setTimeout(function () { n.py += 3; }, 110); setTimeout(function () { n.py += 2; }, 220); } }
+  };
+  var lastArea = null;
+  function findActor(ref) {
+    if (ref === 'vee') return 'vee'; var A = lastArea; if (!A) return null;
+    return (A.npcs || []).filter(function (n) { return n.id === 'sc_' + ref || n.id === ref; })[0] || null;
+  }
+  function drawBubble(cx, x, y, kind, k) {
+    var w = 12, h = 10, bob = Math.sin(k * 9) * .6; y += bob;
+    cx.save(); cx.globalAlpha = k < .1 ? k * 10 : k > .85 ? (1 - k) / .15 : 1;
+    cx.fillStyle = '#f4f4f8'; cx.strokeStyle = '#141418'; cx.lineWidth = 1;
+    cx.beginPath(); cx.rect(Math.round(x - w / 2) + .5, Math.round(y - h) + .5, w, h); cx.fill(); cx.stroke();
+    cx.beginPath(); cx.moveTo(x - 2, y); cx.lineTo(x, y + 3); cx.lineTo(x + 2, y); cx.fill();
+    cx.fillStyle = '#141418'; cx.font = 'bold 8px monospace'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+    var cy = Math.round(y - h / 2) + 1;
+    if (kind === 'note') cx.fillText('♪', x, cy);
+    else if (kind === 'anger') { cx.fillText('#', x, cy); }
+    else if (kind === 'tear') { cx.beginPath(); cx.moveTo(x, cy - 3); cx.quadraticCurveTo(x + 3, cy + 1, x, cy + 3); cx.quadraticCurveTo(x - 3, cy + 1, x, cy - 3); cx.fill(); }
+    else if (kind === '...') { for (var i = -1; i <= 1; i++) cx.fillRect(Math.round(x + i * 3) - 1, cy, 2, 2); }
+    else if (kind === 'grey') { cx.strokeStyle = '#141418'; cx.strokeRect(x - 3.5, cy - 3.5, 7, 7); cx.beginPath(); cx.moveTo(x - 3.5, cy + 3.5); cx.lineTo(x + 3.5, cy - 3.5); cx.stroke(); }
+    else cx.fillText(kind, x, cy);
+    cx.restore();
+  }
+
   /* ---------- drawn over the world each frame (rpg.js calls this) ---------- */
   var fountainCache = {};
   function fountains(o) {
@@ -89,14 +118,22 @@
   }
   WD.drawOver = function (cx, o) {
     if (!o.area) return;
-    var t = o.t;
+    var t = o.t; lastArea = o.area;
+    var nowE = performance.now();
+    EMOTES = EMOTES.filter(function (e) { return nowE - e.t0 < 1100; });
+    EMOTES.forEach(function (e) {
+      var n = findActor(e.ref), x, y; if (!n) return;
+      if (n === 'vee') { x = o.me.px + 8 - o.cam.x; y = o.me.py - 18 - o.cam.y; } else { x = n.px + 8 - o.cam.x; y = n.py - 18 - o.cam.y; }
+      drawBubble(cx, x, y, e.kind, (nowE - e.t0) / 1100);
+    });
     // where the camera should centre: Vee, or whoever he is talking to
     V.focus = [Math.max(.15, Math.min(.85, (o.me.px + 8 - o.cam.x) / o.w)), Math.max(.15, Math.min(.85, (o.me.py + 4 - o.cam.y) / o.h))];
     // the coin over every fountain in the Plaza; it lands once
     if (o.area.id === 'plaza' && !V.coinLand) fountains(o).forEach(function (f) { var bob = Math.sin(t * 1.3) * .8; drawCoin(cx, f[0] * o.ts + 8 - o.cam.x, f[1] * o.ts - 18 - o.cam.y - (o.pad || 0) * 0 + bob, t); });
     // going-grey: wireframe 0.4 s, flat grey 0.4 s, outline fades 0.4 s, around whoever is being reclaimed or freed
     if (V.grey) {
-      var g = V.grey, k = (performance.now() - g.t0) / 400, gx = V.focus[0] * o.w, gy = V.focus[1] * o.h, r = g.r || 34;
+      var g = V.grey, k = (performance.now() - g.t0) / 400, gx = V.focus[0] * o.w, gy = V.focus[1] * o.h, r = g.r || 22;
+      if (g.ref) { var ga = findActor(g.ref); if (ga === 'vee') { gx = o.me.px + 8 - o.cam.x; gy = o.me.py + 4 - o.cam.y; } else if (ga) { gx = ga.px + 8 - o.cam.x; gy = ga.py + 2 - o.cam.y; } }
       if (k >= 3) V.grey = null; else {
         cx.save(); cx.beginPath(); cx.arc(gx, gy, r, 0, Math.PI * 2); cx.clip();
         if (k < 1) { cx.strokeStyle = 'rgba(236,236,242,.7)'; cx.lineWidth = .6; for (var gxx = gx - r; gxx < gx + r; gxx += 4) { cx.beginPath(); cx.moveTo(gxx, gy - r); cx.lineTo(gxx, gy + r); cx.stroke(); } for (var gyy = gy - r; gyy < gy + r; gyy += 4) { cx.beginPath(); cx.moveTo(gx - r, gyy); cx.lineTo(gx + r, gyy); cx.stroke(); } }
@@ -114,6 +151,12 @@
       if (wk >= 1) { cx.fillStyle = '#fff'; cx.fillRect(0, 0, o.w, o.h); }
       cx.restore();
     }
+    // nobody stands under the text box: if the cast is low on screen, the box goes to the top instead
+    if (o.talking || o.scene) {
+      var low = o.me.py + 16 - o.cam.y > o.h * .58;
+      (o.area.npcs || []).forEach(function (n) { if (!n.hide && (n.scene || n.__cast) && n.py + 14 - o.cam.y > o.h * .58 && n.py - o.cam.y < o.h) low = true; });
+      var mb = document.querySelector('.rpg-msg'); if (mb && mb.classList.contains('afl-top') !== low) mb.classList.toggle('afl-top', low);
+    } else { var mb2 = document.querySelector('.rpg-msg.afl-top'); if (mb2) mb2.classList.remove('afl-top'); }
     // the letterbox
     if (V.box > .002) { var bh = Math.round(o.h * .11 * V.box); cx.fillStyle = '#000'; cx.fillRect(0, 0, o.w, bh); cx.fillRect(0, o.h - bh, o.w, bh); }
   };
@@ -265,32 +308,38 @@
   }
   D.dress = function (G, pid, seg, steps, lastScene) {
     if (PAGE_MUSIC[pid] && seg === 0 && !/^end/.test(pid)) steps = [cutStep(function () { play(PAGE_MUSIC[pid]); })].concat(steps);
-    var ids = cutsFor(pid); if (!ids.length || /^end/.test(pid)) return PAGE_MUSIC[pid] && seg === 0 ? steps.concat([cutStep(function (G) { if (G.areaMusic) setTimeout(function () { G.areaMusic(); }, 300); })]) : steps;   // endings are staged by the finale
+    var ids = cutsFor(pid), endPage = /^end/.test(pid);
+    if (!ids.length) return PAGE_MUSIC[pid] && seg === 0 ? steps.concat([cutStep(function (G) { if (G.areaMusic) setTimeout(function () { G.areaMusic(); }, 300); })]) : steps;
     var S = WD.bookState(G), tiered = ids.some(function (id) { return /T2|T3/.test(CUTS[id].tier); });
     var sayIdx = []; steps.forEach(function (s, i) { if (s.say) sayIdx.push(i); });
     var texts = sayIdx.map(function (i) { return norm(steps[i].say[1].join(' ')); });
     var inserts = {};   // step index → steps to put before it
     function put(i, arr) { (inserts[i] = inserts[i] || []).push.apply(inserts[i], arr); }
-    var cursorBox = 0, hasHit = false;
+    var cursorBox = 0, hasHit = false, seqBox = 0;
     ids.forEach(function (id) {
       var C = CUTS[id];
       // the cut's opening music, unless it waits for a later shot
-      var openCue = C.music[0], waits = /from shot|until shot|on shot/i.test(C.musicRaw) || /^none/.test(C.musicRaw);
+      if (seg === 0 && BLOCK[id] && BLOCK[id].start && C.pages.indexOf(pid) <= 0) { var bs = blockSteps(BLOCK[id].start); put(steps[0] && steps[0].hushStep ? 1 : 0, bs); }   // after the bystanders have stepped out
+      var openCue = endPage ? null : C.music[0], waits = /from shot|until shot|on shot/i.test(C.musicRaw) || /^none/.test(C.musicRaw);
       if (seg === 0 && openCue && !waits && track(openCue) && !PAGE_MUSIC[pid]) put(sayIdx[0] != null ? sayIdx[0] : 0, [cutStep(function () { play(openCue); })]);
       if (seg === 0 && /^none/.test(C.musicRaw)) put(sayIdx[0] != null ? sayIdx[0] : 0, [cutStep(function () { silence(); })]);
       // a shot with a quoted line goes on that line's box; a shot without one follows the shot before it
-      C.shots.forEach(function (row) {
+      // a cutscene that runs over a choice: the first page plays the shots up to the choice, the pages after it the rest
+      var ci = -1; C.shots.forEach(function (r2, k2) { if (ci < 0 && /choice/i.test(r2[5] + ' ' + r2[3])) ci = k2; });
+      var first = C.pages.indexOf(pid) <= 0 && pid === (C.pages[0] || pid);
+      C.shots.forEach(function (row, ri) {
+        if (ci >= 0 && C.pages.length > 1 && (first ? ri > ci : ri <= ci)) return;
         if (!shotCond(row[1], S, C)) return;
         var q = firstLine(row[4]), hit = -1;
         if (q) for (var b = cursorBox; b < texts.length; b++) if (texts[b].indexOf(q) >= 0) { hit = b; break; }
-        var st = shotSteps(C, row);
+        var bl = BLOCK[id] && BLOCK[id][row[0]], st = (bl ? blockSteps(bl) : []).concat(endPage ? [] : shotSteps(C, row));
         if (hit >= 0) { put(sayIdx[hit], st); cursorBox = hit; hasHit = true; return; }
-        var nb = hasHit ? cursorBox + 1 : 0, at = sayIdx[nb] != null ? sayIdx[nb] : steps.length;
+        var nb = hasHit ? cursorBox + 1 : seqBox++, at = sayIdx[nb] != null ? sayIdx[nb] : steps.length;   // before the first quoted line, one shot per box
         put(at, st);
       });
     });
     var out = [];
-    if (tiered) out.push(cutStep(function () { V.boxTo = 1; V.drift = 1; }));
+    if (tiered && !endPage) out.push(cutStep(function () { V.boxTo = 1; V.drift = 1; }));
     steps.forEach(function (s, i) { if (inserts[i]) out.push.apply(out, inserts[i]); out.push(s); });
     if (inserts[steps.length]) out.push.apply(out, inserts[steps.length]);
     // when the scene ends, the camera comes back to the street (unless a choice is still to be made: it stays on the asker)
@@ -299,6 +348,67 @@
     out.push(cutStep(function (G) { reset(); if (G.areaMusic) setTimeout(function () { G.areaMusic(); }, 300); }));
     return out;
   };
+
+  /* ---------- props: the park bench by the fountain, where Vee wakes up and Lio saves the left side ---------- */
+  var BENCH = { area: 'plaza', x: 9, y: 14, w: 5 };
+  function drawBench(cx, cam) {
+    var x0 = BENCH.x * 16 - cam.x, y0 = BENCH.y * 16 - cam.y, w = BENCH.w * 16;
+    cx.fillStyle = 'rgba(0,0,0,.35)'; cx.fillRect(x0 + 2, y0 + 13, w - 4, 3);
+    cx.fillStyle = '#2a2a30'; [4, w - 7, (w >> 1) - 1].forEach(function (lx) { cx.fillRect(x0 + lx, y0 + 7, 3, 8); });   // legs
+    cx.fillStyle = '#6c6c76'; cx.fillRect(x0 + 1, y0 + 6, w - 2, 3); cx.fillStyle = '#9c9ca8'; cx.fillRect(x0 + 1, y0 + 6, w - 2, 1);   // seat
+    cx.fillStyle = '#56565f'; cx.fillRect(x0 + 1, y0 - 3, w - 2, 2); cx.fillRect(x0 + 1, y0 + 1, w - 2, 2);   // back slats
+    cx.fillStyle = '#2a2a30'; cx.fillRect(x0 + 2, y0 - 3, 2, 10); cx.fillRect(x0 + w - 4, y0 - 3, 2, 10);   // arms
+  }
+  WD.props = function (A) { return A && A.id === BENCH.area ? [{ y: BENCH.y - .2, draw: function (cx, cam) { drawBench(cx, cam); } }] : []; };
+
+  /* ---------- blocking: the script's positions and moves (meridian-blocking.js) ---------- */
+  var BLOCK = window.AfterliftBlocking || {};
+  D.hasBlocking = function (pid) { return cutsFor(pid).some(function (id) { return !!BLOCK[id]; }); };
+  D.camAt = null; var lastG = null;
+  WD.camFocus = function () {
+    var c = D.camAt; if (!c) return null; if (Array.isArray(c)) return c;
+    return lastG && lastG.where ? lastG.where(c) : null;
+  };
+  D.unblock = function () { D.camAt = null; };
+  function castId(name) { var n = name.trim(); if (/^vee$/i.test(n)) return 'Vee'; return (window.AfterliftStage.cast[n] ? n : '?' + n.toLowerCase()); }
+  function blockSteps(cmds) {
+    var out = [];
+    cmds.forEach(function (c) { out.push.apply(out, blockOne(c)); });
+    return out;
+  }
+  function blockOne(cmd) {
+    var m, stg = WD.bookStage && WD.bookStage(); if (!stg) return [];
+    if ((m = cmd.match(/^cam (.+)$/))) {
+      var a = m[1].trim();
+      return [cutStep(function (G) { lastG = G; if (a === 'off') D.camAt = null; else if (/^\d+,\d+$/.test(a)) D.camAt = a.split(',').map(Number); else { var w = castId(a), r = w === 'Vee' ? 'vee' : stg.ref(w); D.camAt = r || null; } })];
+    }
+    if ((m = cmd.match(/^wait (\d+)$/))) return [{ wait: +m[1] }];
+    if ((m = cmd.match(/^grey (.+)$/))) { var gw = castId(m[1]); return [cutStep(function () { V.grey = { t0: performance.now(), ref: gw === 'Vee' ? 'vee' : stg.ref(gw) }; })]; }
+    m = cmd.match(/^(.+?) (@|>|face\b|pose\b|leave\b|out\b|emote\b)\s*(.*)$/); if (!m) return [];
+    var who = castId(m[1]), op = m[2], arg = (m[3] || '').trim(), out = [];
+    var ref = function () { return who === 'Vee' ? 'vee' : stg.ref(who); };
+    var tgt = function (t) { if (/^(up|down|left|right)$/.test(t)) return t; var w2 = castId(t); return w2 === 'Vee' ? 'vee' : stg.ref(w2) || 'down'; };
+    function pos(t) { var rel = t.charAt(0) === '+', xy = t.replace(/^\+/, '').split(',').map(Number); return { rel: rel, xy: xy }; }
+    if (op === '@') {
+      var parts = arg.split(/\s+/), pp = pos(parts[0]), dir = parts[1];
+      out = stg.enterAt(who, pp.xy, !pp.rel, dir && /^(up|down|left|right)$/.test(dir) ? dir : null);
+      if (dir && !/^(up|down|left|right)$/.test(dir)) out.push({ face: tgt(dir), who: ref(), wait: 30 });
+      return out;
+    }
+    if (op === '>') {
+      if (who !== 'Vee' && !stg.has(who)) out = out.concat(stg.enter(who, null, false));
+      var r = ref(); if (!r) return out;
+      if (arg === 'vee') out.push({ walk: r, toVee: 1, face: 'vee' });
+      else if (!/^\+?-?\d+,-?\d+$/.test(arg)) out.push({ walk: r, toNear: tgt(arg), face: tgt(arg) });
+      else { var p2 = pos(arg); out.push(p2.rel ? { walk: r, to: p2.xy, rel: 1 } : { walk: r, to: p2.xy }); }
+      return out;
+    }
+    if (op === 'face') return [{ face: tgt(arg), who: ref(), wait: 120 }];
+    if (op === 'pose') return [cutStep(function (G) { G.pose(ref(), arg === 'stand' ? null : arg); })];
+    if (op === 'leave' || op === 'out') { var lr = ref(); if (!lr || lr === 'vee') return []; delete stg.on[who]; stg.spawned = stg.spawned.filter(function (s2) { return s2.who !== who; }); return [op === 'leave' ? { leave: lr } : { vanish: lr }]; }
+    if (op === 'emote') { var ea = arg.split(/\s+/); return [cutStep(function () { D.emote(ref(), ea[0], ea[1] === 'hop'); }), { wait: 600 }]; }
+    return [];
+  }
 
   /* ---------- the ending finale ---------- */
   function endingCut(pid) { var base = pid.replace(/-[a-z]$/, ''), ids = cutsFor(base).concat(cutsFor(pid)); for (var i = 0; i < ids.length; i++) if (/^E\d/.test(ids[i])) return CUTS[ids[i]]; var n = (pid.match(/^end(\d+)/) || [])[1]; return n ? CUTS['E' + n] : null; }

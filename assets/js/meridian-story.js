@@ -360,7 +360,9 @@
 
   /* ---------- playing a page ---------- */
   var playing = false, inCard = false, playT = 0;
-  function busy() { try { var q = window.__quest && window.__quest.state(); return !!(q && (q.sceneOn || q.talking || q.mode !== 'map' || q.fade)); } catch (e) { return false; } }
+  // the title screen and the descent into Meridian count as busy too: the story waits for the player to arrive
+  function titling() { return !!document.querySelector('.rpg-title-scr, .rpg-descent, .rpg.titling'); }
+  function busy() { try { var q = window.__quest && window.__quest.state(); return !!(q && (q.sceneOn || q.talking || q.mode !== 'map' || q.fade)) || titling(); } catch (e) { return false; } }
   function trigOf(pid, seg) { return TRIG[seg ? pid + '#' + seg : pid] || null; }
   function areaOf(t, G) { return typeof t.a === 'function' ? t.a(G) : t.a; }
   function goText(t, G) { return typeof t.go === 'function' ? t.go(G) : t.go; }
@@ -368,16 +370,172 @@
   function whenFree(fn) { (function wait() { if (talkingNow()) return setTimeout(wait, 120); fn(); })(); }
 
   // build the scene steps for one scene of a page (items already resolved and cut at ⁂)
-  function sceneSteps(G, pid, seg, items, last) {
-    var R = ST.render(items), steps = [], fights = FIGHT.filter(function (f) { return f[0] === pid && (!f[3] || ST.test(f[3], S(G))); });
-    var card = null, epi = [];
-    R.forEach(function (r, i) {
-      if (r.card) { card = r.card; return; }
-      if (card) { epi.push(r); return; }   // after the closing card: epilogue cards
-      var txt = items.filter(function (it) { return it[0] !== 'br'; })[i];
-      fights.forEach(function (f) { if (txt && txt[0] === 'p' && txt[1].indexOf(f[1]) === 0) steps.push({ boss: f[2] }); });
-      steps.push({ say: [r.who, r.lines] });
+  /* ---------- the stage: the book's prose, acted out ----------
+     Every line is spoken by someone with their name in the box; every action is something a sprite does.
+     Who is on stage: people who live in this district are already standing there; everyone else walks in (or steps out
+     from Vee, if they're in the party) and walks off again when the scene ends. Voices on the radio or a kiosk stay off stage. */
+  var SG = window.AfterliftStage, stageCtx = null, curStage = null;
+  var TITLES = /^(Dr\.|Sister|Auditor|Marshal|Dean|Captain|Warden|Nurse|Ms\.|Mr\.|The)\s+/;
+  var LOOKS = null;   // name → how to draw them, from everyone who lives somewhere in the city
+  function looks() {
+    if (LOOKS) return LOOKS; LOOKS = {};
+    Object.keys(WD.areas).forEach(function (a) { (WD.areas[a].npcs || []).forEach(function (n) {
+      var nm = SG.canon(String(n.name || '').replace(/\s*\(.*\)$/, '').replace(TITLES, '')); if (!nm || LOOKS[nm]) return;
+      LOOKS[nm] = { area: a, id: n.id, hero: n.hero, p: n.p, look: n.look, h: n.h };
+    }); });
+    return LOOKS;
+  }
+  var COMP_OF = { Kes: 'kes', Odessa: 'odessa', Piper: 'piper', Moth: 'moth', Rook: 'rook', Sable: 'sable', Juni: 'juni', Void: 'ves' };
+  var HERO_OF = { Corvin: 'corvin', Pell: 'pell', Dray: 'dray', Null: 'null', Lux: 'lux', Gauge: 'gauge', Morrow: 'morrow', Halcyon: 'halcyon', Hale: 'hale', Ostrava: 'ostrava', Ack: 'acknak', Nak: 'acknak' };
+  var GENERIC = {
+    f: { hair: 'long', body: 'dress', skin: '#a87858', top: '#8a8a94' }, m: { hair: 'short', body: 'coat', skin: '#8a5a3c', top: '#5a5a62' },
+    kid: { hair: 'puffs', body: 'dress', skin: '#6b3f26', top: '#9a9aa6' }
+  };
+  var KIDS = { Lio: 1, Arlo: 1, Teo: 1, Juni: 0 };
+  var MACHINE = /^(\?(drone|robot|machine|thing|voice)|Sorter|Watchdog|Reclaimer|LARK-1|PID 1|Sector Seven|Fan 3|End of Life|Keeper)$/;
+  function slug(id) { return String(id).toLowerCase().replace(/[^a-z0-9]+/g, '_'); }
+  function remoteFor(G, who, beat) {
+    if (beat && beat.remote) return true;
+    var area = G.area(), n = S(G).chap || 0;
+    if (who === 'Wren') return area !== 'plaza';
+    if (who === 'Corvin') return n < 9 && ['upstream', 'successor', 'console'].indexOf(area) < 0;
+    if (who === 'Mara') return !/^(c7-cold|end05|end17|end20)/.test(beat && beat.page || '');
+    return false;
+  }
+  // the scene's cast: who is standing where, and the steps that put them there
+  var hushOn = false;
+  WD.hush = function () { return hushOn; };
+  function Stage(G, blocked) { this.G = G; this.on = {}; this.spawned = []; this.slot = 0; this.homes = []; this.hid = []; this.cast = {}; this.blocked = !!blocked; }
+  Stage.prototype.idOf = function (who) {
+    var L = looks()[who], A = WD.areas[this.G.area()], res = L && L.area === this.G.area() && (A.npcs || []).filter(function (n) { return n.id === L.id && (!n.hide || n.__aflHid); })[0];
+    if (res && !(COMP_OF[who] && this.G.inParty(COMP_OF[who]))) return { id: L.id, resident: true };
+    return { id: 'bk_' + slug(who), resident: false };
+  };
+  // everyone standing about who isn't in this scene steps out of it (and comes back when it ends)
+  Stage.prototype.hush = function () {
+    var self = this;
+    return { hushStep: 1, fn: function (G2) {
+      hushOn = true;
+      // cast who live here stay only if they are already beside Vee (the one he just walked up to); the rest come on when the script brings them
+      var keep = {}, v = G2.where('vee'); Object.keys(self.cast).forEach(function (w) { var L = looks()[w]; if (L && L.area === G2.area()) { var p = G2.where(L.id); if (p && v && Math.abs(p[0] - v[0]) + Math.abs(p[1] - v[1]) <= 3) keep[L.id] = 1; } });
+      (WD.areas[G2.area()].npcs || []).forEach(function (n) { if (keep[n.id]) { n.__cast = 1; self.hid.push(n); } else if (!n.hide && !n.scene) { n.hide = 1; n.__aflHid = 1; self.hid.push(n); } });
+    } };
+  };
+  function unhide(G2, id) { (WD.areas[G2.area()].npcs || []).forEach(function (n) { if (n.id === id) { n.__cast = 1; n.hide = 0; n.__aflHid = 0; } }); }
+  Stage.prototype.has = function (who) { return who === 'Vee' || !!this.on[who]; };
+  // where people stand: always one clear tile from Vee and from each other, and never below him (the text box is there)
+  var SLOTS = [[2, 0], [-2, 0], [0, -2], [2, -2], [-2, -2], [4, 0], [-4, 0], [4, -2], [-4, -2], [0, -4]];
+  Stage.prototype.spec = function (who, show) {
+    var o = this.idOf(who), spec = { actor: o.id.replace(/^sc_/, ''), name: show || who, dir: 'down' }, comp = COMP_OF[who], L = looks()[who.replace(/^\?/, '')];
+    if (comp) spec.hero = comp; else if (HERO_OF[who]) spec.hero = HERO_OF[who];
+    else if (L && (L.hero || L.p)) { if (L.hero) spec.hero = L.hero; if (L.p) spec.p = L.p; spec.look = L.look; }
+    else if (MACHINE.test(who)) { spec.look = 'drone'; }
+    else { var g = SG.cast[who] || (/^\?(woman|girl|lady|old woman|stallholder)/.test(who) ? 'f' : 'm'); spec.p = KIDS[who] || /^\?(girl|boy|kid|child)/.test(who) ? GENERIC.kid : GENERIC[g === 'f' ? 'f' : 'm']; spec.look = KIDS[who] ? 'kid' : 'echo'; }
+    if (who === 'Wren') spec.look = 'holo';
+    return spec;
+  };
+  Stage.prototype.enter = function (who, show, walkIn) {
+    if (!who || who === 'Vee' || this.on[who]) return [];
+    var o = this.idOf(who), steps = [], self = this;
+    if (o.resident) {   // they come over to talk (from just off screen, if their post is far away), and go back to it afterwards
+      this.on[who] = o.id; var rid = o.id;
+      var bring = { fn: function (G2) { unhide(G2, rid); var w = G2.where(rid), v = G2.where('vee'); if (!w || !v) return; if (!self.homes.some(function (h) { return h[0] === rid; })) self.homes.push([rid, w[0], w[1]]); if (!self.blocked && Math.abs(w[0] - v[0]) + Math.abs(w[1] - v[1]) > 7) G2.place(rid, w[0] < v[0] ? -5 : 5, -1); } };
+      return this.blocked ? [bring, { face: 'vee', who: rid, wait: 60 }] : [bring, { walk: o.id, toVee: 1, face: 'vee' }];
+    }
+    var spec = this.spec(who, show), sl = SLOTS[this.slot++ % SLOTS.length], comp = COMP_OF[who], inParty = comp && this.G.inParty(comp);
+    if (walkIn && !inParty && !this.blocked) { spec.at = [sl[0] ? sl[0] * 3 : 6, sl[1] - 1]; steps.push(spec); steps.push({ walk: spec.actor, to: sl, rel: 1, face: 'vee' }); }
+    else { spec.at = sl; spec.wait = 160; steps.push(spec); }
+    this.on[who] = 'sc_' + spec.actor; this.spawned.push({ who: who, id: spec.actor, party: inParty });
+    return steps;
+  };
+  // the script's own blocking: put someone at a tile (absolute, or relative to Vee) facing a way
+  Stage.prototype.enterAt = function (who, pos, abs, dir) {
+    if (who === 'Vee') return [{ fn: function (G2) { var v = G2.where('vee'); G2.placeVee(abs ? pos[0] : v[0] + pos[0], abs ? pos[1] : v[1] + pos[1], dir); } }];
+    var o = this.idOf(who), self = this;
+    if (o.resident) {
+      this.on[who] = o.id; var rid = o.id;
+      return [{ fn: function (G2) { unhide(G2, rid); var w = G2.where(rid); if (w && !self.homes.some(function (h) { return h[0] === rid; })) self.homes.push([rid, w[0], w[1]]); G2.place(rid, pos[0], pos[1], abs); } }].concat(dir ? [{ face: dir, who: rid, wait: 30 }] : []);
+    }
+    if (this.on[who]) { var ref = this.ref(who); return [{ fn: function (G2) { G2.place(ref, pos[0], pos[1], abs); } }].concat(dir ? [{ face: dir, who: ref, wait: 30 }] : []); }
+    var spec = this.spec(who); if (abs) spec.abs = pos; else spec.at = pos; spec.dir = dir || 'down'; spec.wait = 60;
+    var comp = COMP_OF[who]; this.on[who] = 'sc_' + spec.actor; this.spawned.push({ who: who, id: spec.actor, party: comp && this.G.inParty(comp) });
+    return [spec];
+  };
+  Stage.prototype.offstage = function () {   // before a fight: the cast steps out; they come back as they speak again
+    var out = this.spawned.map(function (sp) { return { vanish: sp.id }; }); this.spawned.forEach(function (sp) { delete this.on[sp.who]; }, this); this.spawned = []; return out;
+  };
+  Stage.prototype.ref = function (who) { var r = this.on[who]; return r ? r.replace(/^sc_/, '') : null; };
+  Stage.prototype.exitAll = function () {
+    var out = [], self = this, leaving = 0;
+    this.spawned.forEach(function (sp) {
+      if (sp.party) { out.push({ walk: sp.id, toVee: 1, gap: 0 }); out.push({ vanish: sp.id }); }   // back into the party
+      else if (leaving++ < 2) out.push({ leave: sp.id }); else out.push({ vanish: sp.id });
     });
+    var homes = this.homes, hid = this.hid; this.homes = []; this.hid = [];
+    homes.forEach(function (h) { out.push({ fn: function (G2) { var w = G2.where(h[0]), v = G2.where('vee'); G2.pose(h[0], null); if (w && v && Math.abs(h[1] - v[0]) > 9) G2.place(h[0], h[1], h[2], true); } }, { walk: h[0], to: [h[1], h[2]] }); });
+    out.push({ fn: function (G2) {
+      homes.forEach(function (h) { G2.place(h[0], h[1], h[2], true); G2.pose(h[0], null); });
+      hid.forEach(function (n) { n.__cast = 0; if (n.__aflHid) { n.hide = 0; n.__aflHid = 0; } });
+      (WD.areas[G2.area()].npcs || []).forEach(function (n) { if (n.basePose) n.pose = n.basePose; });
+      G2.pose('vee', null); hushOn = false; if (WD.director) WD.director.unblock();
+    } });
+    this.on = {}; this.spawned = []; return out;
+  };
+  function emote(who, kind, hop) { return { fn: function () { if (WD.director && WD.director.emote) WD.director.emote(who, kind, hop); } }; }
+  // one beat of the play → scene steps
+  function beatSteps(G, stg, b, pid) {
+    var out = [], who = b.say || b.who, show = b.show;
+    function ensure(walkIn) { if (!who || who === 'Vee' || (b.act && /^\?(someone|everyone)/.test(who)) || stg.has(who) || remoteFor(G, who, { remote: b.remote, page: pid })) return; out.push.apply(out, stg.enter(who, show, walkIn)); }
+    var ref = function () { return who === 'Vee' ? 'vee' : stg.ref(who); };
+    if (b.say != null) {
+      ensure(false); var r = ref(), lines = ST.boxes(b.text).map(ST.md);
+      if (r && r !== 'vee') { out.push({ face: 'vee', who: r, wait: 60 }); out.push({ face: r, who: 'vee', wait: 60 }); }
+      else if (who === 'Vee') { var partner = Object.keys(stg.on)[0]; if (partner) { var pr = stg.ref(partner); out.push({ face: 'vee', who: pr, wait: 40 }); out.push({ face: pr, who: 'vee', wait: 40 }); } }
+      out.push({ say: [show || '', lines] });
+      return out;
+    }
+    if (b.act) {
+      var a = b.act;
+      if (a === 'leave') { var lr = ref(); if (lr && lr !== 'vee' && !stg.blocked) { out.push({ leave: lr }); delete stg.on[who]; stg.spawned = stg.spawned.filter(function (s2) { return s2.who !== who; }); } return out; }
+      ensure(a === 'enter');
+      var rr = ref(); if (!rr) return out;   // off stage (a voice): nothing to act
+      if (!stg.blocked && a === 'enter' && rr !== 'vee' && stg.on[who] && out.length === 0) out.push({ walk: rr, toVee: 1 });
+      if (!stg.blocked && a === 'approach' && rr !== 'vee') out.push({ walk: rr, toVee: 1 });
+      if (a === 'face') out.push({ face: b.arg === 'vee' ? (rr === 'vee' ? (stg.ref(Object.keys(stg.on)[0]) || 'down') : 'vee') : b.arg === 'away' ? 'up' : b.arg, who: rr, wait: 260 });
+      if (a === 'nod') out.push({ face: 'down', who: rr, wait: 200 }, { face: rr === 'vee' ? 'down' : 'vee', who: rr, wait: 160 }, { face: 'down', who: rr, wait: 160 }, { face: rr === 'vee' ? 'down' : 'vee', who: rr, wait: 200 });
+      if (a === 'headshake') out.push({ face: 'left', who: rr, wait: 140 }, { face: 'right', who: rr, wait: 140 }, { face: 'left', who: rr, wait: 140 }, { face: rr === 'vee' ? 'down' : 'vee', who: rr, wait: 200 });
+      if (a === 'sit') out.push({ face: 'down', who: rr, wait: 300 });
+      var EM = { laugh: ['note', 1], surprise: ['!', 1], angry: ['anger', 0], sad: ['tear', 0], think: ['?', 0], sigh: ['...', 0], grey: ['grey', 0] };
+      if (EM[a]) { out.push(emote(rr, EM[a][0], EM[a][1])); out.push({ wait: 650 }); }
+      if (a === 'grey' && WD.director) out.push({ fn: function () { WD.director.state.grey = { t0: performance.now() }; } });
+      if (a === 'beat' || a === 'enter' || a === 'approach') out.push({ wait: 220 });
+      return out;
+    }
+    if (b.nar) { out.push({ say: ['', ST.boxes(b.nar).map(ST.md)] }); return out; }
+    if (b.letter) { out.push({ say: [/^\s*To whoever|Mara|Love|M\./.test(b.letter) ? 'Letter' : '', ST.boxes(b.letter).map(function (l) { return '<em>' + ST.md(l) + '</em>'; })] }); return out; }
+    if (b.term) { var R2 = ST.render([['$', b.term]]); R2.forEach(function (r2) { out.push({ say: ['', r2.lines] }); }); return out; }
+    if (b.br) { out.push.apply(out, stg.exitAll()); out.push({ fn: function (G2, next) { if (WD.director && WD.director.card) { WD.director.card('', 250, next); return 'async'; } next(); return 'async'; } }); return out; }
+    return out;
+  }
+  function sceneSteps(G, pid, seg, items, last) {
+    var fights = FIGHT.filter(function (f) { return f[0] === pid && (!f[3] || ST.test(f[3], S(G))); });
+    // the closing card and the epilogue after it are the ending's, not the stage's
+    var ci = -1; items.forEach(function (it, i) { if (ci < 0 && it[0] === '>') ci = i; });
+    var card = null, epi = [], pre = items;
+    if (ci >= 0) { card = items[ci][1]; pre = items.slice(0, ci); epi = ST.render(items.slice(ci + 1).filter(function (it) { return it[0] !== 'br'; })).filter(function (r) { return r.lines; }); }
+    if (!stageCtx) stageCtx = SG.newCtx();
+    var blk = !!(WD.director && WD.director.hasBlocking && WD.director.hasBlocking(pid));
+    if (!curStage) curStage = new Stage(G, blk); else if (blk) curStage.blocked = true;
+    var beats = SG.stage(pre, stageCtx, pid), stg = curStage, steps = [], done = {};
+    beats.forEach(function (b) { var w = b.say || b.who; if (w && w !== 'Vee' && !b.remote) stg.cast[w] = 1; });
+    if (!stg.hushed) { stg.hushed = true; steps.push(stg.hush()); }
+    WD.bookStage = function () { return stg; };
+    beats.forEach(function (b) {
+      var src = pre[b.src];
+      fights.forEach(function (f, fi) { if (!done[fi] && src && src[0] === 'p' && src[1].indexOf(f[1]) === 0) { done[fi] = 1; steps.push.apply(steps, stg.offstage()); steps.push({ boss: f[2] }); } });
+      steps.push.apply(steps, beatSteps(G, stg, b, pid));
+    });
+    fights.forEach(function (f, fi) { if (!done[fi] && pre.some(function (it) { return it[0] === 'p' && it[1].indexOf(f[1]) === 0; })) steps.push({ boss: f[2] }); });
     if (WD.director) steps = WD.director.dress(G, pid, seg, steps, last) || steps;
     return { steps: steps, card: card, epi: epi };
   }
@@ -390,6 +548,7 @@
     var segs = ST.segments(ST.resolve(pid, St)), stop = segs.length;
     for (var k = seg + 1; k < segs.length; k++) if (trigOf(pid, k)) { stop = k; break; }
     var items = []; for (var j = seg; j < stop; j++) { if (j > seg) items.push(['br']); items = items.concat(segs[j]); }
+    if (trigOf(pid, seg)) { stageCtx = null; curStage = null; }   // a new place: a new conversation, a new cast
     var lastScene = stop === segs.length, built = sceneSteps(G, pid, seg, items, lastScene), steps = built.steps;
     var picked = null, opts = lastScene ? ST.choices(pid, St, St.seen) : [];
     var multi = opts.length > 1 || (opts.length === 1 && opts[0][2].length);
@@ -397,22 +556,26 @@
       var lastSay = null; for (var q = steps.length - 1; q >= 0; q--) if (steps[q].say) { lastSay = q; break; }
       var who = '', prompt = ['…'];
       if (lastSay != null) { who = steps[lastSay].say[0]; prompt = steps[lastSay].say[1]; steps.splice(lastSay, 1); }
-      steps.push({ choose: [who, prompt, opts.map(function (c) { return { label: c[0], fn: function () { picked = c; } }; })] });
+      var chooseStep; steps.push(chooseStep = { choose: [who, prompt, opts.map(function (c) { return { label: c[0], fn: function () { picked = c; } }; })] });
     }
+
     St.next = pid; St.seg = seg;
     playing = true; playT = Date.now();
     var chap = !seg && !St.seen[pid] ? ST.chapterOf(pid) : null, prevChap = St.chap == null ? -1 : St.chap;
     var start = function () {
       if (busy()) return setTimeout(start, 150);   // never start over another scene: they would share one cursor
+      if (S(G).next !== pid || (S(G).seg || 0) !== seg) { playing = false; return; }   // the story moved on while we waited (a skip, a load)
       if (window.__aflDbg) console.log('book: start', pid, seg, steps.length, performance.now());
-      G.scene(steps, function () {
+      G.scene(steps, function sceneDone() {
         if (window.__aflDbg) console.log('book: done', pid, seg, performance.now());
+        // the choice must be made: if the scene somehow ran past it, ask it again on its own
+        if (multi && !picked && chooseStep && !sceneDone.asked) { sceneDone.asked = 1; return whenFree(function () { G.scene([chooseStep], sceneDone); }); }
         playing = false;
         var hookKey = seg ? pid + '#' + seg : pid, rec = [];
         for (var h = seg; h < stop; h++) { var hk = h ? pid + '#' + h : pid; if (AFTER[hk]) { var r = AFTER[hk](G); if (typeof r === 'string') rec.push(r); } }
         St.seen[seg ? hookKey : pid] = 1; if (!seg) St.seen[pid] = 1;
         if (lastScene && ARC_DONE[pid]) G.f['arc_' + ARC_DONE[pid]] = 1;
-        if (!lastScene) { St.next = pid; St.seg = stop; afterHooks(G, rec, function () { maybeAuto(G); }); return; }
+        if (!lastScene) { St.next = pid; St.seg = stop; wrapUp(G, function () { afterHooks(G, rec, function () { maybeAuto(G); }); }); return; }
         // the page is done
         var nextId = null;
         if (multi) { if (picked) { ST.apply(St, picked[2]); nextId = ST.target(picked[1], St); } else if (window.console) console.warn('book: scene ended without a choice on', pid); }
@@ -420,11 +583,19 @@
         if (built.card != null || (opts.length && opts[0][1] === 'RESTART')) { St.next = null; afterHooks(G, rec, function () { finish(G, pid, built); }); return; }
         St.next = nextId; St.seg = 0;
         if (nextId && AFTER[nextId + '!']) AFTER[nextId + '!'](G);
-        afterHooks(G, rec, function () { maybeAuto(G); });
+        wrapUp(G, function () { afterHooks(G, rec, function () { maybeAuto(G); }); });
       });
     };
     if (chap != null && chap !== prevChap && chap <= 12) { St.chap = chap; if (WD.bookChapterCard) { inCard = true; return WD.bookChapterCard(G, chap, function () { inCard = false; playT = Date.now(); start(); }); } }
     start();
+  }
+  // the cast walks off once nothing more follows straight on
+  function wrapUp(G, cb) {
+    var St = S(G), cont = St.next && !trigOf(St.next, St.seg);
+    if (cont || !curStage) return cb();
+    var ex = curStage.exitAll(); curStage = null;
+    if (!ex.length) return cb();
+    whenFree(function () { G.scene(ex, cb); });
   }
   function afterHooks(G, rec, cb) {
     if (!rec.length) return cb();
@@ -461,7 +632,9 @@
     return !!how.step || !!how.load;
   }
   function check(G, how) { how = how || { step: G.pos() }; if (due(G, how)) { var St = S(G); play(G, St.next, St.seg); return true; } return false; }
-  WD.bookCheck = function (G) { return check(G); };
+  // check again once the screen is free (after the title, the descent, a box): never just once and give up
+  function kick(G, how) { var n = 0; (function t() { if (busy() && n++ < 400) return setTimeout(t, 250); check(G, how || { load: 1, step: G.pos() }); })(); }
+  WD.bookCheck = function (G) { kick(G); return true; };
   WD.bookPlay = function (G, pid, seg) { play(G, pid, seg || 0); };
 
   // the district hooks: walking about, talking, doors, spots
@@ -471,7 +644,7 @@
   });
   var STORY_STEPS = { patchwork: 1, deep: 1, tether: 1, upstream: 1, stacks: 1, firmware: 1 };   // their old scenes are now the book's; the walking-about side of them is kept below
   ['patchwork', 'deep', 'tether', 'upstream', 'plaza', 'stacks', 'firmware', 'terminal', 'anchor', 'successor', 'rack', 'console'].forEach(function (id) { if (!WD.steps[id]) WD.steps[id] = function (G, x, y) { check(G, { step: [x, y] }); }; });
-  WD.onLoad = function (G) { var n = 0; (function t() { if (busy() && n++ < 40) return setTimeout(t, 250); check(G, { load: 1, step: G.pos() }); })(); };
+  WD.onLoad = function (G) { kick(G); };
 
   // who the book owns: their old story lines are replaced; once their part is played they say something from the book's world
   var IDLE = {
@@ -541,7 +714,7 @@
   // Lio waits on the bench in the Plaza, where the book has her
   (function () {
     var cm = WD.areas.commons.npcs || [], lio = cm.filter(function (n) { return n.id === 'lio'; })[0];
-    if (lio) { cm.splice(cm.indexOf(lio), 1); var L2 = JSON.parse(JSON.stringify(lio)); L2.x = 13; L2.y = 14; L2.dir = 'up'; (WD.areas.plaza.npcs = WD.areas.plaza.npcs || []).push(L2); }
+    if (lio) { cm.splice(cm.indexOf(lio), 1); var L2 = JSON.parse(JSON.stringify(lio)); L2.x = 11; L2.y = 14; L2.dir = 'down'; L2.pose = 'sit'; L2.basePose = 'sit'; (WD.areas.plaza.npcs = WD.areas.plaza.npcs || []).push(L2); }
   })();
   WD.areaNpc = function (id) { var nm = ''; Object.keys(WD.areas).forEach(function (a) { (WD.areas[a].npcs || []).forEach(function (n) { if (n.id === id) nm = n.name; }); }); return nm; };
 

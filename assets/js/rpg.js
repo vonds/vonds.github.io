@@ -227,6 +227,7 @@
       if (me.boat) { if ('TXMpdsocFlG'.indexOf(t) >= 0) return true; } else
       if ('TX~pdsocFlGMr'.indexOf(t) >= 0 && !(t === 'G' && gateOpen(x, y))) return true;
       if (npcAt(x, y)) return true;
+      if (WD.solidAt && AREA && WD.solidAt(AREA.id, x, y)) return true;   // things standing in the street (the district spires)
       var w = wagonAt(); if (w && y === w[1] && (x === w[0] || x === w[0] + 1)) return true;
       return false;
     }
@@ -268,10 +269,17 @@
     if (window.MeridianMusic) MeridianMusic.onplay = function (n) { save.heard = save.heard || {}; if (!save.heard[n]) { save.heard[n] = 1; store(); } };
     function music() { var M = window.MeridianMusic; if (!M) return; if (save.cfg.music == null) save.cfg.music = 1; M.enable(!!save.cfg.music); if (save.cfg.music && !B) M.play(trackFor(AREA)); }
     function zoneAt() { siteHint(); if (!AREA.zone) return; var z = AREA.zone(me.x, me.y, tile(me.x, me.y)); if (!z) return; AREA.lv = z.lv; AREA.lvMax = z.lvMax; AREA.enc.foes = z.foes; AREA.tier = z.tier; }
+    var camF = null, camB = 0;
+    // poses for cutscenes: lying flat (on a bench, on the floor) and sitting
+    function poseT(p, cxp, cyp) { if (p === 'lie') { cx.translate(cxp, cyp + 4); cx.rotate(-Math.PI / 2); cx.translate(-cxp, -cyp); } else if (p === 'sit') { cx.translate(0, 3); } else if (p === 'kneel') { cx.translate(0, 2); } }
     function placeCam() {
       var mw = MAP[0].length * TS, mh = MAP.length * TS;
-      cam.x = mw <= W ? (mw - W) / 2 : Math.max(0, Math.min(mw - W, me.px + 8 - W / 2));
-      var top = -(PAINTED ? PAINTED.pad : 0); cam.y = Math.max(top, Math.min(mh - H, me.py + 4 - H / 2)); if (mh - top <= H) cam.y = top + (mh - top - H) / 2;
+      // in a cutscene the camera can be pointed elsewhere (WD.camFocus), and sits lower so the people stand above the text box
+      var cf = WD.camFocus && WD.camFocus(), fx = cf ? cf[0] * TS : me.px, fy = cf ? cf[1] * TS : me.py, inScene = !!(SCENE || talking) && mode === 'map';
+      if (!camF || !inScene && !cf) camF = { x: fx, y: fy }; else { camF.x += (fx - camF.x) * .08; camF.y += (fy - camF.y) * .08; if (Math.abs(fx - camF.x) < .5) camF.x = fx; if (Math.abs(fy - camF.y) < .5) camF.y = fy; }
+      camB += ((inScene ? H * .16 : 0) - camB) * .1; if (Math.abs(camB) < .3) camB = inScene ? camB : 0;
+      cam.x = mw <= W ? (mw - W) / 2 : Math.max(0, Math.min(mw - W, camF.x + 8 - W / 2));
+      var top = -(PAINTED ? PAINTED.pad : 0); cam.y = Math.max(top, Math.min(mh - H, camF.y + 4 + camB - H / 2)); if (mh - top <= H) cam.y = top + (mh - top - H) / 2;
       cam.x = Math.round(cam.x); cam.y = Math.round(cam.y);
     }
     var areaEl = document.createElement('div'); areaEl.className = 'rpg-area'; areaEl.innerHTML = '<b></b><span></span>';
@@ -324,10 +332,16 @@
       goto: function (a, x, y) { travel([a, x, y]); },
       chapter: function (num, title, q, cb) { chapterCard(num, title, q, cb); }, theEnd: function (lines) { theEnd(lines); },
       areaMusic: function () { music(); }, root: function () { return root; },
+      pose: function (id, p) { var a = actorOf(id); if (!a) return; if (a === 'vee') me.pose = p || null; else a.pose = p || null; },
+      placeVee: function (x, y, dir) { me.x = x; me.y = y; me.px = x * TS; me.py = y * TS; me.tx = x; me.ty = y; me.moving = false; if (dir) me.dir = dir; store(); },
+      place: function (id, dx, dy, abs) { var a = actorOf(id); if (!a || a === 'vee') return; var t = abs ? [dx, dy] : relTile(dx, dy); if (!abs && blocked(t[0], t[1])) return; a.x = a.hx = t[0]; a.y = a.hy = t[1]; a.px = t[0] * TS; a.py = t[1] * TS; },
+      where: function (id) { var a = actorOf(id); if (!a) return null; if (a === 'vee') return [me.x, me.y]; return [a.x, a.y]; },
       say: function (who, lines, choices, done) { say(who, lines, choices, done); },
       boss: function (id, onWin) { FX.shake = .5; held = null; startBattle({ boss: id, onWin: onWin }); },
       puzzle: function (title, steps, done) { openPuzzle(title, steps, done); },
       rest: function () { save.hp = maxHp(); Object.keys(save.party.has).forEach(function (id) { if (COMP[id]) save.party.hp[id] = cMax(id); }); save.rest = [AREA.id, me.x, me.y]; store(); },
+      hpOf: function (id) { return id === 'vee' ? [save.hp, maxHp()] : COMP[id] ? [cHp(id), cMax(id)] : null; },
+      comp: function (id) { return COMP[id] ? { name: COMP[id].name } : null; },
       give: function (it, n) { n = n || 1; if (ITEMS.some(function (x) { return x.id === it; })) save.items[it] = (save.items[it] || 0) + n; else save.keys[it] = (save.keys[it] || 0) + n; store(); },
       spend: function (it, n) { n = n || 1; if ((save.items[it] || 0) < n) return false; save.items[it] -= n; store(); return true; }, items: function (it) { return save.items[it] || 0; },
       take: function (it, n) { save.keys[it] = Math.max(0, (save.keys[it] || 0) - (n || 1)); store(); },
@@ -365,6 +379,25 @@
       for (var i = 0; i < opts.length; i++) { var nx = x + opts[i][0], ny = y + opts[i][1]; if (!blocked(nx, ny) && !(nx === me.x && ny === me.y) && !(avoid && avoid[nx + ',' + ny])) return [nx, ny]; }
       return [x, y];
     }
+    // a place to stand when talking to Vee: one clear tile between them, on the side the walker comes from, never below him (the text box is there)
+    function gapNear(a, gap) {
+      var dx = a.x - me.x, dy = a.y - me.y, sx = dx > 0 ? 1 : dx < 0 ? -1 : 0, sy = dy > 0 ? 1 : dy < 0 ? -1 : 0, c = [];
+      if (Math.abs(dx) >= Math.abs(dy)) c.push([sx || 1, 0], [sx || 1, -1]); else c.push([0, sy < 0 ? -1 : -1]);
+      c.push([1, 0], [-1, 0], [0, -1], [1, -1], [-1, -1], [1, -2], [-1, -2], [2, -1], [-2, -1], [0, 1], [1, 1], [-1, 1]);
+      for (var i = 0; i < c.length; i++) {
+        var n = Math.max(Math.abs(c[i][0]), Math.abs(c[i][1])), k = n >= gap ? 1 : gap, tx = me.x + c[i][0] * k, ty = me.y + c[i][1] * k;
+        if (tx === a.x && ty === a.y) return [tx, ty];
+        if (blocked(tx, ty) || npcAt(tx, ty)) continue;
+        if (pathTo(a.x, a.y, tx, ty, a) || (a.x === tx && a.y === ty)) return [tx, ty];
+      }
+      return freeNear(me.x, me.y);
+    }
+    function relTile(dx, dy) {
+      var ok = function (x, y) { return y >= 0 && y < MAP.length && x >= 0 && x < MAP[0].length && !blocked(x, y) && !(x === me.x && y === me.y); };
+      var c = [[dx, dy], [-dx, dy], [dx, -dy], [-dx, -dy]];
+      for (var i = 0; i < c.length; i++) if (ok(me.x + c[i][0], me.y + c[i][1])) return [me.x + c[i][0], me.y + c[i][1]];
+      return freeNear(Math.max(0, Math.min(MAP[0].length - 1, me.x + dx)), Math.max(0, Math.min(MAP.length - 1, me.y + dy)));
+    }
     function pathTo(fx, fy, tx, ty, self) {   // shortest walkable route, ignoring the walker itself
       var seen = {}, q = [[fx, fy, '']]; seen[fx + ',' + fy] = 1;
       while (q.length) {
@@ -379,9 +412,9 @@
       return '';
     }
     function scene(steps, done) {
-      SCENE = { steps: steps, i: 0, done: done }; held = null;
+      var mine = SCENE = { steps: steps, i: 0, done: done }; held = null;   // each scene keeps its own cursor: a stale timer from an older scene can't move this one
       (function next() {
-        if (!SCENE) return;
+        if (SCENE !== mine) return;
         if (SCENE.i >= steps.length) { var d = SCENE.done, cued = SCENE.cue; SCENE = null; if (cued && mode === 'map' && !F.theEnd) music(); if (afterTalk.length && mode === 'map') { var q0 = afterTalk.splice(0); return say('', q0, null, function () { if (d) d(); }); } return d && d(); }   // anything queued during the scene waits until it ends
         var st = steps[SCENE.i++];
         if (st.say) return say(st.say[0], st.say[1], st.say[2] || null, next);
@@ -395,25 +428,35 @@
         }
         if (st.vanish) { var va = actorOf(st.vanish); if (va && va !== 'vee') { if (va.scene) AREA.npcs = AREA.npcs.filter(function (n5) { return n5 !== va; }); else va.hide = 1; } return setTimeout(next, 60); }
         if (st.actor) {
-          var at = st.at ? [me.x + st.at[0], me.y + st.at[1]] : freeNear(me.x, me.y);
-          if (st.at && (blocked(at[0], at[1]) || (at[0] === me.x && at[1] === me.y))) at = freeNear(at[0], at[1]);
+          if ((AREA.npcs || []).some(function (q) { return q.id === 'sc_' + st.actor; })) return setTimeout(next, 30);   // already on stage
+          var at = st.abs ? st.abs.slice() : st.at ? relTile(st.at[0], st.at[1]) : freeNear(me.x, me.y);
+          if ((st.at || st.abs) && !st.force && (blocked(at[0], at[1]) || (at[0] === me.x && at[1] === me.y))) at = freeNear(at[0], at[1]);
           var hero = typeof st.hero === 'string' ? (COMP[st.hero] ? COMP[st.hero].look : WD.heroes[st.hero]) : st.hero;
-          var n = { id: 'sc_' + st.actor, hero: hero, p: st.p, x: at[0], y: at[1], hx: at[0], hy: at[1], px: at[0] * TS, py: at[1] * TS, name: st.name || '', look: st.look || 'echo', solid: st.look === 'holo' ? 0 : 1, fade: st.fade, still: 1, dir: st.dir || 'down', spd: 64, scene: 1 };
+          var n = { id: 'sc_' + st.actor, hero: hero, p: st.p, x: at[0], y: at[1], hx: at[0], hy: at[1], px: at[0] * TS, py: at[1] * TS, name: st.name || '', look: st.look || 'echo', solid: st.look === 'holo' ? 0 : 1, fade: st.fade, still: 1, dir: st.dir || 'down', spd: 64, scene: 1, pose: st.pose };
           AREA.npcs = (AREA.npcs || []).concat([n]); return setTimeout(next, st.wait || 120);
         }
         if (st.walk) {
           var a = actorOf(st.walk); if (!a) return next();
           var route = st.path || '';
-          if (st.to) { var tx = st.to[0], ty = st.to[1]; if (st.rel) { tx += me.x; ty += me.y; } route = a === 'vee' ? pathTo(me.x, me.y, tx, ty, 'vee') : pathTo(a.x, a.y, tx, ty, a); }
-          if (st.toVee) { var tgt = freeNear(me.x, me.y); route = pathTo(a.x, a.y, tgt[0], tgt[1], a); }
+          if (st.to) { var tx = st.to[0], ty = st.to[1]; if (st.rel) { var rt = relTile(tx, ty); tx = rt[0]; ty = rt[1]; } route = a === 'vee' ? pathTo(me.x, me.y, tx, ty, 'vee') : pathTo(a.x, a.y, tx, ty, a); }
+          if (st.toNear) {   // to someone else, one clear tile short of them
+            var bn = actorOf(st.toNear); if (bn && bn !== 'vee') { var cands = [[2, 0], [-2, 0], [0, -2], [0, 2], [2, -2], [-2, -2]], ax0 = a === 'vee' ? me.x : a.x, ay0 = a === 'vee' ? me.y : a.y;
+              cands.sort(function (p1, p2) { return (Math.abs(bn.x + p1[0] - ax0) + Math.abs(bn.y + p1[1] - ay0)) - (Math.abs(bn.x + p2[0] - ax0) + Math.abs(bn.y + p2[1] - ay0)); });
+              for (var ci = 0; ci < cands.length; ci++) { var cx2 = bn.x + cands[ci][0], cy2 = bn.y + cands[ci][1]; if (!blocked(cx2, cy2) && !npcAt(cx2, cy2)) { route = a === 'vee' ? pathTo(me.x, me.y, cx2, cy2, 'vee') : pathTo(a.x, a.y, cx2, cy2, a); if (route || (ax0 === cx2 && ay0 === cy2)) break; } } }
+            else if (bn === 'vee' && a !== 'vee') { var tg2 = gapNear(a, 2); route = pathTo(a.x, a.y, tg2[0], tg2[1], a); }
+          }
+          if (st.toVee) { var tgt = st.gap === 0 ? freeNear(me.x, me.y) : gapNear(a, st.gap || 2); route = pathTo(a.x, a.y, tgt[0], tgt[1], a); }
           var k = 0;
           (function stepOne() {
-            if (!SCENE) return;
+            if (SCENE !== mine) return;
             if (k >= route.length) { if (st.face) faceTo(a, st.face); return setTimeout(next, 80); }
             var c = route.charAt(k++), v = { U: [0, -1], D: [0, 1], L: [-1, 0], R: [1, 0] }[c], dir = { U: 'up', D: 'down', L: 'left', R: 'right' }[c];
             if (a === 'vee') { me.dir = dir; me.x += v[0]; me.y += v[1]; me.moving = true; }
             else { a.dir = dir; a.x += v[0]; a.y += v[1]; a.hx = a.x; a.hy = a.y; }
-            (function wait() { if (!SCENE) return; var arrived = a === 'vee' ? !me.moving : (a.px === a.x * TS && a.py === a.y * TS); if (arrived) stepOne(); else setTimeout(wait, 30); })();
+            var tries = 0;   // a step never takes more than a second and a half: if something holds a walker up (hidden, held by a menu), they arrive anyway
+            (function wait() { if (SCENE !== mine) return; var arrived = a === 'vee' ? !me.moving : (a.px === a.x * TS && a.py === a.y * TS);
+              if (!arrived && ++tries > 50) { if (a === 'vee') { me.px = me.x * TS; me.py = me.y * TS; me.moving = false; } else { a.px = a.x * TS; a.py = a.y * TS; } arrived = true; }
+              if (arrived) stepOne(); else setTimeout(wait, 30); })();
           })();
           return;
         }
@@ -819,6 +862,7 @@
     function interact() {
       if (SCENE) return;
       var f = facing(), x = f[0], y = f[1], t = tile(x, y), k = key(x, y), n = npcAt(x, y), w = wagonAt(); if (n) LIFE.facing = n;   // whoever Vee talks to turns to look at him
+      if (!n && WD.interactAt && WD.interactAt(G, AREA.id, x, y)) return;
       if (n) {
         TALKED = n.id; var r0 = WD.talk[n.id] ? WD.talk[n.id](G) : null, ap0 = activeParty().filter(function (id) { return id !== n.id; });
         if (ap0.length && !COMP[n.id] && Math.random() < .3) {   // the people Vee walks with have opinions about the people he talks to
@@ -1765,7 +1809,7 @@
       } }); });
     }
     function barkPlace() {
-      if (!LIFE.bark || mode !== 'map' || talking) { barkEl.classList.remove('on'); return; }
+      if (!LIFE.bark || mode !== 'map' || talking || SCENE) { barkEl.classList.remove('on'); return; }
       var p = LIFE.bark.at(); barkEl.style.left = ((p[0] + 8 - cam.x) / W * 100) + '%'; barkEl.style.top = ((p[1] - 14 - cam.y) / H * 100) + '%'; barkEl.classList.add('on');
     }
     // easy to read in grayscale: exits get a pulsing arrow, and anything worth pressing A on gets a small glint
@@ -2031,8 +2075,10 @@
       // people, the wagon and Vee, nearest drawn last
       var list = visNpcs().map(function (n) { var nx = n.px != null ? n.px : n.x * TS, ny = n.py != null ? n.py : n.y * TS; return { y: ny / TS, draw: function () {
         if (SP.walk && n.look !== 'drone') { var sp = n.hero || SP.personHero(n.p), d = n.dir || 'down'; if (talking && LIFE.facing === n) d = me.y < n.y ? 'up' : me.y > n.y ? 'down' : me.x < n.x ? 'left' : 'right'; n.__walk = SP.walk(sp, d, n.moving ? Math.floor((n.wstep || 0) * 8) % 4 : -1); n.__walk.moving = n.moving; }
-        ART.person(cx, nx - cam.x, ny - cam.y, n, tnow); } }; });
-      lifeDraw(list);
+        if (n.pose) { cx.save(); poseT(n.pose, nx - cam.x + 8, ny - cam.y + 8); }
+        ART.person(cx, nx - cam.x, ny - cam.y, n, tnow); if (n.pose) cx.restore(); } }; });
+      if (!(WD.hush && WD.hush())) lifeDraw(list);   // passers-by step out of a cutscene
+      if (WD.props) WD.props(AREA).forEach(function (pr) { list.push({ y: pr.y, draw: function () { pr.draw(cx, cam, tnow); } }); });
       var w = wagonAt(); if (w) list.push({ y: w[1], draw: function () { ART.wagon(cx, w[0] * TS - cam.x, w[1] * TS - cam.y, tnow); } });
       list.push({ y: me.py / TS + .01, draw: function () {
         // afterimages: where Vee was a moment ago, fading, in whichever direction he was running
@@ -2041,7 +2087,9 @@
         var v = veeImg(), vx = me.px - 3 - cam.x, vy = me.py - 10 - (v.bob ? 1 : 0) - cam.y;
         if (me.boat && ART.packet) { ART.packet(cx, me.px - cam.x, me.py - cam.y, tnow, me.dir, me.moving, 'back'); vy -= 9 + Math.round(Math.sin(tnow * 4)); }
         else { cx.fillStyle = 'rgba(0,0,0,.35)'; cx.beginPath(); cx.ellipse(me.px + 8 - cam.x, me.py + 15 - cam.y, 7, 2.5, 0, 0, 7); cx.fill(); }
+        if (me.pose) { cx.save(); poseT(me.pose, me.px + 8 - cam.x, me.py + 4 - cam.y); }
         drawSprite(v.img, vx, vy, v.flip);
+        if (me.pose) cx.restore();
         if (me.boat && ART.packet) ART.packet(cx, me.px - cam.x, me.py - cam.y, tnow, me.dir, me.moving, 'front');
       } });
       list.sort(function (a, b) { return a.y - b.y; }).forEach(function (o) { o.draw(); });
