@@ -160,7 +160,7 @@
 
   IL.forEach(function (it) {
     wrap(it.area, function (G) {
-      var f = G.f; if (f[it.id] || f.lastweek || G.save.lvl < it.lv || !it.when(f) || !A[it.area]) return false;
+      var f = G.f; if (f[it.id] || f.lastweek || G.save.lvl < it.lv || !it.when(f, G) || !A[it.area]) return false;
       f[it.id] = 1;
       G.scene([{ music: it.song || 'interlude' }].concat(it.run(G)));
       return true;
@@ -175,7 +175,7 @@
     if (f.lastweek || f.theEnd) return base;
     var waiting = !base || /^Grow stronger/.test(base.text) || (WD.storyWaiting && WD.storyWaiting(G));
     if (!waiting) return base;
-    for (var i = 0; i < IL.length; i++) { var it = IL[i]; if (!f[it.id] && G.save.lvl >= it.lv && it.when(f) && A[it.area]) return { text: it.text, area: it.area }; }
+    for (var i = 0; i < IL.length; i++) { var it = IL[i]; if (!f[it.id] && G.save.lvl >= it.lv && it.when(f, G) && A[it.area]) return { text: it.text, area: it.area }; }
     return base;
   };
 })();

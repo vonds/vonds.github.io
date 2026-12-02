@@ -55,7 +55,7 @@
     { for: 'upstream', when: function (f) { return !f.up3; }, npc: 'vale', text: function (f) { return f.concierge ? 'Go back to H. Vale.' : 'Talk to H. Vale. (Vouch 3 of 3.)'; } },
     { for: 'upstream', when: function (f) { return !f.corvinDown; }, door: 'hall', text: 'Go into the Annex. Corvin is waiting.' },
     { for: 'successor', when: function (f) { return !f.merged; }, door: 'core', text: 'Go into the core.' },
-    { for: 'firmware', when: function (f) { return f.ves3 && !f.vesFree; }, zone: function (x, y) { return y >= 12; }, text: 'Go down to the south end of Firmware. Void is there.' },
+    { for: 'firmware', when: function (f) { return f.ves3 && !f.voidChoice; }, zone: function (x, y) { return y >= 12; }, text: 'Go down to the south end of Firmware. Void is there.' },
     { for: 'firmware', when: function (f) { return !f.hypervisor; }, door: 'daemon', text: 'Go into the daemon’s room and correct the Hypervisor.' },
     { for: 'rack', when: function (f) { return !f.smart; }, npc: 'smart', text: 'Talk to Sector Seven, the failing disk.' },
     { for: 'rack', when: function (f) { return !f.fan3; }, npc: 'fan', text: 'Talk to Fan 3.' },
@@ -65,6 +65,7 @@
   ];
   WD.objectiveDetail = function (G, o) {
     if (!o || !o.area) return null; var f = G.f;
+    if (o.detail) return o.detail;   // the chapter's mission says exactly who or where
     if (/^Grow stronger/.test(o.text)) return { area: o.area, fight: 1, text: 'Win fights here to level up.' };
     if (/story is waiting/.test(o.text) || /Say goodbye/.test(o.text)) return { area: o.area, zone: function () { return true; }, text: 'Walk around. It starts as soon as you’re in.' };
     for (var i = 0; i < SUB.length; i++) {

@@ -177,6 +177,9 @@
   var wrenTalk = WD.talk.wren;
   WD.talk.wren = function (G) {
     if (!G.f.lastweek || G.f.finale) return wrenTalk && wrenTalk(G);
+    if (!G.f.truthChoice) return G.say('Wren', ['Seven days. The operator gave us seven days, and then the machine stops whether we’re ready or not.', 'People can feel something’s wrong. The districts are going to close one by one. Do we tell them why?'], [
+      { label: 'Tell everyone', fn: function () { G.f.truthChoice = 'tell'; G.say('Wren', ['Then we tell them properly. Not on a kiosk. In person, street by street.', 'Some of them are going to be angry. Most of them are going to want to say goodbye to someone. Let’s give them the week to do it.']); } },
+      { label: 'Let them have the week', fn: function () { G.f.truthChoice = 'keep'; G.say('Wren', ['A normal week. Bread on Tuesday. The radio on.', 'The ones who guess will guess. We won’t lie to anyone who asks. …I think that’s kind. I hope it is.']); } }]);
     var r = remaining(G);
     G.say('Wren', r.length ? ['Still waiting on you: ' + r.map(function (k) { return C[k].name; }).join(', ') + '.', 'Or we can start the last day now. Not everyone gets a goodbye. That happens.'] : ['Ready?'],
       [{ label: 'Begin the last day', fn: function () { G.f.finale = 1; finale(G); } }, { label: 'Not yet', fn: null }]);
@@ -200,8 +203,15 @@
     var steps = [
       { music: 'bench' },
       { flash: .8, wait: 600 },
-      { say: ['', ['The last sunset. Past the edges of the Plaza there’s nothing left but white.', 'Everyone who’s still here has come to the fountain.']] }
+      { say: ['', ['The last sunset. Past the edges of the Plaza there’s nothing left but white.', f.truthChoice === 'keep' ? 'Most people are at home, having an ordinary evening. The ones who guessed have come to the fountain. It’s more of them than Vee expected.' : 'Everyone knows. Everyone who’s still here has come to the fountain.']] }
     ];
+    // the choices made along the way, coming home
+    if (f.listChoice === 'read') steps.push({ say: ['', ['Here and there people say Vee’s name as he passes. He read theirs out loud, on the platform, a long time ago. They remembered.']] });
+    else if (f.listChoice === 'burn') steps.push({ say: ['', ['The Board’s wipe never had a list to check anyone against, because Vee burned it. That bought the city one extra day. Everyone spent it here.']] });
+    var held = (f.held || []).filter(function (k) { return has(G, k) && C[k]; }).map(function (k) { return C[k].name; });
+    if (held.length) steps.push({ say: ['', [held.join(' and ') + ', who held the city while Vee climbed, have saved him the spot nearest the fountain.']] });
+    if (f.housesChoice === 'give') steps.push({ say: ['', ['Across the river the Patchwork is already dark. Three hundred houses, let go one at a time, each one walked through first.']] });
+    else if (f.housesChoice === 'fight') steps.push({ say: ['', ['Across the river the Patchwork is lit, every house. Families Vee never met are standing in doorways he kept open.']] });
     if (f.crew_null) steps.push({ actor: 'nadia', p: NADIA, name: 'Nadia', at: [-3, -1], dir: 'down' }, { say: ['Nadia', ['I’m going to read the Registry. Every name. Out loud. You said you’d say mine on the last day.']] }, { say: ['Vee', ['Nadia.']] }, { say: ['Nadia', ['…Thank you. Now everyone else’s.']] });
     if (kes) steps.push(
       { actor: 'kes', hero: 'kes', at: [4, 1], dir: 'left' }, { walk: 'kes', toVee: 1, face: 'vee' },
@@ -213,6 +223,8 @@
       { music: 'letter' },
       { say: ['Mara Quell', ['Vee, if you’re reading this, the city is ending and you’re still here. Good.', 'I always knew Meridian would end. Everything I’ve loved has. I loved it anyway, every street.', 'I gave you one command and a broom. Everything else was yours.', 'The left side of the bench is for whoever’s waiting. The right side is for whoever’s staying. You can sit in the middle. — M.']] },
       { music: 'bench' });
+    if (f.maraChoice === 'take') steps.push({ say: ['Vee', ['…I remember writing this. At the kitchen table, the night before the Lift.', 'I didn’t know if anyone would read it.']] }, { say: ['Wren', ['Someone did.']] });
+    else if (f.maraChoice === 'leave') steps.push({ say: ['Wren', ['She never got to see who you became. I did. I’ll tell her, if there’s anywhere to tell her.']] });
     steps.push(
       { actor: 'corvin', hero: H.corvin, name: 'Corvin Vane', at: [1, 1], dir: 'left' },
       { actor: 'ilse', p: ILSE, name: 'Ilse', at: [-2, 1], dir: 'right' },
@@ -243,8 +255,10 @@
         { label: 'Sit with us.', then: [{ say: ['Vee', ['Sit with us first.']] }, { walk: 'void', toVee: 1, face: 'down' }, { say: ['', ['Void sits down. He doesn’t know what to do with his hands. Lio shows him.']] }, { say: ['Void', ['…Oh. Huh. It’s nice, isn’t it.', 'Okay. Now.']] }] }]] },
       { say: ['Void', ['Thanks for letting me do it slowly.']] }
     );
+    if (f.voidChoice === 'merge') steps.push({ say: ['', ['Vee is the one who says it, in the end. He knows how it goes. He’s seen it before, from the other side.']] }, { say: ['Vee', ['$ free /meridian', 'Slowly. One street at a time. Everyone gets to finish their sentence.']] });
+    else if (f.voidChoice === 'delete') steps.push({ say: ['', ['There’s nobody to say the last command but Vee. He sits with it a long time.']] }, { say: ['Vee', ['…Okay. Slowly.']] });
     steps.push(
-      { fn: function (G2) { G2.theEnd(['Meridian ran for 11 years, 4 months and 7 days.', 'It was enough.']); } }
+      { fn: function (G2) { G2.theEnd(['Meridian ran for 11 years, 4 months and ' + (f.listChoice === 'burn' ? 8 : 7) + ' days.', 'It was enough.']); } }
     );
     G.scene(steps);
   }

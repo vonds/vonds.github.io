@@ -2,7 +2,8 @@
    each of them has a small life of their own that moves on chapter by chapter, and notices what the story is doing. */
 (function () {
   var WD = window.MeridianWorld; if (!WD) return;
-  function ch(G) { return WD.chapterNow ? WD.chapterNow(G).n : 0; }
+  // these beats were written against the old chapter spine; map the new chapters onto it (the Deep sits where the knights' chapter ran long, the climb starts the old seventh)
+  function ch(G) { var n = WD.chapterNow ? WD.chapterNow(G).n : 0; return n <= 6 ? n : n === 7 ? 6 : n <= 10 ? n - 1 : n === 11 ? (G.f.eolboss ? 11 : 10) : 12; }
   // beats: [first chapter it applies to, lines] or [chapter, function (G) -> lines | null]
   var V = {
     wren: { name: 'Wren', beats: [

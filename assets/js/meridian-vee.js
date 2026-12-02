@@ -3,7 +3,8 @@
 (function () {
   var WD = window.MeridianWorld; if (!WD) return;
   var WREN = { hair: 'bun', body: 'suit', skin: '#8d5a3a', top: '#3a3a44' }, LIO = { hair: 'puffs', body: 'dress', skin: '#6b3f26', top: '#9a9aa6' };
-  function ch(G) { return WD.chapterNow ? WD.chapterNow(G).n : 0; }
+  // these beats were written against the old chapter spine; map the new chapters onto it (the Deep sits where the knights' chapter ran long, the climb starts the old seventh)
+  function ch(G) { var n = WD.chapterNow ? WD.chapterNow(G).n : 0; return n <= 6 ? n : n === 7 ? 6 : n <= 10 ? n - 1 : n === 11 ? (G.f.eolboss ? 11 : 10) : 12; }
   var SCENES = [
     { id: 'vee_cron', at: 4, run: function () { return [
       { music: 'plaza' },

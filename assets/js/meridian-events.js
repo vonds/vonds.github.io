@@ -28,7 +28,7 @@
     [function (f) { return f.corvinDown || !f.upIn; }, 'Corvin will see you now, in the Annex.', 'upstream'],
     [function (f) { return f.sorter || !f.upIn; }, 'Stop the Sorter in the core of the Successor.', 'successor'],
     [function (f) { return f.merged || !f.upIn; }, 'Join the two lists into one, at the Successor’s core.', 'successor'],
-    [function (f, G) { return f.vesFree || !f.ves3 || G.save.lvl < 76; }, 'Head down to Firmware, below Ring 0. Void is there, and so is the wipe schedule.', 'firmware'],
+    [function (f, G) { return f.voidChoice || !f.ves3 || G.save.lvl < 76; }, 'Head down to Firmware, below Ring 0. Void is there, and so is the wipe schedule.', 'firmware'],
     [function (f, G) { return f.hypervisor || G.save.lvl < 76 || !f.merged; }, 'Correct the Hypervisor in Firmware.', 'firmware'],
     [function (f, G) { return (f.smart && f.fan3 && f.eolboss) || G.save.lvl < 84 || !f.merged; }, 'The Rack, the machine itself, is failing. Save the disk and the fan.', 'rack'],
     [function (f, G) { return f.lastweek || G.save.lvl < 90 || !f.merged; }, 'The wipe has started early. Stop it at the Console.', 'console']
@@ -107,13 +107,13 @@
       { say: ['Resident', ['Is it true? The Reclaimer’s gone?', 'My brother came back. His memories, I mean. He knew my name this morning.']] },
       { say: ['Vee', ['It’s gone. Something sent it, though. Something will notice.']] },
       { leave: 'c1' }, { leave: 'c2' }, { leave: 'c3' },
-      { say: ['', ['Every kiosk in the Plaza blinks once, as if something far away has made a note.']] }
+      { say: ['', ['Every kiosk in the Plaza blinks once, as if something far away has made a note.', 'Then the fountain stutters, half a second, like a skipped heartbeat. Nobody else seems to notice.']] }
     ] },
     { id: 'ev_broadcast1', area: 'commons', when: function (f, G) { return f.ending && f.ves1 && G.save.lvl >= 14 && !f.ves2; }, scene: [
       { say: ['Radio Meridian', ['…if you can hear this, it’s Piper, on a frequency nobody owns.', 'Word from the Stacks: books are going blank. Whole shelves. People say the one doing it looks a lot like our maintenance process.', 'Vee, if that’s not you, you might want to go and have a look.']] },
       { shake: .2 }
     ] },
-    { id: 'ev_knightcall', area: 'cold', when: function (f, G) { return f.ending && f.ves1 && G.save.lvl >= 18 && !f.crew_null; }, scene: [
+    { id: 'ev_knightcall', area: 'cold', when: function (f, G) { return f.ending && f.ves1 && G.save.lvl >= 18; }, scene: [
       { actor: 'k1', hero: WD.heroes && WD.heroes.null, name: 'Sister Null', at: [-5, 0], dir: 'right' },
       { walk: 'k1', to: [-2, 0], rel: 1 }, { face: 'vee', who: 'k1' },
       { say: ['Sister Null', ['Shh. Keep your voice down. People are trying to forget in peace.', 'The Board sent ten of us down to keep the city calm while it closes. I’m Sister Null. I look after the Registry, the list of everyone who lives here.', 'You’re on it. You’ll meet the rest of us soon.']] },
@@ -138,9 +138,11 @@
     ] },
     { id: 'ev_wipe_notice', area: 'successor', when: function (f) { return !!f.merged; }, scene: [
       { shake: 1.2, wait: 900 }, { flash: .9 },
-      { say: ['', ['The joined list scrolls past: both cities, every name. Then the screen goes white and a single line appears.', 'SCHEDULED: wipe --all. TARGET: meridian-host-01. STATUS: moved forward.']] },
-      { say: ['Vee', ['…Moved forward.', 'It runs from the Console. All the way down at the bottom.']] },
-      { say: ['', ['The way down: Ring 0, then Firmware, then the Rack, then the Console.']] }
+      { say: ['', ['The joined list scrolls past: both cities, every name. Then a second window opens on its own. It’s the Successor’s install notes.', 'HOST: meridian-host-01. The same machine. The same one Meridian runs on.']] },
+      { say: ['Vee', ['…It’s not going anywhere. The Successor is on the same machine.', 'When this machine goes, the four hundred go with it. Corvin’s list never saved anybody.']] },
+      { shake: .6 },
+      { say: ['', ['The screen goes white, and a single line appears.', 'SCHEDULED: wipe --all. TARGET: meridian-host-01. STATUS: moved forward.']] },
+      { say: ['Vee', ['They’re wiping it early. All of it. Both cities.', 'I need to tell Wren. Then I need to get to the Console, at the bottom of everything.']] }
     ] }
   ];
   var running = 0;

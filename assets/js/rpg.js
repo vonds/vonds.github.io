@@ -233,6 +233,7 @@
     var me = { x: save.x, y: save.y, dir: 'down', px: save.x * TS, py: save.y * TS, moving: false, step: 0, steps: 0, safe: 4 };
     var cam = { x: 0, y: 0 };
     function load(id, x, y) {
+      if (F.climbers && !F.wrenTold && ['tether', 'upstream', 'successor'].indexOf(id) >= 0) save.party.active = F.climbers.filter(function (k) { return save.party.has[k]; }).slice(0, 3);   // up the tether, only the climbers
       trail = [];
       setTimeout(lifeLoad, 0);
       AREA = WD.areas[id]; AREA.id = id; MAP = stamp(AREA); paintCurrent();
@@ -654,15 +655,14 @@
       } else if (v === 'quests') {
         var e2 = function (t) { return String(t).replace(/</g, '&lt;'); }, o2 = WD.objective ? WD.objective(G) : null, d2 = o2 && WD.objectiveDetail ? WD.objectiveDetail(G, o2) : null;
         h = '<h4>Quests</h4>' + (o2 ? '<p><b>Now:</b> ' + e2(o2.text) + '</p>' + (d2 ? '<p class="q-here">▶ ' + e2(d2.text) + (d2.area && WD.areas[d2.area] ? ' <em class="mn-dim">(' + e2(WD.areas[d2.area].name) + ')</em>' : '') + '</p>' : '') : '<p class="mn-dim">Nothing pressing. Walk the city.</p>');
-        var L2 = WD.ladder || [], cur = -1; for (var qi = 0; qi < L2.length; qi++) { if (!L2[qi][0](F, G)) { cur = qi; break; } }
-        h += '<h4>The main road</h4><ul class="q-list">' + L2.map(function (q, i) {
-          var done = cur < 0 || i < cur ? q[0](F, G) : false; if (i > cur && cur >= 0 && !done) return i === cur + 1 ? '<li class="q-next">···</li>' : '';
-          return '<li class="' + (i === cur ? 'q-cur' : 'q-done') + '">' + (i === cur ? '▶ ' : '✓ ') + e2(q[1]) + '</li>';
-        }).join('') + '</ul>';
-        var side = [];
-        Object.keys(WD.arcs || {}).forEach(function (id) { var a3 = WD.arcs[id]; if (!inParty(id) || !COMP[id]) return; side.push('<li class="' + (F['arc_' + id] ? 'q-done' : save.lvl >= a3.lv ? 'q-cur' : 'q-lock') + '">' + (F['arc_' + id] ? '✓ ' : save.lvl >= a3.lv ? '▶ ' : '· ') + e2(COMP[id].name + ': ' + a3.story) + (F['arc_' + id] ? '' : ' <em class="mn-dim">' + e2(a3.hint) + '</em>') + '</li>'); });
-        (WD.interludes || []).forEach(function (it) { if (F[it.id]) return; if (save.lvl >= it.lv && it.when(F) && WD.areas[it.area]) side.push('<li class="q-cur">▶ ' + e2(it.text) + ' <em class="mn-dim">(' + e2(WD.areas[it.area].name) + ')</em></li>'); });
-        if (side.length) h += '<h4>Other stories</h4><ul class="q-list">' + side.join('') + '</ul>';
+        var cm = WD.chapterMissions ? WD.chapterMissions(G) : null, cn2 = WD.chapterNow ? WD.chapterNow(G) : null;
+        if (cm && cn2) {
+          var firstOpen = cm.list.filter(function (m) { return !m.done; })[0];
+          h += '<h4>' + e2(cn2.num + ': ' + cn2.title) + ' <em class="mn-dim">' + cn2.done + ' of ' + cn2.total + '</em></h4><ul class="q-list">' + cm.list.map(function (m) {
+            var cls = m.done ? 'q-done' : m === firstOpen ? 'q-cur' : save.lvl < m.lv ? 'q-lock' : 'q-cur';
+            return '<li class="' + cls + '">' + (m.done ? '✓ ' : m === firstOpen ? '▶ ' : '· ') + e2(m.text) + (WD.areas[m.area] ? ' <em class="mn-dim">(' + e2(WD.areas[m.area].name) + (!m.done && save.lvl < m.lv ? ', level ' + m.lv : '') + ')</em>' : '') + '</li>';
+          }).join('') + '</ul>';
+        }
       } else if (v === 'journal') {
         var jr = WD.journal ? WD.journal(G) : [];
         var cn = WD.chapterNow ? WD.chapterNow(G) : null, esc = function (t) { return String(t).replace(/</g, '&lt;'); };
@@ -1785,7 +1785,7 @@
       if (!objEl) { objEl = document.createElement('div'); objEl.className = 'ff4w rpg-obj'; root.querySelector('.rpg-scr').appendChild(objEl); }
       var hopName = OBJ.hop && WD.areas[OBJ.hop] ? WD.areas[OBJ.hop].name : ''; if (OBJ.hop === 'sprawl' && OBJ.goal && OBJ.goal !== 'sprawl' && WD.areas[OBJ.goal]) hopName = 'out to the Sprawl, then ' + WD.areas[OBJ.goal].name;
       var d = OBJ.d, dHere = d && d.area === AREA.id, dName = d && d.area && d.area !== (o && o.area) && WD.areas[d.area] ? WD.areas[d.area].name : '';
-      objEl.classList.toggle('has-here', !!(d && d.text)); objEl.innerHTML = o ? '<b>NEXT</b> <span class="mt">' + o.text + '</span>' + (dHere ? ' <i class="here">\u25b6 ' + d.text + '</i>' : d && dName ? ' <i class="here">\u25b6 ' + d.text + '</i>' + (hopName ? '<i>Way: ' + hopName + '</i>' : '') : o.area && o.area === AREA.id ? ' <i>You’re here.</i>' : hopName ? ' <i>Way: ' + hopName + '</i>' : '') : '';
+      objEl.classList.toggle('has-here', !!(d && d.text)); objEl.innerHTML = o ? '<b>NEXT' + (o.prog ? ' · ' + o.prog : '') + '</b> <span class="mt">' + o.text + '</span>' + (dHere ? ' <i class="here">\u25b6 ' + d.text + '</i>' : d && dName ? ' <i class="here">\u25b6 ' + d.text + '</i>' + (hopName ? '<i>Way: ' + hopName + '</i>' : '') : o.area && o.area === AREA.id ? ' <i>You’re here.</i>' : hopName ? ' <i>Way: ' + hopName + '</i>' : '') : '';
     }
     var objEl = null;
     /* ---------- story marks: who has something new to say, and which door the story is behind ---------- */
@@ -2416,7 +2416,7 @@
       setTimeout(function () { if (!root.classList.contains('show')) { root.classList.remove('open'); cancelAnimationFrame(raf); } }, 400);
       if (opener && opener.focus) opener.focus({ preventScroll: true });
     }
-    window.__quest = { battle: function (n) { startBattle(n); }, boss: function (id) { startBattle({ boss: id }); }, go: function (id, x, y) { if (!AREA) load(id, x, y); else travel([id, x, y]); }, state: function () { return { mode: mode, B: B, me: me, talking: !!talking, save: save, maxHp: maxHp(), area: AREA && AREA.id, PZ: PZ, map: MAP, scene: SCENE && SCENE.i, fade: !!fade, held: held, sceneOn: !!SCENE, actors: (AREA && AREA.npcs || []).filter(function (n) { return n.scene; }).map(function (n) { return [n.id, n.x, n.y, Math.round(n.px), Math.round(n.py)]; }) }; }, press: press, release: release, advance: advance, interact: function () { interact(); }, face: function (d) { me.dir = d; }, puzzle: function (v) { submitPuzzle(v); }, talkTo: function (id) { TALKED = id; return WD.talk[id] && WD.talk[id](G); }, marks: function () { MARKS.t = -1e9; return storyMarks(performance.now()).map(function (m) { return { x: m.x, y: m.y, kind: m.kind, goal: m.goal, id: m.n && m.n.id }; }); } };
+    window.__quest = { battle: function (n) { startBattle(n); }, boss: function (id) { startBattle({ boss: id }); }, go: function (id, x, y) { if (!AREA) load(id, x, y); else travel([id, x, y]); }, state: function () { return { mode: mode, B: B, me: me, talking: !!talking, save: save, maxHp: maxHp(), area: AREA && AREA.id, PZ: PZ, map: MAP, scene: SCENE && SCENE.i, fade: !!fade, held: held, sceneOn: !!SCENE, actors: (AREA && AREA.npcs || []).filter(function (n) { return n.scene; }).map(function (n) { return [n.id, n.x, n.y, Math.round(n.px), Math.round(n.py)]; }) }; }, press: press, release: release, advance: advance, interact: function () { interact(); }, face: function (d) { me.dir = d; }, puzzle: function (v) { submitPuzzle(v); }, winNow: function () { if (B && mode === 'battle') { B.foes.forEach(function (f) { f.hp = 0; f.dead = true; }); win(); } }, talkTo: function (id) { TALKED = id; return WD.talk[id] && WD.talk[id](G); }, marks: function () { MARKS.t = -1e9; return storyMarks(performance.now()).map(function (m) { return { x: m.x, y: m.y, kind: m.kind, goal: m.goal, id: m.n && m.n.id }; }); } };
     return { open: open, close: close };
   })();
 })();
