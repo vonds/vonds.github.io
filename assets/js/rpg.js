@@ -239,6 +239,7 @@
       AREA = WD.areas[id]; AREA.id = id; MAP = stamp(AREA); paintCurrent();
       save.area = id; save.x = me.x = x; save.y = me.y = y; me.px = x * TS; me.py = y * TS; me.moving = false; me.safe = 4;
       save.seen[id] = 1; music(); me.boat = id === 'sprawl' && !!save.boat && '~r'.indexOf(tile(x, y)) >= 0 ? 1 : 0; if (!me.boat) save.boat = 0; zoneAt(); store(); placeCam();
+      if (WD.onLoad && G) WD.onLoad(G);   // the book: a page that waits for Vee to walk into a district starts as he arrives
     }
     // out on the Sprawl, bugs are as strong as the nearest district's
     var lastSite = null;
@@ -322,6 +323,7 @@
       leave: function (id) { if (!save.party) return; if (save.party.has) delete save.party.has[id]; save.party.active = (save.party.active || []).filter(function (q) { return q !== id; }); store(); },
       goto: function (a, x, y) { travel([a, x, y]); },
       chapter: function (num, title, q, cb) { chapterCard(num, title, q, cb); }, theEnd: function (lines) { theEnd(lines); },
+      areaMusic: function () { music(); }, root: function () { return root; },
       say: function (who, lines, choices, done) { say(who, lines, choices, done); },
       boss: function (id, onWin) { FX.shake = .5; held = null; startBattle({ boss: id, onWin: onWin }); },
       puzzle: function (title, steps, done) { openPuzzle(title, steps, done); },
@@ -644,7 +646,8 @@
           ['Company', 'Recruit 4 companions', Object.keys(save.party.has).length >= 4], ['Full house', 'Recruit all 8 companions', Object.keys(save.party.has).length >= 8], ['Fork in the road', 'Bring Void home', !!F.vesFree]
         ], got = R.filter(function (r) { return r[2]; }).length;
         h = '<h4>Records · ' + got + ' of ' + R.length + '</h4>' + R.map(function (r) { return '<p' + (r[2] ? '' : ' class="mn-dim"') + '>' + (r[2] ? '[x] ' : '[ ] ') + '<b>' + r[0] + '</b><br><small>' + r[1] + '</small></p>'; }).join('');
-        if (F.ending) { btn('<span>Replay the ending</span><em class="mn-dim">' + (F.ending === 'cut' ? 'The cut tether' : 'The reversed tether') + '</em>', function () { closeMenu(); say('', WD.endings[F.ending], null, function () { say('', WD.endings.after); }); }); h += '<!--btns-->'; }
+        if (WD.endingsSeen) { var ES = WD.endingsSeen(); h += '<h4>Endings · ' + ES.length + ' of 20</h4>' + (ES.length ? '' : '<p class="mn-dim">None yet. Every ending you reach is kept here, across runs.</p>'); ES.forEach(function (n) { btn('<span>Ending ' + n + '</span><em class="mn-dim">' + (WD.endingTitle ? WD.endingTitle(n) : '') + '</em>', function () { closeMenu(); WD.readEnding(G, n); }); }); if (ES.length) h += '<!--btns-->'; }
+        else if (F.ending) { btn('<span>Replay the ending</span><em class="mn-dim">' + (F.ending === 'cut' ? 'The cut tether' : 'The reversed tether') + '</em>', function () { closeMenu(); say('', WD.endings[F.ending], null, function () { say('', WD.endings.after); }); }); h += '<!--btns-->'; }
       } else if (v === 'bestiary') {
         var bst = save.best || {}, bd = save.bossDown || {}, kinds2 = Object.keys(FOES), seenN = kinds2.filter(function (k) { return bst[k]; }).length;
         h = '<h4>Bestiary · ' + seenN + ' of ' + kinds2.length + ' bugs</h4>' + kinds2.map(function (k) {
@@ -2049,6 +2052,7 @@
       var vb = PAINTED.rises.some(function (r) { return me.px + 14 > r.x && me.px + 2 < r.x + r.w && me.py > r.y - 4 && me.py < r.y + r.h; });
       if (vb) { var v2 = veeImg(); cx.save(); cx.globalAlpha = .55; drawSprite(v2.img, me.px - 3 - cam.x, me.py - 10 - (v2.bob ? 1 : 0) - cam.y, v2.flip); cx.restore(); }
       ART.live(cx, AREA, MAP, tnow, cam, st, 'over');
+      if (WD.drawOver) WD.drawOver(cx, { cam: cam, area: AREA, map: MAP, ts: TS, w: W, h: H, me: me, t: tnow, pad: PAINTED.pad, talking: !!talking, scene: !!SCENE });   // the director: the coin over the fountain, the letterbox, going grey
       drawRadar(tnow);
       drawScan();
       if (fade) { var a = fade.t < .35 ? fade.t / .35 : Math.max(0, 1 - (fade.t - .35) / .35); cx.fillStyle = 'rgba(0,0,0,' + Math.min(1, a) + ')'; cx.fillRect(0, 0, W, H); }
@@ -2396,6 +2400,10 @@
       if (F.theEnd) { theEnd(null, true); return; }   // the city has ended; it stays ended until someone begins again
       if (mode === 'map' && !talking) showTitle(function () {
         if (talking || mode !== 'map') return;
+        if (!save.met && WD.bookMode) {   // the book opens the game itself (its prologue); the controls come after it
+          save.met = true; store(); WD.controlsHint = ['You are Vee. You know five commands so far: whoami, pwd, ls, cd and cat. Every level teaches you more.', coarse ? 'Use the pad to move, A to talk and B for the menu. Tap the radar in the corner for the full map.' : 'Arrow keys to move. Hold Shift to dash (on a phone, tap DASH to toggle it). Enter or Z to talk. X for the menu. M swaps the radar for the full map.'];
+          if (WD.bookCheck) WD.bookCheck(G); return;
+        }
         if (!save.met) { save.met = true; store(); scene([
           { say: ['', ['Meridian was built to be the most beautiful place on the network. Two million people lived here.', 'A year ago, the people who owned it left for a newer city called Upstream. Forty thousand people went with them.', 'Everyone else stayed. Since then, Meridian has been going dark, one street at a time.']] },
           { flash: .6, wait: 500 },
@@ -2416,7 +2424,7 @@
       setTimeout(function () { if (!root.classList.contains('show')) { root.classList.remove('open'); cancelAnimationFrame(raf); } }, 400);
       if (opener && opener.focus) opener.focus({ preventScroll: true });
     }
-    window.__quest = { battle: function (n) { startBattle(n); }, boss: function (id) { startBattle({ boss: id }); }, go: function (id, x, y) { if (!AREA) load(id, x, y); else travel([id, x, y]); }, state: function () { return { mode: mode, B: B, me: me, talking: !!talking, save: save, maxHp: maxHp(), area: AREA && AREA.id, PZ: PZ, map: MAP, scene: SCENE && SCENE.i, fade: !!fade, held: held, sceneOn: !!SCENE, actors: (AREA && AREA.npcs || []).filter(function (n) { return n.scene; }).map(function (n) { return [n.id, n.x, n.y, Math.round(n.px), Math.round(n.py)]; }) }; }, press: press, release: release, advance: advance, interact: function () { interact(); }, face: function (d) { me.dir = d; }, puzzle: function (v) { submitPuzzle(v); }, winNow: function () { if (B && mode === 'battle') { B.foes.forEach(function (f) { f.hp = 0; f.dead = true; }); win(); } }, talkTo: function (id) { TALKED = id; return WD.talk[id] && WD.talk[id](G); }, marks: function () { MARKS.t = -1e9; return storyMarks(performance.now()).map(function (m) { return { x: m.x, y: m.y, kind: m.kind, goal: m.goal, id: m.n && m.n.id }; }); } };
+    window.__quest = { G: G, battle: function (n) { startBattle(n); }, boss: function (id) { startBattle({ boss: id }); }, go: function (id, x, y) { if (!AREA) load(id, x, y); else travel([id, x, y]); }, state: function () { return { mode: mode, B: B, me: me, talking: !!talking, save: save, maxHp: maxHp(), area: AREA && AREA.id, PZ: PZ, map: MAP, scene: SCENE && SCENE.i, fade: !!fade, held: held, sceneOn: !!SCENE, actors: (AREA && AREA.npcs || []).filter(function (n) { return n.scene; }).map(function (n) { return [n.id, n.x, n.y, Math.round(n.px), Math.round(n.py)]; }) }; }, press: press, release: release, advance: advance, interact: function () { interact(); }, face: function (d) { me.dir = d; }, puzzle: function (v) { submitPuzzle(v); }, winNow: function () { if (B && mode === 'battle') { B.foes.forEach(function (f) { f.hp = 0; f.dead = true; }); win(); } }, talkTo: function (id) { TALKED = id; return WD.talk[id] && WD.talk[id](G); }, marks: function () { MARKS.t = -1e9; return storyMarks(performance.now()).map(function (m) { return { x: m.x, y: m.y, kind: m.kind, goal: m.goal, id: m.n && m.n.id }; }); } };
     return { open: open, close: close };
   })();
 })();

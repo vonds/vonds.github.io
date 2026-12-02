@@ -50,7 +50,7 @@
     { for: 'anchor', when: function (f) { return !f.watchdog; }, door: 'gate', text: 'Go to the gate. The Watchdog is behind it.' },
     { for: 'tether', when: function (f) { return !f.ratchet; }, zone: function (x, y) { return y <= 8; }, text: 'Climb the cable.' },
     { for: 'tether', when: function (f) { return !f.upIn; }, at: [21, 1], text: 'Open the Arrivals hatch at the top.' },
-    { for: 'upstream', when: function (f) { return !f.up1; }, npc: 'arloup', text: 'Find Arlo and help him. (Vouch 1 of 3.)' },
+    { for: 'upstream', when: function (f) { return !f.up1; }, npc: 'arloup', text: 'Find Ansel and help him. (Vouch 1 of 3.)' },
     { for: 'upstream', when: function (f) { return !f.up2; }, npc: 'sena', text: 'Find Sena and help her. (Vouch 2 of 3.)' },
     { for: 'upstream', when: function (f) { return !f.up3; }, npc: 'vale', text: function (f) { return f.concierge ? 'Go back to H. Vale.' : 'Talk to H. Vale. (Vouch 3 of 3.)'; } },
     { for: 'upstream', when: function (f) { return !f.corvinDown; }, door: 'hall', text: 'Go into the Annex. Corvin is waiting.' },

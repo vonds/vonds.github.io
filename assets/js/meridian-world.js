@@ -1249,7 +1249,7 @@
     caches: { '16,20': { item: 'gb', n: 1 }, '37,2': { item: 'mb', n: 3 } },
     npcs: [
       { id: 'hollis', p: { hair: 'bald', body: 'coat', glasses: 1, skin: '#6a4a34', top: '#5a5248', beard: 1, gray: 1 }, x: 17, y: 8, name: 'Hollis', look: 'echo', h: 14, hair: 6, solid: 1 },
-      { id: 'arlo', p: { hair: 'short', body: 'suit', skin: '#c89a78', top: '#3a3a44' }, x: 10, y: 16, name: 'Arlo (02:00)', look: 'echo', h: 14, hair: 1 },
+      { id: 'arlo', p: { hair: 'short', body: 'suit', skin: '#c89a78', top: '#3a3a44' }, x: 10, y: 16, name: 'Ansel (02:00)', look: 'echo', h: 14, hair: 1 },
       { id: 'ines', p: { hair: 'bun', body: 'coat', skin: '#3a2416', top: '#6a6a74' }, x: 22, y: 12, name: 'Ines', look: 'echo', h: 13, hair: 3, solid: 1 }
     ]
   };
@@ -1334,7 +1334,7 @@
     f.hollis = 1;
     if (!open.length && f.dedupe) { f.rootkey = 1; G.xp(900); return G.say('Hollis', intro.concat(['Three restores. And the Deduplicator gone. You have no idea how loud that thing was.',
       'Here. The root key. It opens Ring 0, under everything, where the daemons run.', 'I found something on the 2022 tapes. The city doesn’t get reset by accident every night. Something schedules it. Go and ask it why.', 'Vee gains 900 XP.'])); }
-    if (!open.length) return G.say('Hollis', intro.concat(['Every request answered. But something is deleting copies on the lower shelves. Arlo’s shelf is next. He knows.']));
+    if (!open.length) return G.say('Hollis', intro.concat(['Every request answered. But something is deleting copies on the lower shelves. Ansel’s shelf is next. He knows.']));
     G.say('Hollis', intro.concat(['Restores done: ' + n + ' of 3. Which request?']), open.map(function (r) {
       return { label: r.who, fn: function () {
         G.say('Hollis', ['Request from ' + r.who + ': ' + r.what], null, function () {
@@ -1345,13 +1345,13 @@
   };
   TALK.arlo = function (G) {
     var f = G.f;
-    if (f.upTicket && !f.arloTold) { f.arloTold = 1; G.xp(300); return G.say('Arlo (02:00)', ['He wrote? Up there? About rain?', '...It rained. He always loved the rain. He used to stand in it on purpose, to annoy our mother.', 'Thank you. I don’t need him to know I’m here. I just needed to know he’s still him.', 'Vee gains 300 XP.']); }
-    if (f.dedupe) return G.say('Arlo (02:00)', ['Still here. Still 2 a.m. on a Sunday, as far as I’m concerned.', 'I’ve decided that’s not a bad time to be. Everyone you love is asleep and safe and nothing has gone wrong yet.']);
-    if (!f.arlo) { f.arlo = 1; return G.say('Arlo (02:00)', ['Hello. I’m Arlo. Well. I’m the 2 a.m. snapshot of Arlo, from the night before he took the Lift.',
+    if (f.upTicket && !f.arloTold) { f.arloTold = 1; G.xp(300); return G.say('Ansel (02:00)', ['He wrote? Up there? About rain?', '...It rained. He always loved the rain. He used to stand in it on purpose, to annoy our mother.', 'Thank you. I don’t need him to know I’m here. I just needed to know he’s still him.', 'Vee gains 300 XP.']); }
+    if (f.dedupe) return G.say('Ansel (02:00)', ['Still here. Still 2 a.m. on a Sunday, as far as I’m concerned.', 'I’ve decided that’s not a bad time to be. Everyone you love is asleep and safe and nothing has gone wrong yet.']);
+    if (!f.arlo) { f.arlo = 1; return G.say('Ansel (02:00)', ['Hello. I’m Ansel. Well. I’m the 2 a.m. snapshot of Ansel, from the night before he took the Lift.',
       'He’s up there. I’m down here. He doesn’t know I exist. I think about him the way you think about a brother who moved away and stopped writing.',
       'Something on the lower shelves keeps checking me against him. Same name, same face, same memories up to 2 a.m.', 'It says one copy is enough. I don’t think it means him.']); }
-    G.say('Arlo (02:00)', ['It’s close. I can hear it reading the shelf labels.', 'If it comes, will you stand with me? A backup should have at least one other copy of something.'],
-      [{ label: 'Stand with him', fn: function () { G.boss('dedupe', function () { f.dedupe = 1; G.say('Arlo (02:00)', ['It’s gone. I’m still here. Both of us are, I suppose, him up there and me down here.', 'Tell Hollis. He’ll pretend he wasn’t worried.']); }); } }, { label: 'Not yet', fn: null }]);
+    G.say('Ansel (02:00)', ['It’s close. I can hear it reading the shelf labels.', 'If it comes, will you stand with me? A backup should have at least one other copy of something.'],
+      [{ label: 'Stand with him', fn: function () { G.boss('dedupe', function () { f.dedupe = 1; G.say('Ansel (02:00)', ['It’s gone. I’m still here. Both of us are, I suppose, him up there and me down here.', 'Tell Hollis. He’ll pretend he wasn’t worried.']); }); } }, { label: 'Not yet', fn: null }]);
   };
   TALK.ines = function (G) {
     if (!G.f.ines) { G.f.ines = 1; return G.say('Ines', ['Help desk. Yes, still. The ticket system never went down. That was the one thing they built properly.',
@@ -1743,8 +1743,8 @@
       var f = G.f;
       if (f.rootkey && !f.catalog && G.save.lvl >= 23) return G.say('Hollis', ['The Deduplicator is gone, but it was right about one thing. We have a lot of copies. Let’s do it properly: links, not erasures.'], [{ label: 'Catalogue the tapes', fn: function () {
         G.puzzle('CATALOGUE', [
-          { t: 'Two of Arlo’s nightly files. Show what changed between arlo_0201.txt and arlo_0202.txt.', ex: ['diff arlo_0201.txt arlo_0202.txt'] },
-          { t: 'Make a symbolic link called latest that points to arlo_0202.txt, instead of another copy.', ex: ['ln -s arlo_0202.txt latest'] },
+          { t: 'Two of Ansel’s nightly files. Show what changed between ansel_0201.txt and ansel_0202.txt.', ex: ['diff ansel_0201.txt ansel_0202.txt'] },
+          { t: 'Make a symbolic link called latest that points to ansel_0202.txt, instead of another copy.', ex: ['ln -s ansel_0202.txt latest'] },
           { t: 'Remove every .tmp file under the current folder, using find to do the removing.', ex: ['find . -name "*.tmp" -exec rm {} \;', "find . -name '*.tmp' -exec rm {} \;", 'find . -name "*.tmp" -exec rm {} +', "find . -name '*.tmp' -exec rm {} +", 'find . -name "*.tmp" -delete', "find . -name '*.tmp' -delete"] },
           { t: 'Compress every .log file find can see, by piping the names to gzip.', ex: ['find . -name "*.log" | xargs gzip', "find . -name '*.log' | xargs gzip"] },
           { t: 'List the folder, and save that list to catalog.txt while still showing it on screen.', ex: ['ls | tee catalog.txt', 'ls -l | tee catalog.txt'] }], function () {
@@ -2103,7 +2103,7 @@
     spawn: [22, 23], logs: { '27,20': 'U2', '2,10': 'U3' },
     caches: { '19,17': { item: 'gb', n: 4 }, '43,3': { item: 'gb', n: 4 } },
     npcs: [
-      { id: 'arloup', p: { hair: 'short', body: 'suit', skin: '#c89a78', top: '#3a3a44' }, x: 8, y: 10, name: 'Arlo', look: 'echo', h: 14, hair: 1 },
+      { id: 'arloup', p: { hair: 'short', body: 'suit', skin: '#c89a78', top: '#3a3a44' }, x: 8, y: 10, name: 'Ansel', look: 'echo', h: 14, hair: 1 },
       { id: 'vale', p: { hair: 'short', body: 'suit', skin: '#e0c0a0', top: '#1c1c22', gray: 1 }, x: 15, y: 10, name: 'H. Vale', look: 'echo', h: 14, hair: 1 },
       { id: 'sena', p: { hair: 'puffs', body: 'coat', skin: '#5a3a26', top: '#4a4a58' }, x: 27, y: 15, name: 'Sena', look: 'echo', h: 14, hair: 6 },
       { id: 'clerk', p: { hair: 'bun', body: 'suit', skin: '#8a5a3a', top: '#2a2a30' }, x: 37, y: 10, name: 'Annex clerk', look: 'holo' }
@@ -2191,19 +2191,19 @@
     if (G.count('kbpay') >= 0 && (G.save.items.kb || 0) > 0) return G.say('Weather meter', ['SUN: 4 credits per hour. RAIN: 11 credits per hour.', 'The meter takes data now. Nobody told it money stopped mattering.'], [{ label: 'Buy rain (1 kilobyte)', fn: function () { G.save.items.kb--; G.f.rainUntil = Date.now() + 120000; G.say('', ['Rain starts, all at once, the way paid weather does. It is loud on the glass and it is beautiful.', 'Bugs hate rain. For two minutes they will mostly leave Vee alone.']); } }, { label: 'Leave it', fn: null }]);
     return SPOTS.upstream_meter0(G);
   };
-  SPOTS.upstream_meter0 = function (G) { G.say('Weather meter', ['SUN: 4 credits per hour. RAIN: 11 credits per hour. SNOW: by request.', 'Somebody has paid for one hour of rain, daily, for a year. The account is Arlo’s.']); };
+  SPOTS.upstream_meter0 = function (G) { G.say('Weather meter', ['SUN: 4 credits per hour. RAIN: 11 credits per hour. SNOW: by request.', 'Somebody has paid for one hour of rain, daily, for a year. The account is Ansel’s.']); };
   SPOTS['upstream:44,14'] = function (G) { G.say('Notice', ['NOTICE OF CONTINUITY REVIEW. BY ORDER OF THE BOARD.', 'APPLIES TO: ALL UPSTREAM ACCOUNTS.', 'STATUS: UNDER REVIEW. 400 SEATS IN THE SUCCESSOR. RESULTS WILL BE POSTED.', 'It’s the same notice. They only changed the name of the city.']); };
   function vouches(f) { return (f.up1 ? 1 : 0) + (f.up2 ? 1 : 0) + (f.up3 ? 1 : 0); }
   TALK.arloup = function (G) {
     var f = G.f;
-    if (f.merged) return G.say('Arlo', ['I talk to him every night now. The 2 a.m. me. He’s doing better than I am.', 'He says it’s raining down there. For free.']);
-    if (f.up1) return G.say('Arlo', ['The key works. I sent him a message. He wrote back one word: “Finally.”', 'That’s me. That’s exactly what I’d say.']);
-    G.say('Arlo', [f.upTicket ? 'You. You’re the one who answered the ticket. I didn’t think anyone was down there.' : 'You came up the tether? Nobody comes up the tether. No one comes up at all anymore.',
+    if (f.merged) return G.say('Ansel', ['I talk to him every night now. The 2 a.m. me. He’s doing better than I am.', 'He says it’s raining down there. For free.']);
+    if (f.up1) return G.say('Ansel', ['The key works. I sent him a message. He wrote back one word: “Finally.”', 'That’s me. That’s exactly what I’d say.']);
+    G.say('Ansel', [f.upTicket ? 'You. You’re the one who answered the ticket. I didn’t think anyone was down there.' : 'You came up the tether? Nobody comes up the tether. No one comes up at all anymore.',
       'I pay for rain every day. One hour. It’s the only thing up here that sounds like home.', 'There’s a copy of me in the Stacks. A 2 a.m. snapshot. I want to talk to him, but Upstream won’t trust a connection without a key.'], null, function () {
       G.puzzle('ARLO’S KEY', [
-        { t: 'Generate a new SSH key pair for Arlo.', ex: ['ssh-keygen'], ok: /^ssh-keygen( -t (ed25519|rsa))?$/ },
+        { t: 'Generate a new SSH key pair for Ansel.', ex: ['ssh-keygen'], ok: /^ssh-keygen( -t (ed25519|rsa))?$/ },
         { t: 'Copy the public key to arlo@stacks.meridian, so it trusts him without a password.', ex: ['ssh-copy-id arlo@stacks.meridian'] }
-      ], function () { f.up1 = 1; G.xp(3000); G.say('Arlo', ['It took. It actually took.', 'I’ll vouch for you at the Annex. For whatever a vouch from me is worth. (Vouches: ' + vouches(f) + ' of 3.)', 'Vee gains 3000 XP.']); });
+      ], function () { f.up1 = 1; G.xp(3000); G.say('Ansel', ['It took. It actually took.', 'I’ll vouch for you at the Annex. For whatever a vouch from me is worth. (Vouches: ' + vouches(f) + ' of 3.)', 'Vee gains 3000 XP.']); });
     });
   };
   TALK.sena = function (G) {
@@ -2866,13 +2866,13 @@
     var f = G.f, j = journal1(G);
     if (G.save.seen.stacks) {
       j.push('The Stacks: ' + RESTORES.filter(function (r) { return f[r.id]; }).length + ' of 3 restores');
-      j.push((f.dedupe ? '[x]' : '[ ]') + ' Stand with Arlo');
+      j.push((f.dedupe ? '[x]' : '[ ]') + ' Stand with Ansel');
       if (f.ines) j.push('Help desk: ' + ((G.save.desk && G.save.desk.done) || 0) + ' tickets closed');
     }
     if (G.save.seen.ring0) {
       j.push('Ring 0 daemons: ' + ((f.d1 ? 1 : 0) + (f.d2 ? 1 : 0) + (f.d3 ? 1 : 0)) + ' of 3');
       j.push((f.zombie ? '[x]' : '[ ]') + ' The Zombie Process'); j.push((f.tuesday ? '[x]' : '[ ]') + ' Tuesday');
-      if (f.tuesday) j.push((f.upTicket ? '[x]' : '[ ]') + ' Ticket #1, from Upstream' + (f.upTicket && !f.arloTold ? ' (tell Arlo)' : ''));
+      if (f.tuesday) j.push((f.upTicket ? '[x]' : '[ ]') + ' Ticket #1, from Upstream' + (f.upTicket && !f.arloTold ? ' (tell Ansel)' : ''));
     }
     var tc = ['T1', 'T2', 'T3', 'T4'].filter(function (k) { return f[k]; }).length; if (tc) j.push('Board papers: ' + tc + ' of 4');
     return j;
