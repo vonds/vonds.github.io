@@ -360,7 +360,9 @@
 
   /* ---------- playing a page ---------- */
   var playing = false, inCard = false, playT = 0;
-  function busy() { try { var q = window.__quest && window.__quest.state(); return !!(q && (q.sceneOn || q.talking || q.mode !== 'map' || q.fade)); } catch (e) { return false; } }
+  // the title screen and the descent into Meridian count as busy too: the story waits for the player to arrive
+  function titling() { return !!document.querySelector('.rpg-title-scr, .rpg-descent, .rpg.titling'); }
+  function busy() { try { var q = window.__quest && window.__quest.state(); return !!(q && (q.sceneOn || q.talking || q.mode !== 'map' || q.fade)) || titling(); } catch (e) { return false; } }
   function trigOf(pid, seg) { return TRIG[seg ? pid + '#' + seg : pid] || null; }
   function areaOf(t, G) { return typeof t.a === 'function' ? t.a(G) : t.a; }
   function goText(t, G) { return typeof t.go === 'function' ? t.go(G) : t.go; }
@@ -630,7 +632,9 @@
     return !!how.step || !!how.load;
   }
   function check(G, how) { how = how || { step: G.pos() }; if (due(G, how)) { var St = S(G); play(G, St.next, St.seg); return true; } return false; }
-  WD.bookCheck = function (G) { return check(G); };
+  // check again once the screen is free (after the title, the descent, a box): never just once and give up
+  function kick(G, how) { var n = 0; (function t() { if (busy() && n++ < 400) return setTimeout(t, 250); check(G, how || { load: 1, step: G.pos() }); })(); }
+  WD.bookCheck = function (G) { kick(G); return true; };
   WD.bookPlay = function (G, pid, seg) { play(G, pid, seg || 0); };
 
   // the district hooks: walking about, talking, doors, spots
@@ -640,7 +644,7 @@
   });
   var STORY_STEPS = { patchwork: 1, deep: 1, tether: 1, upstream: 1, stacks: 1, firmware: 1 };   // their old scenes are now the book's; the walking-about side of them is kept below
   ['patchwork', 'deep', 'tether', 'upstream', 'plaza', 'stacks', 'firmware', 'terminal', 'anchor', 'successor', 'rack', 'console'].forEach(function (id) { if (!WD.steps[id]) WD.steps[id] = function (G, x, y) { check(G, { step: [x, y] }); }; });
-  WD.onLoad = function (G) { var n = 0; (function t() { if (busy() && n++ < 40) return setTimeout(t, 250); check(G, { load: 1, step: G.pos() }); })(); };
+  WD.onLoad = function (G) { kick(G); };
 
   // who the book owns: their old story lines are replaced; once their part is played they say something from the book's world
   var IDLE = {
