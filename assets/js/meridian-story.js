@@ -401,50 +401,89 @@
     return false;
   }
   // the scene's cast: who is standing where, and the steps that put them there
-  function Stage(G) { this.G = G; this.on = {}; this.spawned = []; this.slot = 0; this.homes = []; }
+  var hushOn = false;
+  WD.hush = function () { return hushOn; };
+  function Stage(G, blocked) { this.G = G; this.on = {}; this.spawned = []; this.slot = 0; this.homes = []; this.hid = []; this.cast = {}; this.blocked = !!blocked; }
   Stage.prototype.idOf = function (who) {
-    var L = looks()[who], A = WD.areas[this.G.area()], res = L && L.area === this.G.area() && (A.npcs || []).filter(function (n) { return n.id === L.id && !n.hide; })[0];
+    var L = looks()[who], A = WD.areas[this.G.area()], res = L && L.area === this.G.area() && (A.npcs || []).filter(function (n) { return n.id === L.id && (!n.hide || n.__aflHid); })[0];
     if (res && !(COMP_OF[who] && this.G.inParty(COMP_OF[who]))) return { id: L.id, resident: true };
     return { id: 'bk_' + slug(who), resident: false };
   };
+  // everyone standing about who isn't in this scene steps out of it (and comes back when it ends)
+  Stage.prototype.hush = function () {
+    var self = this;
+    return { hushStep: 1, fn: function (G2) {
+      hushOn = true;
+      // cast who live here stay only if they are already beside Vee (the one he just walked up to); the rest come on when the script brings them
+      var keep = {}, v = G2.where('vee'); Object.keys(self.cast).forEach(function (w) { var L = looks()[w]; if (L && L.area === G2.area()) { var p = G2.where(L.id); if (p && v && Math.abs(p[0] - v[0]) + Math.abs(p[1] - v[1]) <= 3) keep[L.id] = 1; } });
+      (WD.areas[G2.area()].npcs || []).forEach(function (n) { if (keep[n.id]) { n.__cast = 1; self.hid.push(n); } else if (!n.hide && !n.scene) { n.hide = 1; n.__aflHid = 1; self.hid.push(n); } });
+    } };
+  };
+  function unhide(G2, id) { (WD.areas[G2.area()].npcs || []).forEach(function (n) { if (n.id === id) { n.__cast = 1; n.hide = 0; n.__aflHid = 0; } }); }
   Stage.prototype.has = function (who) { return who === 'Vee' || !!this.on[who]; };
-  Stage.prototype.enter = function (who, show, walkIn) {
-    if (!who || who === 'Vee' || this.on[who]) return [];
-    var o = this.idOf(who), steps = [];
-    if (o.resident) {   // they come over to talk (from just off screen, if their post is far away), and go back to it afterwards
-      this.on[who] = o.id; var self = this, rid = o.id;
-      return [{ fn: function (G2) { var w = G2.where(rid), v = G2.where('vee'); if (!w || !v) return; self.homes.push([rid, w[0], w[1]]); if (Math.abs(w[0] - v[0]) + Math.abs(w[1] - v[1]) > 7) G2.place(rid, w[0] < v[0] ? -4 : 4, 0); } },
-        { walk: o.id, toVee: 1, face: 'vee' }];
-    }
-    var spec = { actor: o.id.replace(/^sc_/, ''), name: show || who, dir: 'down' }, comp = COMP_OF[who], L = looks()[who.replace(/^\?/, '')];
+  // where people stand: always one clear tile from Vee and from each other, and never below him (the text box is there)
+  var SLOTS = [[2, 0], [-2, 0], [0, -2], [2, -2], [-2, -2], [4, 0], [-4, 0], [4, -2], [-4, -2], [0, -4]];
+  Stage.prototype.spec = function (who, show) {
+    var o = this.idOf(who), spec = { actor: o.id.replace(/^sc_/, ''), name: show || who, dir: 'down' }, comp = COMP_OF[who], L = looks()[who.replace(/^\?/, '')];
     if (comp) spec.hero = comp; else if (HERO_OF[who]) spec.hero = HERO_OF[who];
     else if (L && (L.hero || L.p)) { if (L.hero) spec.hero = L.hero; if (L.p) spec.p = L.p; spec.look = L.look; }
     else if (MACHINE.test(who)) { spec.look = 'drone'; }
     else { var g = SG.cast[who] || (/^\?(woman|girl|lady|old woman|stallholder)/.test(who) ? 'f' : 'm'); spec.p = KIDS[who] || /^\?(girl|boy|kid|child)/.test(who) ? GENERIC.kid : GENERIC[g === 'f' ? 'f' : 'm']; spec.look = KIDS[who] ? 'kid' : 'echo'; }
     if (who === 'Wren') spec.look = 'holo';
-    var SLOTS = [[1, 0], [-1, 0], [0, -1], [1, -1], [-1, -1], [2, 0], [-2, 0], [0, 1]], sl = SLOTS[this.slot++ % SLOTS.length];
-    var inParty = comp && this.G.inParty(comp);
-    if (walkIn && !inParty) { spec.at = [sl[0] * 4 || 4, sl[1] * 3]; steps.push(spec); steps.push({ walk: spec.actor, to: sl, rel: 1, face: 'vee' }); }
+    return spec;
+  };
+  Stage.prototype.enter = function (who, show, walkIn) {
+    if (!who || who === 'Vee' || this.on[who]) return [];
+    var o = this.idOf(who), steps = [], self = this;
+    if (o.resident) {   // they come over to talk (from just off screen, if their post is far away), and go back to it afterwards
+      this.on[who] = o.id; var rid = o.id;
+      var bring = { fn: function (G2) { unhide(G2, rid); var w = G2.where(rid), v = G2.where('vee'); if (!w || !v) return; if (!self.homes.some(function (h) { return h[0] === rid; })) self.homes.push([rid, w[0], w[1]]); if (!self.blocked && Math.abs(w[0] - v[0]) + Math.abs(w[1] - v[1]) > 7) G2.place(rid, w[0] < v[0] ? -5 : 5, -1); } };
+      return this.blocked ? [bring, { face: 'vee', who: rid, wait: 60 }] : [bring, { walk: o.id, toVee: 1, face: 'vee' }];
+    }
+    var spec = this.spec(who, show), sl = SLOTS[this.slot++ % SLOTS.length], comp = COMP_OF[who], inParty = comp && this.G.inParty(comp);
+    if (walkIn && !inParty && !this.blocked) { spec.at = [sl[0] ? sl[0] * 3 : 6, sl[1] - 1]; steps.push(spec); steps.push({ walk: spec.actor, to: sl, rel: 1, face: 'vee' }); }
     else { spec.at = sl; spec.wait = 160; steps.push(spec); }
     this.on[who] = 'sc_' + spec.actor; this.spawned.push({ who: who, id: spec.actor, party: inParty });
     return steps;
+  };
+  // the script's own blocking: put someone at a tile (absolute, or relative to Vee) facing a way
+  Stage.prototype.enterAt = function (who, pos, abs, dir) {
+    if (who === 'Vee') return [{ fn: function (G2) { var v = G2.where('vee'); G2.placeVee(abs ? pos[0] : v[0] + pos[0], abs ? pos[1] : v[1] + pos[1], dir); } }];
+    var o = this.idOf(who), self = this;
+    if (o.resident) {
+      this.on[who] = o.id; var rid = o.id;
+      return [{ fn: function (G2) { unhide(G2, rid); var w = G2.where(rid); if (w && !self.homes.some(function (h) { return h[0] === rid; })) self.homes.push([rid, w[0], w[1]]); G2.place(rid, pos[0], pos[1], abs); } }].concat(dir ? [{ face: dir, who: rid, wait: 30 }] : []);
+    }
+    if (this.on[who]) { var ref = this.ref(who); return [{ fn: function (G2) { G2.place(ref, pos[0], pos[1], abs); } }].concat(dir ? [{ face: dir, who: ref, wait: 30 }] : []); }
+    var spec = this.spec(who); if (abs) spec.abs = pos; else spec.at = pos; spec.dir = dir || 'down'; spec.wait = 60;
+    var comp = COMP_OF[who]; this.on[who] = 'sc_' + spec.actor; this.spawned.push({ who: who, id: spec.actor, party: comp && this.G.inParty(comp) });
+    return [spec];
+  };
+  Stage.prototype.offstage = function () {   // before a fight: the cast steps out; they come back as they speak again
+    var out = this.spawned.map(function (sp) { return { vanish: sp.id }; }); this.spawned.forEach(function (sp) { delete this.on[sp.who]; }, this); this.spawned = []; return out;
   };
   Stage.prototype.ref = function (who) { var r = this.on[who]; return r ? r.replace(/^sc_/, '') : null; };
   Stage.prototype.exitAll = function () {
     var out = [], self = this, leaving = 0;
     this.spawned.forEach(function (sp) {
-      if (sp.party) { out.push({ walk: sp.id, toVee: 1 }); out.push({ vanish: sp.id }); }   // back into the party
+      if (sp.party) { out.push({ walk: sp.id, toVee: 1, gap: 0 }); out.push({ vanish: sp.id }); }   // back into the party
       else if (leaving++ < 2) out.push({ leave: sp.id }); else out.push({ vanish: sp.id });
     });
-    var homes = this.homes; this.homes = [];
-    if (homes.length) out.push({ fn: function (G2) { homes.forEach(function (h) { G2.place(h[0], h[1], h[2], true); }); } });
+    var homes = this.homes, hid = this.hid; this.homes = []; this.hid = [];
+    homes.forEach(function (h) { out.push({ fn: function (G2) { var w = G2.where(h[0]), v = G2.where('vee'); G2.pose(h[0], null); if (w && v && Math.abs(h[1] - v[0]) > 9) G2.place(h[0], h[1], h[2], true); } }, { walk: h[0], to: [h[1], h[2]] }); });
+    out.push({ fn: function (G2) {
+      homes.forEach(function (h) { G2.place(h[0], h[1], h[2], true); G2.pose(h[0], null); });
+      hid.forEach(function (n) { n.__cast = 0; if (n.__aflHid) { n.hide = 0; n.__aflHid = 0; } });
+      (WD.areas[G2.area()].npcs || []).forEach(function (n) { if (n.basePose) n.pose = n.basePose; });
+      G2.pose('vee', null); hushOn = false; if (WD.director) WD.director.unblock();
+    } });
     this.on = {}; this.spawned = []; return out;
   };
   function emote(who, kind, hop) { return { fn: function () { if (WD.director && WD.director.emote) WD.director.emote(who, kind, hop); } }; }
   // one beat of the play → scene steps
   function beatSteps(G, stg, b, pid) {
     var out = [], who = b.say || b.who, show = b.show;
-    function ensure(walkIn) { if (!who || who === 'Vee' || stg.has(who) || remoteFor(G, who, { remote: b.remote, page: pid })) return; out.push.apply(out, stg.enter(who, show, walkIn)); }
+    function ensure(walkIn) { if (!who || who === 'Vee' || (b.act && /^\?(someone|everyone)/.test(who)) || stg.has(who) || remoteFor(G, who, { remote: b.remote, page: pid })) return; out.push.apply(out, stg.enter(who, show, walkIn)); }
     var ref = function () { return who === 'Vee' ? 'vee' : stg.ref(who); };
     if (b.say != null) {
       ensure(false); var r = ref(), lines = ST.boxes(b.text).map(ST.md);
@@ -455,11 +494,11 @@
     }
     if (b.act) {
       var a = b.act;
-      if (a === 'leave') { var lr = ref(); if (lr && lr !== 'vee') { out.push({ leave: lr }); delete stg.on[who]; stg.spawned = stg.spawned.filter(function (s2) { return s2.who !== who; }); } return out; }
+      if (a === 'leave') { var lr = ref(); if (lr && lr !== 'vee' && !stg.blocked) { out.push({ leave: lr }); delete stg.on[who]; stg.spawned = stg.spawned.filter(function (s2) { return s2.who !== who; }); } return out; }
       ensure(a === 'enter');
       var rr = ref(); if (!rr) return out;   // off stage (a voice): nothing to act
-      if (a === 'enter' && rr !== 'vee' && stg.on[who] && out.length === 0) out.push({ walk: rr, toVee: 1 });
-      if (a === 'approach' && rr !== 'vee') out.push({ walk: rr, toVee: 1 });
+      if (!stg.blocked && a === 'enter' && rr !== 'vee' && stg.on[who] && out.length === 0) out.push({ walk: rr, toVee: 1 });
+      if (!stg.blocked && a === 'approach' && rr !== 'vee') out.push({ walk: rr, toVee: 1 });
       if (a === 'face') out.push({ face: b.arg === 'vee' ? (rr === 'vee' ? (stg.ref(Object.keys(stg.on)[0]) || 'down') : 'vee') : b.arg === 'away' ? 'up' : b.arg, who: rr, wait: 260 });
       if (a === 'nod') out.push({ face: 'down', who: rr, wait: 200 }, { face: rr === 'vee' ? 'down' : 'vee', who: rr, wait: 160 }, { face: 'down', who: rr, wait: 160 }, { face: rr === 'vee' ? 'down' : 'vee', who: rr, wait: 200 });
       if (a === 'headshake') out.push({ face: 'left', who: rr, wait: 140 }, { face: 'right', who: rr, wait: 140 }, { face: 'left', who: rr, wait: 140 }, { face: rr === 'vee' ? 'down' : 'vee', who: rr, wait: 200 });
@@ -483,10 +522,15 @@
     var card = null, epi = [], pre = items;
     if (ci >= 0) { card = items[ci][1]; pre = items.slice(0, ci); epi = ST.render(items.slice(ci + 1).filter(function (it) { return it[0] !== 'br'; })).filter(function (r) { return r.lines; }); }
     if (!stageCtx) stageCtx = SG.newCtx();
-    if (!curStage) curStage = new Stage(G); var beats = SG.stage(pre, stageCtx, pid), stg = curStage, steps = [], done = {};
+    var blk = !!(WD.director && WD.director.hasBlocking && WD.director.hasBlocking(pid));
+    if (!curStage) curStage = new Stage(G, blk); else if (blk) curStage.blocked = true;
+    var beats = SG.stage(pre, stageCtx, pid), stg = curStage, steps = [], done = {};
+    beats.forEach(function (b) { var w = b.say || b.who; if (w && w !== 'Vee' && !b.remote) stg.cast[w] = 1; });
+    if (!stg.hushed) { stg.hushed = true; steps.push(stg.hush()); }
+    WD.bookStage = function () { return stg; };
     beats.forEach(function (b) {
       var src = pre[b.src];
-      fights.forEach(function (f, fi) { if (!done[fi] && src && src[0] === 'p' && src[1].indexOf(f[1]) === 0) { done[fi] = 1; steps.push.apply(steps, stg.exitAll()); steps.push({ boss: f[2] }); } });
+      fights.forEach(function (f, fi) { if (!done[fi] && src && src[0] === 'p' && src[1].indexOf(f[1]) === 0) { done[fi] = 1; steps.push.apply(steps, stg.offstage()); steps.push({ boss: f[2] }); } });
       steps.push.apply(steps, beatSteps(G, stg, b, pid));
     });
     fights.forEach(function (f, fi) { if (!done[fi] && pre.some(function (it) { return it[0] === 'p' && it[1].indexOf(f[1]) === 0; })) steps.push({ boss: f[2] }); });
@@ -510,7 +554,7 @@
       var lastSay = null; for (var q = steps.length - 1; q >= 0; q--) if (steps[q].say) { lastSay = q; break; }
       var who = '', prompt = ['…'];
       if (lastSay != null) { who = steps[lastSay].say[0]; prompt = steps[lastSay].say[1]; steps.splice(lastSay, 1); }
-      steps.push({ choose: [who, prompt, opts.map(function (c) { return { label: c[0], fn: function () { picked = c; } }; })] });
+      var chooseStep; steps.push(chooseStep = { choose: [who, prompt, opts.map(function (c) { return { label: c[0], fn: function () { picked = c; } }; })] });
     }
 
     St.next = pid; St.seg = seg;
@@ -520,8 +564,10 @@
       if (busy()) return setTimeout(start, 150);   // never start over another scene: they would share one cursor
       if (S(G).next !== pid || (S(G).seg || 0) !== seg) { playing = false; return; }   // the story moved on while we waited (a skip, a load)
       if (window.__aflDbg) console.log('book: start', pid, seg, steps.length, performance.now());
-      G.scene(steps, function () {
+      G.scene(steps, function sceneDone() {
         if (window.__aflDbg) console.log('book: done', pid, seg, performance.now());
+        // the choice must be made: if the scene somehow ran past it, ask it again on its own
+        if (multi && !picked && chooseStep && !sceneDone.asked) { sceneDone.asked = 1; return whenFree(function () { G.scene([chooseStep], sceneDone); }); }
         playing = false;
         var hookKey = seg ? pid + '#' + seg : pid, rec = [];
         for (var h = seg; h < stop; h++) { var hk = h ? pid + '#' + h : pid; if (AFTER[hk]) { var r = AFTER[hk](G); if (typeof r === 'string') rec.push(r); } }
@@ -664,7 +710,7 @@
   // Lio waits on the bench in the Plaza, where the book has her
   (function () {
     var cm = WD.areas.commons.npcs || [], lio = cm.filter(function (n) { return n.id === 'lio'; })[0];
-    if (lio) { cm.splice(cm.indexOf(lio), 1); var L2 = JSON.parse(JSON.stringify(lio)); L2.x = 13; L2.y = 14; L2.dir = 'up'; (WD.areas.plaza.npcs = WD.areas.plaza.npcs || []).push(L2); }
+    if (lio) { cm.splice(cm.indexOf(lio), 1); var L2 = JSON.parse(JSON.stringify(lio)); L2.x = 11; L2.y = 14; L2.dir = 'down'; L2.pose = 'sit'; L2.basePose = 'sit'; (WD.areas.plaza.npcs = WD.areas.plaza.npcs || []).push(L2); }
   })();
   WD.areaNpc = function (id) { var nm = ''; Object.keys(WD.areas).forEach(function (a) { (WD.areas[a].npcs || []).forEach(function (n) { if (n.id === id) nm = n.name; }); }); return nm; };
 
