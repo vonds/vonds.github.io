@@ -227,6 +227,7 @@
       if (me.boat) { if ('TXMpdsocFlG'.indexOf(t) >= 0) return true; } else
       if ('TX~pdsocFlGMr'.indexOf(t) >= 0 && !(t === 'G' && gateOpen(x, y))) return true;
       if (npcAt(x, y)) return true;
+      if (WD.solidAt && AREA && WD.solidAt(AREA.id, x, y)) return true;   // things standing in the street (the district spires)
       var w = wagonAt(); if (w && y === w[1] && (x === w[0] || x === w[0] + 1)) return true;
       return false;
     }
@@ -339,6 +340,8 @@
       boss: function (id, onWin) { FX.shake = .5; held = null; startBattle({ boss: id, onWin: onWin }); },
       puzzle: function (title, steps, done) { openPuzzle(title, steps, done); },
       rest: function () { save.hp = maxHp(); Object.keys(save.party.has).forEach(function (id) { if (COMP[id]) save.party.hp[id] = cMax(id); }); save.rest = [AREA.id, me.x, me.y]; store(); },
+      hpOf: function (id) { return id === 'vee' ? [save.hp, maxHp()] : COMP[id] ? [cHp(id), cMax(id)] : null; },
+      comp: function (id) { return COMP[id] ? { name: COMP[id].name } : null; },
       give: function (it, n) { n = n || 1; if (ITEMS.some(function (x) { return x.id === it; })) save.items[it] = (save.items[it] || 0) + n; else save.keys[it] = (save.keys[it] || 0) + n; store(); },
       spend: function (it, n) { n = n || 1; if ((save.items[it] || 0) < n) return false; save.items[it] -= n; store(); return true; }, items: function (it) { return save.items[it] || 0; },
       take: function (it, n) { save.keys[it] = Math.max(0, (save.keys[it] || 0) - (n || 1)); store(); },
@@ -859,6 +862,7 @@
     function interact() {
       if (SCENE) return;
       var f = facing(), x = f[0], y = f[1], t = tile(x, y), k = key(x, y), n = npcAt(x, y), w = wagonAt(); if (n) LIFE.facing = n;   // whoever Vee talks to turns to look at him
+      if (!n && WD.interactAt && WD.interactAt(G, AREA.id, x, y)) return;
       if (n) {
         TALKED = n.id; var r0 = WD.talk[n.id] ? WD.talk[n.id](G) : null, ap0 = activeParty().filter(function (id) { return id !== n.id; });
         if (ap0.length && !COMP[n.id] && Math.random() < .3) {   // the people Vee walks with have opinions about the people he talks to

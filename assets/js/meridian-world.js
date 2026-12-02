@@ -460,7 +460,7 @@
   var DOORS = {
     'plaza:spire': function (G) {
       G.rest();
-      G.say('The Spire', ['BLACK SIGNAL. A school for operators: certification training in Linux, Security+, Python and C, with labs that keep working when the internet doesn’t.', 'The spire hums against your code. HP restored. If Vee halts, he’ll restart here.'],
+      G.say('The Spire', ['BLACK SIGNAL. A school for operators: certification training in Linux, Security+, Python and C, with labs that keep working when the internet doesn’t.', 'The Spire hums on, the first of them all. Every district has a small one of its own now.'],
         [demo(G, 'Try the demo', 'https://black-signal-demo.netlify.app/'), BACK]);
     },
     'plaza:archive': function (G) {
