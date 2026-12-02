@@ -1,18 +1,26 @@
 # Afterlift tests
 
-Automated playthroughs that drive the game in headless Chrome through `window.__quest` (a small test hook in `rpg.js`).
-Each script prints `errors []` when it finishes cleanly.
+The story is the book (`_story/afterlift-book.md`, built into `assets/js/meridian-book.js` by `_story/build_book.py`),
+staged by the cutscene direction file (`_story/afterlift-cutscenes.md`, built into `assets/js/meridian-cuts.js` by `_story/build_cuts.py`).
+Browser scripts drive the game in headless Chrome through `window.__quest` (a small test hook in `rpg.js`).
 
-| Script | What it plays |
+| Script | What it checks |
 |---|---|
-| `play.py` | Act 1, start to the tether ending |
-| `act2.py` / `act3.py` | Upstream, Corvin, the Sorter; the Rack, the Wipe and the console finale |
-| `crew.py` | All ten Continuity Crew bosses |
-| `arc.py` | All eight companion stories (`LAST=1` takes the second choice everywhere) |
-| `ves.py` / `scn.py` | Corvin's kiosk, the four Ves scenes, the tether climb and Upstream arrival |
+| `book.js` | The book alone, in node: every page renders with no template or `[if]` left over, every choice goes to a real page, the three gates pick the right ending for each rule, and 6,000 random readers reach all 20 endings |
+| `bookplay.py first\|last\|alt` | The book inside the game: every page's trigger (person, door, spot, wagon) exists on the map, then a full run page to page with fights won and choices taken, through an ending's finale to the end screen |
+| `play.py` | Engine walk-through of the Plaza and Commons (menus, atlas, puzzles) |
 | `dgt.py` | Enters a dungeon from the Sprawl, throws the switches, clears the boss |
-| `sprawl.py` | Walks out onto the Sprawl and rides the Packet |
-| `mech.py` | A boss fight, logging statuses and boss mechanics |
+| `sprawl.py` / `travel.py` | Walks out onto the Sprawl, rides the Packet, travels between districts |
+| `mech.py` / `party.py` | A boss fight with statuses and mechanics; the party menu |
+| `radar.py` / `guide.py` / `news.py` | The objective box, story marks and radar |
+| `title.py` / `music.py` / `bestiary.py` | Title screen, soundtrack, bestiary |
 | `validate.js` / `dungeons.js` | Static checks: every area reachable; every dungeon switch, cache and secret reachable |
 
 Run everything: `sh tests/afterlift/run_all.sh`
+
+Rebuild the story data after editing the book or the direction file:
+
+```
+python3 _story/build_book.py
+python3 _story/build_cuts.py
+```

@@ -2,7 +2,7 @@
 # comes out on the side he left by, the story's locks hold at the markers, and the guidance routes through the overworld.
 import os, asyncio, sys, json
 sys.path.insert(0, os.path.dirname(__file__))
-import ending as E
+import qhelp as E
 from playwright.async_api import async_playwright
 Q=E.Q
 INTERIOR={'infirmary','upstream','successor','rack','console'}

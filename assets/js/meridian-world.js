@@ -26,7 +26,7 @@
     F3: ['LOG 0187. M. Quell.', 'Lift tickets went on sale today. Forty thousand seats for two million residents.', 'The price was announced as an act of generosity.'],
     F4: ['LOG 0190. M. Quell.', 'Found a work order buried in the Lift spec. RECLAIMER: mark unused memory blocks for transfer Upstream.', '“Unused” is defined as: not accessed by a ticketed account in thirty days.', 'I read it twice. It doesn’t mean empty. It means us.'],
     F5: ['LOG 0201. M. Quell.', 'The gardens are losing their textures. The Reclaimer takes the beautiful things first.', 'Beautiful compresses well.'],
-    F6: ['LOG 0215. M. Quell.', 'I can’t stop this from inside the Board. So I’m writing something that can’t be stopped either.', 'Small. Stubborn. It will only know one thing at first: who it is.'],
+    F6: ['LOG 0215. M. Quell.', 'I can’t stop this from inside the Board. So I’m writing something that can’t be stopped either. It needs someone inside it who loves the place. I can only think of one person.', 'Small. Stubborn. It will only know one thing at first: who it is.'],
     F7: ['LOG 0222. M. Quell.', 'Asked Ash to hold the east blocks as long as Sentinel can.', 'Ash said, “Hold them for who?” I said, “For whoever’s still here.” Ash said, “Then I’m holding them for you.”'],
     F8: ['LOG 0230. M. Quell.', 'My ticket came. They want me Upstream, designing the next one.', 'I gave it to a woman in the Commons with a little girl. One ticket, one seat. She cried and promised she’d send for her daughter.', 'They always promise that.'],
     F9: ['LOG 0236. M. Quell.', 'The Quiet reached the east wall tonight. I can hear the Lift from my window now.', 'It sounds like breathing.'],
@@ -307,7 +307,7 @@
       if (!f.metWren) {
         f.metWren = 1;
         return G.say('Wren', ['Oh. You’re still running.', 'Sorry. I stopped expecting anyone. I’m Wren. I kept the calendar for Mara. Mara built all this.',
-          '(She looks past Vee, at the empty Plaza.)', 'Eleven months ago there was a queue from this fountain to the gate. Forty thousand tickets for the Lift, up to Upstream. I watched every one of them scan.',
+          '(She looks past Vee, at the empty Plaza.)', 'A year ago there was a queue from this fountain to the gate. Forty thousand tickets for the Lift, up to Upstream. I watched every one of them scan.',
           'Everyone else is still here. Fewer every week. A shop goes quiet, then it goes grey, then nobody can remember what it sold.',
           'The old landmarks used to hold the lights on. Most of them have stopped answering. The Spire still mends you. The Archive still has a map. That’s the whole inventory.',
           'The Ledger Hall is west, in the Commons. Okoye keeps it. She won’t believe you’re real until she watches you do something.']);
@@ -334,21 +334,21 @@
     /* --- the Commons --- */
     okoye: function (G) {
       var f = G.f;
-      if (G.lit('ledger')) return G.say('Okoye', ['The ledgers are writing again. First entry in eleven months: you.', 'Vee helped. Vee was helped. Both names. Always both.']);
-      if (f.passport) return G.say('Okoye', ['The Hall is open to you. Whatever’s in there has been chewing on the records. Get it out.']);
+      if (G.lit('ledger')) return G.say('Okoye', ['You did it. The ledger’s writing again.', 'Look. The first new line in a year is yours. “Vee helped Lio. Lio helped Vee.” I always write both names. Nobody only ever gives.']);
+      if (f.passport) return G.say('Okoye', ['The Hall’s open to you. Something in there has been eating the records. Get it out before it finishes.']);
       if (!f.deeds) {
         f.deeds = 1;
-        return G.say('Okoye', ['Stop there. Name and function.', 'Vee. Maintenance. Maintenance of what? Never mind. You’re here. That counts for something, but I don’t sign for “something.”',
-          'I’m the last verifier at the Ledger Hall. We recorded what people did for each other. Not what they bought. What they did.',
-          'The Hall won’t open without a stamped passport. Three deeds, witnessed. Then we talk.',
-          'Clear the rot off the fairground south of here. Find out what Bram lost. And sit with Lio a minute. She’s been waiting by herself too long.']);
+        return G.say('Okoye', ['Hey, hold on. I don’t know you.', 'Vee? From maintenance? Huh. I figured maintenance went up on the Lift with everyone else.',
+          'I’m Okoye. I run the Ledger Hall. Well, I did. People used to come in and write down favours. Who fixed whose roof. Who watched whose kids.',
+          'The doors only open for someone with a stamped passport, and I stamp it when I’ve seen you help three people. Seen it, not heard about it.',
+          'There’s rot all over the fairground, Bram lost something he won’t talk about, and Lio’s been sitting on that bench alone for days. Start anywhere.']);
       }
       var d1 = (f.commonsWins || 0) >= 3, d2 = !!f.bramDone, d3 = !!f.lioDone;
       if (d1 && d2 && d3) {
         f.passport = 1;
-        return G.say('Okoye', ['Three deeds. Witnessed.', 'This is an Impact Passport. Every stamp records that someone was helped and someone did the helping. Both names. Always both.', 'The Hall is open to you.']);
+        return G.say('Okoye', ['All three. I watched every one.', 'Here’s your passport. Each stamp says somebody was helped and somebody did the helping. That’s all the Hall ever kept track of.', 'The doors will open for you now.']);
       }
-      G.say('Okoye', ['Your deeds so far:', (d1 ? '[x]' : '[ ]') + ' Clear the fairground (' + Math.min(3, f.commonsWins || 0) + ' of 3 fights)<br>' + (d2 ? '[x]' : '[ ]') + ' Help Bram<br>' + (d3 ? '[x]' : '[ ]') + ' Sit with Lio']);
+      G.say('Okoye', ['Here’s where you are:', (d1 ? '[x]' : '[ ]') + ' Clear the fairground (' + Math.min(3, f.commonsWins || 0) + ' of 3 fights)<br>' + (d2 ? '[x]' : '[ ]') + ' Help Bram<br>' + (d3 ? '[x]' : '[ ]') + ' Sit with Lio']);
     },
     lio: function (G) {
       var f = G.f;
@@ -375,7 +375,7 @@
     dez: function (G) {
       if (G.f.ending) return G.say('Dez', ['I stopped waiting by the terminal. Went for a walk instead. There’s a street east of here I never noticed.']);
       if (G.f.dez) return G.say('Dez', ['The call log says “unreachable.”', 'I’ve decided that’s a kind of answer. Not the kind I wanted.']);
-      G.f.dez = 1; G.say('Dez', ['Any minute now. She said she’d call when she landed.', 'The Lift takes nine minutes. That was eleven months ago.']);
+      G.f.dez = 1; G.say('Dez', ['Any minute now. She said she’d call when she landed.', 'The Lift takes nine minutes. That was a year ago.']);
     },
     jun: function (G) {
       G.say('Jun', G.f.F4 ? ['Thirty days without a ticket holder touching you. That’s the rule, isn’t it?', 'She used to hold my hand every day.'] : ['She got the ticket. I got the apartment. We said it was fair.', 'I play her goodbye every night. It’s the only file of her they didn’t take. Too small to bother with.']);
@@ -396,7 +396,7 @@
     /* --- the Undercroft --- */
     kade: function (G) {
       var f = G.f, n = (f.labA ? 1 : 0) + (f.labB ? 1 : 0) + (f.labC ? 1 : 0);
-      if (G.lit('exit0')) return G.say('Kade', ['Clean run. You returned zero.', 'Best number there is.']);
+      if (G.lit('exit0')) return G.say('Kade', ['Clean run. Nothing went wrong. Best result there is.', 'Can I tell you something, maintenance? This whole city runs on one machine. I can hear it from down here. The fans used to hum. Now they rattle.', 'Twenty years I’ve listened to machines. That one’s old. Older than anyone up top wants to admit.']);
       if (!f.kade) {
         f.kade = 1;
         return G.say('Kade', ['Mind the coolant. It doesn’t mind you.', 'I ran these halls twenty years. Every failure you can name, I’ve watched happen at three in the morning.',
@@ -406,7 +406,7 @@
       if (n === 3) return G.say('Kade', ['All three rooms, clean. The Core’s open. Whatever’s in there knows you’re coming. Go anyway.']);
       G.say('Kade', [n + ' of 3 rooms cleared. Get it wrong in there as many times as you need. That’s what they’re for.']);
     },
-    unit7: function (G) { G.say('Unit 7', ['COOLANT LOOP 7: NOMINAL.', 'COOLANT LOOP 7: NOMINAL.', '(It has said this for eleven months. Loop 7 was reclaimed in the first week.)']); },
+    unit7: function (G) { G.say('Unit 7', ['COOLANT LOOP 7: NOMINAL.', 'COOLANT LOOP 7: NOMINAL.', '(It has said this for a year. Loop 7 was reclaimed in the first week.)']); },
 
     /* --- the Bastion --- */
     ash: function (G) {
@@ -468,7 +468,7 @@
         [{ label: 'Show me the city', fn: function () { G.atlas(); } }, demo(G, 'Try the demo', 'https://digital-resource-map-demo.netlify.app/'), BACK]);
     },
     'plaza:tower': function (G, b) {
-      G.say('', b.seed === 3 ? ['Locked. A note on the door: BACK SOON.', 'The note is eleven months old.'] : ['Through the glass: a dinner for two, still rendering.', 'It has not been touched.']);
+      G.say('', b.seed === 3 ? ['Locked. A note on the door: BACK SOON.', 'The note is a year old.'] : ['Through the glass: a dinner for two, still rendering.', 'It has not been touched.']);
     },
     'commons:tower': function (G) { G.say('', ['A lobby with a fountain that has forgotten how to be water. It hangs there as a gray block, politely.']); },
     'halflight:tower': function (G, b) {
@@ -563,16 +563,34 @@
   var STEPS = {
     terminal: function (G, x, y) {
       if (G.f.reclaimed || x < 8) return;
+      var P = G.party ? G.party() : [], kes = P.indexOf('kes') >= 0, ode = P.indexOf('odessa') >= 0;
       G.scene([
         { shake: .9, wait: 900 },
-        { say: ['', ['The platform shudders. Something unfolds at the foot of the tether, as tall as a tower and made entirely of tally marks.', 'Every mark is a name. Every name has been crossed out.']] },
+        { say: ['', ['The platform shakes. Something unfolds at the foot of the tether: as tall as a tower, made of tally marks.', 'Every mark is a name, and every name has been crossed out.']] },
+        kes ? { say: ['Kes', ['…That’s what’s been taking the streets. That’s what took Halden’s whole block.']] } : { wait: 1 },
         { flash: .5 },
-        { say: ['The Reclaimer', ['OBSOLETE PROCESS DETECTED.', 'NO TICKETED ACCOUNT HAS ACCESSED YOU IN THIRTY DAYS.', 'YOUR MEMORY HAS BEEN ALLOCATED UPSTREAM. PLEASE HOLD STILL.']] },
-        { say: ['Vee', ['Somebody accessed me this morning. Wren did. And the Sweeper. And a kid with a kite.', 'I’m not unused. I’m busy.']] },
+        { say: ['The Reclaimer', ['Maintenance process. You were scheduled for removal a year ago.', 'Nobody has opened a ticket for you since. You are unused.']] },
+        { say: ['Vee', ['Wren asked me to fix the fountain this morning. Okoye stamped my passport. A kid asked me to get his kite down.']] },
+        { say: ['The Reclaimer', ['Favors are not tickets.']] },
+        ode ? { say: ['Dr. Odessa', ['Vee. It doesn’t care. Don’t explain yourself to it.']] } : { wait: 1 },
+        { say: ['Vee', ['I’m not explaining. I’m telling it why it isn’t taking anyone else.']] },
         { shake: .5 }, { boss: 'reclaimer' },
         { fn: function (G2) { G2.f.reclaimed = 1; } },
         { flash: .8, wait: 600 },
-        { say: ['', ['The Reclaimer comes apart. The list it carried falls open across the platform.', 'Two million names. Every one marked UNUSED.', 'Vee reads the first ten out loud anyway. Then the tether console flickers on.']] }
+        { say: ['', ['The Reclaimer comes apart. The list it carried falls open across the platform: two million names, every one marked UNUSED.']] },
+        kes ? { say: ['Kes', ['…My name’s on here.']] } : { wait: 1 },
+        { say: ['Vee', ['So is mine.']] },
+        { choose: ['', ['The list is still warm. The Board will want it back.'], [
+          { label: 'Read the names out loud', then: [
+            { fn: function (G2) { G2.f.listChoice = 'read'; } },
+            { say: ['', ['Vee sits down on the platform and starts reading. Out loud, one name at a time.', 'It takes the rest of the night. By morning his voice is gone, and a few hundred people have heard their own name said by someone who meant it.']] },
+            { say: ['Vee', ['…I’ll remember some of them. Not all. Some.']] }] },
+          { label: 'Burn it', then: [
+            { fn: function (G2) { G2.f.listChoice = 'burn'; } },
+            { say: ['', ['Vee drags the list to the edge of the platform and sets it alight. It burns slowly, like old paper does.']] },
+            { say: ['Vee', ['If the Board wants to know who’s down here, they can come and ask.']] }] }
+        ]] },
+        { say: ['', ['Behind him, the tether console flickers on.']] }
       ]);
     }
   };
@@ -580,7 +598,7 @@
   var ENDINGS = {
     cut: ['Vee types the command.', 'The tether goes slack, then falls away into the white. Nothing else can be taken up.', 'Whatever is already up there stays up there. Whatever is down here is all Meridian has.'],
     reverse: ['Vee runs the Lift backwards.', 'Two million rooms’ worth of memory comes pouring down the cable. All over the city, people sit up in bed and remember things.', 'Upstream, the lights dim a little. Somewhere up there, a child asks why.', 'Wren, quietly: “Careful, Vee. Taking everything at once is how they started too.”'],
-    after: ['Vee types whoami.', 'uid=1205(vee) gid=100(residents)', 'Not maintenance. Resident.', 'Back in the Plaza, a kiosk updates for the first time in eleven months.', 'MERIDIAN. Population 1,205.', 'END OF ACT ONE.']
+    after: ['Vee types whoami.', 'uid=1205(vee) gid=100(residents)', 'Not maintenance. Resident.', 'Back in the Plaza, a kiosk updates for the first time in a year.', 'MERIDIAN. Population 1,205.', 'END OF ACT ONE.']
   };
 
 
@@ -766,7 +784,7 @@
     if (f.ending) return G.say('Halden', ['Ran a car out to the Patchwork today. Nobody asked me to. Felt like a Tuesday.']);
     if (f.lineOpen) return G.say('Halden', ['Stations are live wherever you’ve been. The cars remember the routes.', 'Next stop: anywhere.']);
     f.lineOpen = 1;
-    G.say('Halden', ['Next stop: Commons. Next stop: Commons.', '...You’re not a passenger. Haven’t had a passenger in eleven months.',
+    G.say('Halden', ['Next stop: Commons. Next stop: Commons.', '...You’re not a passenger. Haven’t had a passenger in a year.',
       'Forty years on the Line. The trains stopped the day the Lift opened. Can’t run a city in two directions at once, they said. So they picked one.',
       'I can’t drive anymore. My hands went first. But the cars remember the routes.', 'There. Every station you’ve stood in is live again. Next stop: anywhere.']);
   };
@@ -791,7 +809,7 @@
     if (!f.junoMet) { f.junoMet = 1; return G.say('Juno', ['This is Radio Meridian, broadcasting to nobody, which is a lot of people if you think about it.', 'The mast can reach every district. Could. Before the Reclaimer took the parts.', 'Three things I need: antenna wire, a feed horn, an amplifier. Somewhere out there in a city full of things nobody’s using.']); }
     if (n < 3) return G.say('Juno', ['Parts so far: ' + n + ' of 3. Wire, horn, amplifier. Try the places people meant to come back to.']);
     G.take('part', 3); f.radio = 1; G.give('mb', 2); G.xp(200);
-    G.say('Juno', ['That’s all of it. Hold this. No, the other end.', '...', '(The mast hums. Somewhere in every district, a speaker that’s been silent for eleven months clears its throat.)',
+    G.say('Juno', ['That’s all of it. Hold this. No, the other end.', '...', '(The mast hums. Somewhere in every district, a speaker that’s been silent for a year clears its throat.)',
       'This is Radio Meridian. If you can hear this, you are not unused.', 'I’m going to read some names now. It’s going to take a while. Get comfortable.', 'Juno gives Vee two megabytes. “For the help. And for listening.”']);
   };
   TALK.marrow = function (G) {
@@ -846,7 +864,7 @@
   };
   DOORS['patchwork:mast'] = function (G) { TALK.juno(G); };
   DOORS['upper:villa'] = function (G, b) {
-    var t = { 1: ['The door opens for nobody and closes again, politely. Inside, a table is set for twelve.', 'The candles are lit. The candles have been lit for eleven months.'], 3: ['A child’s room, perfect and untouched. On the wall, a drawing: a house, a sun, and a Lift with one small figure still on the ground, waving.'], 4: ['The pool is so still it looks solid. A note on the lounger: BACK BEFORE YOU KNOW IT.'] };
+    var t = { 1: ['The door opens for nobody and closes again, politely. Inside, a table is set for twelve.', 'The candles are lit. The candles have been lit for a year.'], 3: ['A child’s room, perfect and untouched. On the wall, a drawing: a house, a sun, and a Lift with one small figure still on the ground, waving.'], 4: ['The pool is so still it looks solid. A note on the lounger: BACK BEFORE YOU KNOW IT.'] };
     G.say('', t[b.seed] || ['Locked. Even the lock looks expensive.']);
   };
   DOORS['upper:board'] = function (G) {
@@ -869,7 +887,7 @@
     }
     if (b.sign === 'CORRUPT') {
       if (f.bitrot) return G.say('Vault', ['The corrupted vault is quiet. Whatever was rotting here has nothing left to flip.']);
-      return G.say('', ['The vault door is warm. Behind it, something is turning ones into zeros, one at a time, for eleven months.', 'It has gotten very good at it.'], [{ label: 'Open it', fn: function () { G.boss('bitrot', function () { f.bitrot = 1; G.give('gb', 2); G.say('', ['Bit Rot shatters into perfectly ordinary bits. Two gigabytes of uncorrupted memory are left behind.']); }); } }, { label: 'Not yet', fn: null }]);
+      return G.say('', ['The vault door is warm. Behind it, something is turning ones into zeros, one at a time, for a year.', 'It has gotten very good at it.'], [{ label: 'Open it', fn: function () { G.boss('bitrot', function () { f.bitrot = 1; G.give('gb', 2); G.say('', ['Bit Rot shatters into perfectly ordinary bits. Two gigabytes of uncorrupted memory are left behind.']); }); } }, { label: 'Not yet', fn: null }]);
     }
     // the architect's backup
     if (f.mara) return G.say('Vault: M QUELL', ['The vault is open and empty. Frost has started to melt off the label.']);
@@ -1112,7 +1130,7 @@
   ];
   TALK.adair = function (G) {
     var f = G.f, open = CLASSES.filter(function (c) { return !f[c.id] && (!c.need || c.need(G)); });
-    var intro = !f.adair ? ['Come in, come in. Class started eleven months ago, but I’m flexible.', 'I taught adults who’d been told they were too old to start. Most of them were wrong about that.', 'Some of them took the Lift with what I taught them. That’s fine. That’s what teaching is.'] : [];
+    var intro = !f.adair ? ['Come in, come in. Class started a year ago, but I’m flexible.', 'I taught adults who’d been told they were too old to start. Most of them were wrong about that.', 'Some of them took the Lift with what I taught them. That’s fine. That’s what teaching is.'] : [];
     f.adair = 1;
     var later = CLASSES.filter(function (c) { return !f[c.id] && c.need && !c.need(G); });
     var review = [{ label: 'Review: my five weakest commands', fn: function () { G.drillWeak('Ms. Adair'); } }, { label: 'Goodnight', fn: null }];
@@ -1125,7 +1143,7 @@
       } };
     }).concat([{ label: 'Review: my five weakest commands', fn: function () { G.drillWeak('Ms. Adair'); } }, { label: 'Not tonight', fn: null }]));
   };
-  TALK.rosa = function (G) { G.say('Rosa', ['The sale starts Monday. I’m dressing the windows for it.', 'It has been Monday for eleven months. The windows have never looked better.']); };
+  TALK.rosa = function (G) { G.say('Rosa', ['The sale starts Monday. I’m dressing the windows for it.', 'It has been Monday for a year. The windows have never looked better.']); };
   TALK.desmond = function (G) {
     G.say('Desmond', ['Good afternoon! Have you considered leaving?'], [
       { label: 'Yes', fn: function () { G.say('Desmond', ['Wonderful. The next Lift departs never. Every seat was sold before the brochures were printed.', 'But the brochure is free! People love the brochure. Look at the weather in it.']); } },
@@ -1153,7 +1171,7 @@
   DOORS['concourse:school'] = function (G) { TALK.adair(G); };
   DOORS['concourse:clinic'] = function (G) { G.travel(['infirmary', 12, 12]); };
   DOORS['concourse:shop'] = function (G, b) {
-    var t = { FLORIST: ['Every flower in the window is in bloom. They’ve been in bloom for eleven months. It’s starting to feel aggressive.'], TAILOR: ['A suit on a mannequin, chalk lines still on it. Someone was getting married.', 'The tag says: COLLECT AFTER THE LIFT.'],
+    var t = { FLORIST: ['Every flower in the window is in bloom. They’ve been in bloom for a year. It’s starting to feel aggressive.'], TAILOR: ['A suit on a mannequin, chalk lines still on it. Someone was getting married.', 'The tag says: COLLECT AFTER THE LIFT.'],
       BOOKS: ['A sign: TAKE ONE, LEAVE ONE. Every shelf is full. Nobody’s taken one. Nobody’s left one. It’s exactly as it was.'], TOYS: ['In the window, a model of the Lift, with a tiny crowd at the bottom and a tiny crowd at the top.', 'The bottom crowd is much bigger. Somebody painted that very carefully.'],
       TRAVEL: ['UPSTREAM GETAWAYS. Posters of the newer world: perfect weather, perfect water, nobody in any of the photos.'], BAKERY: ['The smell of bread that was never real. The oven light is still on.'] };
     G.say('', t[b.sign] || ['Closed.']);
@@ -1231,7 +1249,7 @@
     caches: { '16,20': { item: 'gb', n: 1 }, '37,2': { item: 'mb', n: 3 } },
     npcs: [
       { id: 'hollis', p: { hair: 'bald', body: 'coat', glasses: 1, skin: '#6a4a34', top: '#5a5248', beard: 1, gray: 1 }, x: 17, y: 8, name: 'Hollis', look: 'echo', h: 14, hair: 6, solid: 1 },
-      { id: 'arlo', p: { hair: 'short', body: 'suit', skin: '#c89a78', top: '#3a3a44' }, x: 10, y: 16, name: 'Arlo (02:00)', look: 'echo', h: 14, hair: 1 },
+      { id: 'arlo', p: { hair: 'short', body: 'suit', skin: '#c89a78', top: '#3a3a44' }, x: 10, y: 16, name: 'Ansel (02:00)', look: 'echo', h: 14, hair: 1 },
       { id: 'ines', p: { hair: 'bun', body: 'coat', skin: '#3a2416', top: '#6a6a74' }, x: 22, y: 12, name: 'Ines', look: 'echo', h: 13, hair: 3, solid: 1 }
     ]
   };
@@ -1285,7 +1303,7 @@
   GEAR.headset = { slot: 'acc', name: 'Desk Headset', xp: .1, crit: .02, desc: 'Help desk issue. Hear the problem before it’s a fire. +10% XP.' };
   GEAR.cardigan = { slot: 'armor', name: 'Archivist’s Cardigan', def: 38, hp: 40, desc: 'Hollis’s. Elbow patches, deep pockets, a tape label still in one of them.' };
   GEAR.sigkill = { slot: 'weapon', name: 'SIGKILL', atk: 40, crit: .12, desc: 'Signal nine. The one a process can’t catch, ignore or argue with.' };
-  GEAR.tuesday = { slot: 'acc', name: 'Tuesday', hp: 80, xp: .1, crit: .03, desc: 'A day that hadn’t happened in eleven months. It feels lighter than you expected.' };
+  GEAR.tuesday = { slot: 'acc', name: 'Tuesday', hp: 80, xp: .1, crit: .03, desc: 'A day that hadn’t happened in a year. It feels lighter than you expected.' };
   GEAR_FROM.push(
     ['cardigan', function (G) { return !!G.f.rootkey; }, 'Hollis wraps his cardigan around Vee’s shoulders. “Ring 0 runs cold.”'],
     ['sigkill', function (G) { return !!G.f.zombie; }, 'Where the Zombie Process stood: a signal nobody can ignore. SIGKILL.'],
@@ -1316,7 +1334,7 @@
     f.hollis = 1;
     if (!open.length && f.dedupe) { f.rootkey = 1; G.xp(900); return G.say('Hollis', intro.concat(['Three restores. And the Deduplicator gone. You have no idea how loud that thing was.',
       'Here. The root key. It opens Ring 0, under everything, where the daemons run.', 'I found something on the 2022 tapes. The city doesn’t get reset by accident every night. Something schedules it. Go and ask it why.', 'Vee gains 900 XP.'])); }
-    if (!open.length) return G.say('Hollis', intro.concat(['Every request answered. But something is deleting copies on the lower shelves. Arlo’s shelf is next. He knows.']));
+    if (!open.length) return G.say('Hollis', intro.concat(['Every request answered. But something is deleting copies on the lower shelves. Ansel’s shelf is next. He knows.']));
     G.say('Hollis', intro.concat(['Restores done: ' + n + ' of 3. Which request?']), open.map(function (r) {
       return { label: r.who, fn: function () {
         G.say('Hollis', ['Request from ' + r.who + ': ' + r.what], null, function () {
@@ -1327,13 +1345,13 @@
   };
   TALK.arlo = function (G) {
     var f = G.f;
-    if (f.upTicket && !f.arloTold) { f.arloTold = 1; G.xp(300); return G.say('Arlo (02:00)', ['He wrote? Up there? About rain?', '...It rained. He always loved the rain. He used to stand in it on purpose, to annoy our mother.', 'Thank you. I don’t need him to know I’m here. I just needed to know he’s still him.', 'Vee gains 300 XP.']); }
-    if (f.dedupe) return G.say('Arlo (02:00)', ['Still here. Still 2 a.m. on a Sunday, as far as I’m concerned.', 'I’ve decided that’s not a bad time to be. Everyone you love is asleep and safe and nothing has gone wrong yet.']);
-    if (!f.arlo) { f.arlo = 1; return G.say('Arlo (02:00)', ['Hello. I’m Arlo. Well. I’m the 2 a.m. snapshot of Arlo, from the night before he took the Lift.',
+    if (f.upTicket && !f.arloTold) { f.arloTold = 1; G.xp(300); return G.say('Ansel (02:00)', ['He wrote? Up there? About rain?', '...It rained. He always loved the rain. He used to stand in it on purpose, to annoy our mother.', 'Thank you. I don’t need him to know I’m here. I just needed to know he’s still him.', 'Vee gains 300 XP.']); }
+    if (f.dedupe) return G.say('Ansel (02:00)', ['Still here. Still 2 a.m. on a Sunday, as far as I’m concerned.', 'I’ve decided that’s not a bad time to be. Everyone you love is asleep and safe and nothing has gone wrong yet.']);
+    if (!f.arlo) { f.arlo = 1; return G.say('Ansel (02:00)', ['Hello. I’m Ansel. Well. I’m the 2 a.m. snapshot of Ansel, from the night before he took the Lift.',
       'He’s up there. I’m down here. He doesn’t know I exist. I think about him the way you think about a brother who moved away and stopped writing.',
       'Something on the lower shelves keeps checking me against him. Same name, same face, same memories up to 2 a.m.', 'It says one copy is enough. I don’t think it means him.']); }
-    G.say('Arlo (02:00)', ['It’s close. I can hear it reading the shelf labels.', 'If it comes, will you stand with me? A backup should have at least one other copy of something.'],
-      [{ label: 'Stand with him', fn: function () { G.boss('dedupe', function () { f.dedupe = 1; G.say('Arlo (02:00)', ['It’s gone. I’m still here. Both of us are, I suppose, him up there and me down here.', 'Tell Hollis. He’ll pretend he wasn’t worried.']); }); } }, { label: 'Not yet', fn: null }]);
+    G.say('Ansel (02:00)', ['It’s close. I can hear it reading the shelf labels.', 'If it comes, will you stand with me? A backup should have at least one other copy of something.'],
+      [{ label: 'Stand with him', fn: function () { G.boss('dedupe', function () { f.dedupe = 1; G.say('Ansel (02:00)', ['It’s gone. I’m still here. Both of us are, I suppose, him up there and me down here.', 'Tell Hollis. He’ll pretend he wasn’t worried.']); }); } }, { label: 'Not yet', fn: null }]);
   };
   TALK.ines = function (G) {
     if (!G.f.ines) { G.f.ines = 1; return G.say('Ines', ['Help desk. Yes, still. The ticket system never went down. That was the one thing they built properly.',
@@ -1383,7 +1401,7 @@
       'You fix things. Start with the logs. The logs always know.']); }
     if (n < 3) return G.say('PID 1', ['Daemons checked: ' + n + ' of 3.', n === 0 ? 'The logs first. JOURNALD, top left.' : 'Keep going. The pattern will make sense when you see all of it.']);
     if (!f.zombie) return G.say('PID 1', ['Now you know. The Scheduler runs monday.sh every midnight, as root. Every district is put back the way it was on the Monday of the Lift.',
-      'That is why the flowers never wilt and the sale never starts. Why nobody here has noticed eleven months go by.', 'Before you reach the core, there is something in the well. A process whose parent took the Lift. Nobody reaped it. It will not let anything else be reaped either.',
+      'That is why the flowers never wilt and the sale never starts. Why nobody here has noticed a year go by.', 'Before you reach the core, there is something in the well. A process whose parent took the Lift. Nobody reaped it. It will not let anything else be reaped either.',
       'Go carefully. It does not know it is dead. That makes it hard to argue with.']);
     G.say('PID 1', ['The core is east. The Scheduler will not stop because you ask it. It will stop because you ask it the right question.', 'Quell left it one weakness: it runs only as long as nobody asks it what day it is.']);
   };
@@ -1415,7 +1433,7 @@
     var f = G.f;
             G.say('', ['The Scheduler’s hands stop. Its face is a crontab, and the crontab is open. One line, and a cursor blinking after it.'], [
               { label: 'crontab -r: let tomorrow come', fn: function () { f.tuesday = 1; G.xp(1000);
-                G.say('', ['Vee removes the job. The core makes a small sound, like a held breath let go.', 'Midnight comes. For the first time in eleven months, nothing runs.', 'Up in the Concourse, a florist watches her flowers begin, very slowly, to wilt, and laughs out loud.',
+                G.say('', ['Vee removes the job. The core makes a small sound, like a held breath let go.', 'Midnight comes. For the first time in a year, nothing runs.', 'Up in the Concourse, a florist watches her flowers begin, very slowly, to wilt, and laughs out loud.',
                   'It is Tuesday in Meridian.', 'Down in the Stacks, the help desk queue chimes once. Something new has come in.', 'Vee gains 1000 XP.']); } },
               { label: 'Leave it running', fn: function () { G.say('', ['Vee closes the crontab without saving. The hands begin to move again: 23:59:59.', 'There will be other nights. The question is asked now. It cannot be un-asked. Come back when you are ready.']); } }]);
   }
@@ -1513,13 +1531,13 @@
     'PUMP 2': { flag: 'p2', who: 'Pump 2 won’t start. It says it can’t write its log.', steps: [
       { t: 'Check how full the disks are, human-readable.', ex: ['df -h', 'df'] },
       { t: '/var is at 100%. How big is /var/log/pump?', ex: ['du -sh /var/log/pump', 'du -sh /var/log/pump/', 'du -h /var/log/pump', 'du -hs /var/log/pump'] },
-      { t: 'Eleven months of logs nobody read. Remove the old folder inside it, and everything in it.', ex: ['rm -r /var/log/pump/old', 'rm -rf /var/log/pump/old', 'sudo rm -r /var/log/pump/old', 'sudo rm -rf /var/log/pump/old'] }],
+      { t: 'A year of logs nobody read. Remove the old folder inside it, and everything in it.', ex: ['rm -r /var/log/pump/old', 'rm -rf /var/log/pump/old', 'sudo rm -r /var/log/pump/old', 'sudo rm -rf /var/log/pump/old'] }],
       after: ['Space frees up. Pump 2 writes one line, PUMP 2 STARTED, and gets to work.'] },
     'PUMP 3': { flag: 'p3', who: 'Pump 3 has a restart script Marisol wrote herself. It has never been allowed to run.', steps: [
       { t: 'Look at the script’s permissions: list restart.sh in long form.', ex: ['ls -l restart.sh', 'ls -la restart.sh', 'ls -al restart.sh'] },
       { t: '-rw-r--r--. No one can run it. Make it executable.', ex: ['chmod +x restart.sh', 'chmod u+x restart.sh', 'chmod 755 restart.sh', 'chmod 744 restart.sh'] },
       { t: 'Now run it.', ex: ['./restart.sh', 'bash restart.sh', 'sh restart.sh'] }],
-      after: ['restart.sh: watching pumps. If any stops, I will start it again. You can sleep now.', 'The script was written eleven months ago. It has been waiting all this time for permission.'] }
+      after: ['restart.sh: watching pumps. If any stops, I will start it again. You can sleep now.', 'The script was written a year ago. It has been waiting all this time for permission.'] }
   };
   DOORS['waterworks:pump'] = function (G, b) {
     var f = G.f, P2 = PUMPS[b.sign];
@@ -1650,7 +1668,7 @@
     JOURNAL = function (G) { var f = G.f, j = j0(G); if (G.save.seen.registry) j.push((f.nova ? '[x]' : '[ ]') + ' Give Nova a name the city can see'); return j; };
   })();
 
-  /* LOST AND FOUND: eleven months of things people left behind, and a man who sorts them anyway */
+  /* LOST AND FOUND: a year of things people left behind, and a man who sorts them anyway */
   A.commons.npcs.push({ id: 'bertrand', p: { hair: 'bald', body: 'apron', skin: '#7a4a30', top: '#5a5a62', gray: 1, glasses: 1 }, x: 8, y: 12, name: 'Bertrand', look: 'echo', h: 14, hair: 6, solid: 1 });
   var LOSTFOUND = [
     { id: 'lf1', lv: 3, name: 'Sorting', steps: [
@@ -1671,14 +1689,14 @@
   ];
   TALK.bertrand = function (G) {
     var f = G.f, done = LOSTFOUND.filter(function (t) { return f[t.id]; }).length, nxt = LOSTFOUND.filter(function (t) { return !f[t.id]; })[0];
-    if (!f.bertrand) { f.bertrand = 1; return G.say('Bertrand', ['Lost and Found. Eleven months of it. Everything people put down for a second and never came back for, because they were getting on the Lift.',
+    if (!f.bertrand) { f.bertrand = 1; return G.say('Bertrand', ['Lost and Found. A year of it. Everything people put down for a second and never came back for, because they were getting on the Lift.',
       'Nobody comes to claim anything. I sort it anyway. If you stop sorting, it stops being lost and found and starts being a pile.', 'My files are a mess, though. I was a sorter, not a typist. Would you help? I have little jobs. Easy ones first.']); }
     if (!nxt) return G.say('Bertrand', f.tuesday ? ['Somebody came in yesterday. Tuesday. Looking for an umbrella. Can you believe it? An actual claim.', 'It wasn’t theirs. I gave it to them anyway. That’s the job, now.'] : ['Everything sorted, labeled and counted. 4,118 things. I know where every one of them is.', 'That’s the closest anybody in this city gets to being in charge of something.']);
     if (G.save.lvl < nxt.lv) return G.say('Bertrand', ['The next job’s fiddly. Come back when you know a few more commands. Level ' + nxt.lv + ' or so.', 'Jobs done: ' + done + ' of 3.']);
     G.say('Bertrand', ['Next job: ' + nxt.name + '. Jobs done: ' + done + ' of 3.'], [{ label: 'Do it', fn: function () {
       G.puzzle('LOST AND FOUND', nxt.steps, function () {
         f[nxt.id] = 1; G.give(nxt.id === 'lf3' ? 'kb' : 'byte', 2); G.xp(40 + nxt.lv * 12);
-        var more = nxt.id === 'lf3' ? ['Bertrand wraps the unknown scarf around Vee’s neck. “Unclaimed for eleven months. That makes it yours. Lost and found rules.”'] : [];
+        var more = nxt.id === 'lf3' ? ['Bertrand wraps the unknown scarf around Vee’s neck. “Unclaimed for a year. That makes it yours. Lost and found rules.”'] : [];
         G.say('Bertrand', nxt.after.concat(more, ['Vee receives 2 ' + (nxt.id === 'lf3' ? 'kilobytes' : 'bytes') + ' and ' + (40 + nxt.lv * 12) + ' XP.']));
       });
     } }, { label: 'Later', fn: null }]);
@@ -1687,7 +1705,7 @@
     if (b.sign !== 'LOST AND FOUND') return;
     G.say('Lost and Found', ['Shelves of things people meant to come back for. A pram. A trombone. Three hundred umbrellas.', G.f.kite ? 'A box marked CLAIMED. Empty again, but the good kind of empty: the kite went home.' : G.f.lf1 ? 'A box marked CLAIMED. It has one kite in it.' : 'A box marked CLAIMED. It’s empty.']);
   };
-  GEAR.scarf = { slot: 'acc', name: 'Unknown Scarf', hp: 15, crit: .02, desc: 'Unclaimed for eleven months, which makes it yours. Lost and found rules. It smells faintly of someone else’s winter.' };
+  GEAR.scarf = { slot: 'acc', name: 'Unknown Scarf', hp: 15, crit: .02, desc: 'Unclaimed for a year, which makes it yours. Lost and found rules. It smells faintly of someone else’s winter.' };
   GEAR_FROM.push(['scarf', function (G) { return !!G.f.lf3; }, 'Nobody claimed the scarf. Now somebody has.']);
   (function () {
     var lio0 = TALK.lio;
@@ -1725,8 +1743,8 @@
       var f = G.f;
       if (f.rootkey && !f.catalog && G.save.lvl >= 23) return G.say('Hollis', ['The Deduplicator is gone, but it was right about one thing. We have a lot of copies. Let’s do it properly: links, not erasures.'], [{ label: 'Catalogue the tapes', fn: function () {
         G.puzzle('CATALOGUE', [
-          { t: 'Two of Arlo’s nightly files. Show what changed between arlo_0201.txt and arlo_0202.txt.', ex: ['diff arlo_0201.txt arlo_0202.txt'] },
-          { t: 'Make a symbolic link called latest that points to arlo_0202.txt, instead of another copy.', ex: ['ln -s arlo_0202.txt latest'] },
+          { t: 'Two of Ansel’s nightly files. Show what changed between ansel_0201.txt and ansel_0202.txt.', ex: ['diff ansel_0201.txt ansel_0202.txt'] },
+          { t: 'Make a symbolic link called latest that points to ansel_0202.txt, instead of another copy.', ex: ['ln -s ansel_0202.txt latest'] },
           { t: 'Remove every .tmp file under the current folder, using find to do the removing.', ex: ['find . -name "*.tmp" -exec rm {} \;', "find . -name '*.tmp' -exec rm {} \;", 'find . -name "*.tmp" -exec rm {} +', "find . -name '*.tmp' -exec rm {} +", 'find . -name "*.tmp" -delete', "find . -name '*.tmp' -delete"] },
           { t: 'Compress every .log file find can see, by piping the names to gzip.', ex: ['find . -name "*.log" | xargs gzip', "find . -name '*.log' | xargs gzip"] },
           { t: 'List the folder, and save that list to catalog.txt while still showing it on screen.', ex: ['ls | tee catalog.txt', 'ls -l | tee catalog.txt'] }], function () {
@@ -1812,7 +1830,7 @@
   DOORS['observatory:dome'] = function (G) {
     var f = G.f;
     if (f.newsky) { G.rest(); return G.say('The dome', ['Through the slit, the sky drifts. A star Vee has never seen before slides into view, taking its time.', 'Vee watches it for a while. HP restored.']); }
-    if (!f.teller) return G.say('The dome', ['A great telescope pointed at a sky that has not changed in eleven months. Somebody has left a chair under the eyepiece.']);
+    if (!f.teller) return G.say('The dome', ['A great telescope pointed at a sky that has not changed in a year. Somebody has left a chair under the eyepiece.']);
     G.say('The dome', ['The sky server console, under the telescope. render_sky.sh is waiting on Teller’s laptop.'], [{ label: 'Give Meridian a sky', fn: function () {
       G.puzzle('NEW SKY', [
         { t: 'Is the sky server up? Ping sky.local three times.', ex: ['ping -c 3 sky.local', 'ping -c3 sky.local'] },
@@ -1820,7 +1838,7 @@
         { t: 'Log in to sky.local as vee.', ex: ['ssh vee@sky.local'] },
         { t: 'Make the script executable.', ex: ['chmod +x render_sky.sh', 'chmod 755 render_sky.sh', 'chmod u+x render_sky.sh'] },
         { t: 'Run it.', ex: ['./render_sky.sh', 'bash render_sky.sh', 'sh render_sky.sh'] }], function () {
-        G.say('', ['Above the dome, the seams in the sky begin to unstitch. Then one pixel refuses. It has been white for eleven months and it does not intend to stop.'], null, function () {
+        G.say('', ['Above the dome, the seams in the sky begin to unstitch. Then one pixel refuses. It has been white for a year and it does not intend to stop.'], null, function () {
           G.boss('pixel', function () {
             G.puzzle('NEW SKY', [{ t: 'The stuck pixel is gone. Make the sky service start every boot, so this sky stays.', ex: ['systemctl enable sky', 'sudo systemctl enable sky', 'systemctl enable sky.service', 'sudo systemctl enable sky.service'] }], function () {
               f.newsky = 1; G.xp(450);
@@ -1917,10 +1935,26 @@
   GEAR_FROM.push(['remover', function (G) { return !!G.f.rootprime; }, 'Where Rootkit Prime was hiding, a tool is left behind.'], ['collar', function (G) { return !!G.f.watchdog; }, 'The Watchdog nudges its collar toward Vee with its nose.'],
     ['lastcmd', function (G) { return !!G.f.nullptr; }, 'At the bottom of the empty address: the last command anyone typed before the Lift.'], ['nullterm', function (G) { return !!G.f.nullptr; }, 'And a single zero, the end of every string.']);
   STEPS.deep = function (G, x, y) {
-    var f = G.f; if (f.rootprime || x > 12 || y > 7) return;
-    G.say('', ['The west room is too quiet. Then the quiet lists its processes, and one of them is wearing Vee’s name.'], null, function () {
-      G.boss('rootprime', function () { f.rootprime = 1; G.say('', ['Rootkit Prime unhooks from the system, one hidden process at a time, and is gone. The tunnels breathe out.']); });
-    });
+    var f = G.f; if (f.rootprime || !f.ves3 || x > 12 || y > 7) return;
+    G.scene([
+      { say: ['', ['The west room is an old server closet, older than anything else in the Deep. On the wall, a hand-painted sign: M. QUELL. DO NOT DELETE.', 'Something in the corner is wearing Vee’s name like a coat, and guarding a single locked file.']] },
+      { flash: .4 }, { boss: 'rootprime' },
+      { fn: function (G2) { G2.f.rootprime = 1; } },
+      { say: ['', ['The thing comes apart, and the file falls open. It isn’t a program. It’s a voice recording.']] },
+      { say: ['Mara Quell', ['If you’re hearing this, the upload worked and the memories didn’t. I was afraid of that.', 'My name is Mara Quell. I built Meridian. When the Board voted to leave on the Lift, I didn’t want to go, and I didn’t want the city to have nobody.', 'So I put myself into the maintenance process. The thing that fixes the fountains. That’s you.', 'Everything I remember is in this file. You can have it back. Or you can leave it here, and just be whoever you’ve become. I won’t mind either way. I promise.']] },
+      { say: ['Vee', ['…I fix fountains because you wanted to.']] },
+      { choose: ['', ['The file waits. It’s very small, for a whole life.'], [
+        { label: 'Take the memories back', then: [
+          { fn: function (G2) { G2.f.maraChoice = 'take'; } },
+          { flash: .9, wait: 800 },
+          { say: ['', ['It comes back all at once: drawing the first street on graph paper. Wren’s first words. Arguing with the Board until three in the morning. The day the Lift left, standing in the Plaza, watching it go.']] },
+          { say: ['Vee', ['…Wren. Wren was my assistant. She kept my calendar.', 'She knew. She’s known the whole time.']] }] },
+        { label: 'Leave them here', then: [
+          { fn: function (G2) { G2.f.maraChoice = 'leave'; } },
+          { say: ['Vee', ['I think she’d like who I turned out to be. I’d like to find out who that is.']] },
+          { say: ['', ['Vee closes the file. He doesn’t delete it. He just leaves it where she left it.']] }] }
+      ]] }
+    ]);
   };
   DOORS['anchor:gate'] = function (G) {
     var f = G.f;
@@ -1966,18 +2000,18 @@
     tues('kip', 'Kip', ['It’s TUESDAY. Pip says Tuesday doesn’t count. Pip is wrong.', 'The cabinets that said UPSTREAM say INSERT COIN now. I plugged them back in.']);
     tues('imani', 'Nurse Imani', ['Two new patients this morning. Woke up on their own. No commands, no nothing.', 'Turns out some processes just needed a different day.']);
     tues('wren', 'Wren', ['You did it. It’s Tuesday.', 'I’ve been awake for every Monday. I knew something was wrong. I just couldn’t tell what, because every morning I was told it was fine.', 'I think I’ll go for another walk. A different one. I’ve never been able to go a different way before.']);
-    tues('sweeper', 'The Sweeper', ['Swept the Concourse this morning. Came back after lunch and there was dust again.', 'New dust. Eleven months I’ve been sweeping the same dust. You don’t know how good it feels to be behind.']);
+    tues('sweeper', 'The Sweeper', ['Swept the Concourse this morning. Came back after lunch and there was dust again.', 'New dust. A year I’ve been sweeping the same dust. You don’t know how good it feels to be behind.']);
     tues('okoye', 'Okoye', ['The ledger has a second page now. Tuesday’s deeds.', 'Somebody fixed a stair rail. Somebody taught somebody else to read a crontab. I wrote them all down. That’s what the book is for.']);
-    tues('teodor', 'Teodor', ['I played my brother’s voicemails this morning. All forty-one.', 'Then I did something I haven’t done in eleven months. I recorded a new one. Nobody’s going to hear it. I recorded it anyway.']);
+    tues('teodor', 'Teodor', ['I played my brother’s voicemails this morning. All forty-one.', 'Then I did something I haven’t done in a year. I recorded a new one. Nobody’s going to hear it. I recorded it anyway.']);
     tues('kade', 'Kade', ['The Proving Rooms reset every night. Not any more. Somebody left a chair out of place yesterday and it’s still out of place.', 'I almost moved it back. I didn’t. Growth.']);
-    tues('ash', 'Ash', ['Sentinel logged its first new event in eleven months: a door opened that wasn’t on the schedule.', 'I nearly flagged it. Then I realized. That’s just a person, deciding to go somewhere. I’ve forgotten what normal traffic looks like.']);
+    tues('ash', 'Ash', ['Sentinel logged its first new event in a year: a door opened that wasn’t on the schedule.', 'I nearly flagged it. Then I realized. That’s just a person, deciding to go somewhere. I’ve forgotten what normal traffic looks like.']);
     tues('juno', 'Juno', ['RADIO MERIDIAN, Tuesday edition. First one ever.', 'I didn’t have anything prepared. I just read the date out loud for an hour. People called in to say it back to me.']);
     tues('marrow', 'Marrow', ['The billboards still say LEAVE. Tomorrow I’m painting over them.', 'Haven’t decided with what. Maybe nothing. Maybe just the date.']);
     tues('mirelle', 'Mirelle', ['I wrote a song yesterday. Not the fifth note, a whole new song. It has a part that doesn’t repeat.', 'It’s terrible. It’s the first terrible thing I’ve made in a year. I’m so happy.']);
     tues('keeper', 'KEEPER', ['TEMPERATURE IN COLD STORAGE HAS RISEN BY ONE DEGREE.', 'THIS WOULD ONCE HAVE BEEN AN ALARM. IT IS NOW A FORECAST.']);
     tues('pip', 'Pip', ['It’s Tuesday and I’m still the high score. That means it counts on Tuesdays too.', 'Kip says Tuesday’s a different leaderboard. Kip is making that up.']);
     tues('tallow', 'Tallow', ['My daughter’s room has dust in it now. Real dust.', 'Somewhere up there it’s Tuesday for her too.']);
-    tues('sterling', 'Sterling', ['It is Tuesday, sir. I checked twice.', 'For eleven months every day has felt like a Thursday. I have never dusted the Boardroom on a Tuesday. I intend to try it and see what happens.']);
+    tues('sterling', 'Sterling', ['It is Tuesday, sir. I checked twice.', 'For a year every day has felt like a Thursday. I have never dusted the Boardroom on a Tuesday. I intend to try it and see what happens.']);
     tues('osei', 'Osei', ['The edge moved. Out, not in. Four tiles of floor where there was blank yesterday.', 'Nobody built it. It just grew, the way a city does when it’s allowed to.']);
   })();
 
@@ -1996,7 +2030,7 @@
     ], after: ['< STATUS: RESIDENT', '> STATUS: OBSOLETE', 'One word. That was the whole difference. Vee copies the original back over it.'] },
     { at: 'line:4,9', id: 'n4', who: 'Platform staff, the Line', steps: [
       { t: 'The Reclaimer takes files nobody has touched in thirty days. Check when platform.log was last modified, in a long listing.', ex: ['ls -l platform.log'], ok: /^ls -(l|la|al|lh) platform\.log$/ },
-      { t: 'Eleven months. Update its timestamps to now, without changing a word inside it.', ex: ['touch platform.log'] }
+      { t: 'A year. Update its timestamps to now, without changing a word inside it.', ex: ['touch platform.log'] }
     ], after: ['platform.log: modified just now.', 'To the Reclaimer, the Line has been used today. That’s one less thing it can take.'] },
     { at: 'patchwork:24,6', id: 'n5', who: 'Unregistered structures, the Patchwork', steps: [
       { t: 'Make a directory called archive, to keep the notice as evidence.', ex: ['mkdir archive'] },
@@ -2069,9 +2103,9 @@
     spawn: [22, 23], logs: { '27,20': 'U2', '2,10': 'U3' },
     caches: { '19,17': { item: 'gb', n: 4 }, '43,3': { item: 'gb', n: 4 } },
     npcs: [
-      { id: 'arloup', p: { hair: 'short', body: 'suit', skin: '#c89a78', top: '#3a3a44' }, x: 8, y: 10, name: 'Arlo', look: 'echo', h: 14, hair: 1 },
+      { id: 'arloup', p: { hair: 'short', body: 'suit', skin: '#c89a78', top: '#3a3a44' }, x: 8, y: 10, name: 'Ansel', look: 'echo', h: 14, hair: 1 },
       { id: 'vale', p: { hair: 'short', body: 'suit', skin: '#e0c0a0', top: '#1c1c22', gray: 1 }, x: 15, y: 10, name: 'H. Vale', look: 'echo', h: 14, hair: 1 },
-      { id: 'sena', p: { hair: 'puffs', body: 'coat', skin: '#5a3a26', top: '#4a4a58' }, x: 27, y: 15, name: 'Sena', look: 'echo', h: 14, hair: 6 },
+      { id: 'sena', p: { hair: 'puffs', body: 'coat', skin: '#5a3a26', top: '#4a4a58' }, x: 27, y: 15, name: 'Ilse', look: 'echo', h: 14, hair: 6 },
       { id: 'clerk', p: { hair: 'bun', body: 'suit', skin: '#8a5a3a', top: '#2a2a30' }, x: 37, y: 10, name: 'Annex clerk', look: 'holo' }
     ]
   };
@@ -2115,6 +2149,16 @@
   DOORS['anchor:gate'] = function (G, b) {
     var f = G.f; if (!f.watchdog) return anchorGate(G, b);
     if (!f.ending) return G.say('Anchor gate', ['The gate stands open. The tether rises into the dark.', 'Not yet. Meridian still needs Vee down here. (Finish the story at the Terminal first.)']);
+    if (!f.climbers) {   // only so many can go up; the rest hold the city while he's gone
+      var P = (G.party() || []).filter(function (id) { return id !== 'ves'; }), names = P.map(function (id) { return COMPANIONS[id] ? COMPANIONS[id].name : id; });
+      var all = Object.keys(G.save.party.has || {}).filter(function (id) { return id !== 'ves'; }), held = all.filter(function (id) { return P.indexOf(id) < 0; });
+      return G.say('Anchor gate', ['The rungs go up a long way. The Watchdog has made it clear: three climbers at most. Whoever stays behind will be holding Meridian together without him.',
+        P.length ? 'Climbing with Vee: ' + names.join(', ') + '.' : 'Nobody is walking with Vee right now. He would climb alone.',
+        held.length ? 'Staying to hold the city: ' + held.map(function (id) { return COMPANIONS[id] ? COMPANIONS[id].name : id; }).join(', ') + '.' : '',
+        '(To change who climbs, swap your party in the menu, then come back to the gate.)'].filter(Boolean),
+        [{ label: 'These are the ones', fn: function () { f.climbers = P; f.held = held; G.say('', P.length ? [names.join(' and ') + ' tighten their straps.', held.length ? 'Down below, the others are already arguing about who gets the Bastion and who gets the Plaza.' : 'There is nobody left below to hold the city. It will have to hold itself.'] : ['Vee tightens his straps. He climbs alone.']); } },
+         { label: 'Let me think', fn: null }]);
+    }
     G.say('Anchor gate', ['The gate stands open. The Watchdog lifts its head, then puts it down again.', f.ending === 'cut' ? 'The tether still hangs from the sky, cut somewhere far above. There are rungs. Someone put rungs on it.' : 'The tether hums. Everything Meridian got back came down this cable. There are rungs on it, for whoever maintains it.',
       'The cable’s foot stands out in the north sea, past the shore. The Watchdog has stood down: the Tether will let the Packet tie up now.']);
   };
@@ -2147,35 +2191,35 @@
     if (G.count('kbpay') >= 0 && (G.save.items.kb || 0) > 0) return G.say('Weather meter', ['SUN: 4 credits per hour. RAIN: 11 credits per hour.', 'The meter takes data now. Nobody told it money stopped mattering.'], [{ label: 'Buy rain (1 kilobyte)', fn: function () { G.save.items.kb--; G.f.rainUntil = Date.now() + 120000; G.say('', ['Rain starts, all at once, the way paid weather does. It is loud on the glass and it is beautiful.', 'Bugs hate rain. For two minutes they will mostly leave Vee alone.']); } }, { label: 'Leave it', fn: null }]);
     return SPOTS.upstream_meter0(G);
   };
-  SPOTS.upstream_meter0 = function (G) { G.say('Weather meter', ['SUN: 4 credits per hour. RAIN: 11 credits per hour. SNOW: by request.', 'Somebody has paid for one hour of rain, daily, for a year. The account is Arlo’s.']); };
+  SPOTS.upstream_meter0 = function (G) { G.say('Weather meter', ['SUN: 4 credits per hour. RAIN: 11 credits per hour. SNOW: by request.', 'Somebody has paid for one hour of rain, daily, for a year. The account is Ansel’s.']); };
   SPOTS['upstream:44,14'] = function (G) { G.say('Notice', ['NOTICE OF CONTINUITY REVIEW. BY ORDER OF THE BOARD.', 'APPLIES TO: ALL UPSTREAM ACCOUNTS.', 'STATUS: UNDER REVIEW. 400 SEATS IN THE SUCCESSOR. RESULTS WILL BE POSTED.', 'It’s the same notice. They only changed the name of the city.']); };
   function vouches(f) { return (f.up1 ? 1 : 0) + (f.up2 ? 1 : 0) + (f.up3 ? 1 : 0); }
   TALK.arloup = function (G) {
     var f = G.f;
-    if (f.merged) return G.say('Arlo', ['I talk to him every night now. The 2 a.m. me. He’s doing better than I am.', 'He says it’s raining down there. For free.']);
-    if (f.up1) return G.say('Arlo', ['The key works. I sent him a message. He wrote back one word: “Finally.”', 'That’s me. That’s exactly what I’d say.']);
-    G.say('Arlo', [f.upTicket ? 'You. You’re the one who answered the ticket. I didn’t think anyone was down there.' : 'You came up the tether? Nobody comes up the tether. No one comes up at all anymore.',
+    if (f.merged) return G.say('Ansel', ['I talk to him every night now. The 2 a.m. me. He’s doing better than I am.', 'He says it’s raining down there. For free.']);
+    if (f.up1) return G.say('Ansel', ['The key works. I sent him a message. He wrote back one word: “Finally.”', 'That’s me. That’s exactly what I’d say.']);
+    G.say('Ansel', [f.upTicket ? 'You. You’re the one who answered the ticket. I didn’t think anyone was down there.' : 'You came up the tether? Nobody comes up the tether. No one comes up at all anymore.',
       'I pay for rain every day. One hour. It’s the only thing up here that sounds like home.', 'There’s a copy of me in the Stacks. A 2 a.m. snapshot. I want to talk to him, but Upstream won’t trust a connection without a key.'], null, function () {
       G.puzzle('ARLO’S KEY', [
-        { t: 'Generate a new SSH key pair for Arlo.', ex: ['ssh-keygen'], ok: /^ssh-keygen( -t (ed25519|rsa))?$/ },
+        { t: 'Generate a new SSH key pair for Ansel.', ex: ['ssh-keygen'], ok: /^ssh-keygen( -t (ed25519|rsa))?$/ },
         { t: 'Copy the public key to arlo@stacks.meridian, so it trusts him without a password.', ex: ['ssh-copy-id arlo@stacks.meridian'] }
-      ], function () { f.up1 = 1; G.xp(3000); G.say('Arlo', ['It took. It actually took.', 'I’ll vouch for you at the Annex. For whatever a vouch from me is worth. (Vouches: ' + vouches(f) + ' of 3.)', 'Vee gains 3000 XP.']); });
+      ], function () { f.up1 = 1; G.xp(3000); G.say('Ansel', ['It took. It actually took.', 'I’ll vouch for you at the Annex. For whatever a vouch from me is worth. (Vouches: ' + vouches(f) + ' of 3.)', 'Vee gains 3000 XP.']); });
     });
   };
   TALK.sena = function (G) {
     var f = G.f;
-    if (f.merged) return G.say('Sena', ['I’m going down. Not on a Lift. On the list. One list.', 'He kept the bench warm for me. Of course he did.']);
-    if (f.up2) return G.say('Sena', [f.kite ? 'His kite. He still has his kite.' : 'Tell him I keep the window open.', 'Go on. The Annex. Before they post the results.']);
-    G.say('Sena', ['Are you from Meridian? You are. You smell like the Commons. Like bread that isn’t real.', 'I had a son. I have a son. Lio. A lady with a long coat gave me her seat and I said I’d send for him.',
+    if (f.merged) return G.say('Ilse', ['I’m going down. Not on a Lift. On the list. One list.', 'She’ll have kept the bench warm. Of course she will.']);
+    if (f.up2) return G.say('Ilse', [f.kite ? 'Her kite. She still has her kite.' : 'Tell her I keep the window open.', 'Go on. The Annex. Before they post the results.']);
+    G.say('Ilse', ['Are you from Meridian? You are. You smell like the Commons. Like bread that isn’t real.', 'I had a daughter. I have a daughter. Lio. A lady with a long coat gave me her seat and I said I’d send for her.',
       'Then the price of a second seat went up. Then they stopped selling them. Now there’s a notice about us, too. I want to know what it says about me.'], null, function () {
-      G.puzzle('SENA’S ENTRY', [
-        { t: 'The review results are in accounts.list. Find the line for sena.', ex: ['grep sena accounts.list'], ok: /^grep (-i )?['"]?sena['"]? accounts\.list$/ },
+      G.puzzle('ILSE’S ENTRY', [
+        { t: 'The review results are in accounts.list. Find the line for ilse.', ex: ['grep ilse accounts.list'], ok: /^grep (-i )?['"]?ilse['"]? accounts\.list$/ },
         { t: 'Now count how many accounts are marked OBSOLETE.', ex: ['grep -c OBSOLETE accounts.list'], ok: /^grep -c ['"]?OBSOLETE['"]? accounts\.list$/ }
       ], function () {
         f.up2 = 1; G.xp(3000);
-        G.say('Sena', ['sena  STATUS: OBSOLETE (pending successor)', '39,600. Out of forty thousand.', 'So that’s it. We left him behind for this, and this is leaving us behind.',
+        G.say('Ilse', ['ilse  STATUS: OBSOLETE (pending successor)', '39,600. Out of forty thousand.', 'So that’s it. We left her behind for this, and this is leaving us behind.',
           f.kite ? 'Vee tells her about the kite. The blue one, made from her shirt. Lio flies it from the bench. She has to sit down.' : 'Vee tells her Lio is still on the bench. Still on the good side. She has to sit down.',
-          'Go to the Annex. Tell them Sena vouches for you. (Vouches: ' + vouches(f) + ' of 3.) Vee gains 3000 XP.']);
+          'Go to the Annex. Tell them Ilse vouches for you. (Vouches: ' + vouches(f) + ' of 3.) Vee gains 3000 XP.']);
       });
     });
   };
@@ -2318,11 +2362,12 @@
   GEAR_FROM.push(['vmx', function (G) { return !!G.f.hypervisor; }, 'The Hypervisor’s privileges come loose and settle on Vee.'], ['heatsink', function (G) { return !!G.f.fan3; }, 'Fan 3 presses something small and round into Vee’s hand.'],
     ['uid0', function (G) { return !!G.f.lastweek; }, 'The Operator’s prompt blinks once, then gives the city seven days.']);
 
-  // the way down: a hatch in Ring 0 that only opens once there is one list and a host notice to read
+  // the way down: a hatch in Ring 0 that only opens once there is one list and a host notice to read (opening it is a chapter mission)
   (function () { var r = A.ring0.map[5].split(''); r[9] = 's'; A.ring0.map[5] = r.join(''); })();
   SPOTS['ring0:9,5'] = function (G) {
     var f = G.f;
     if (!f.merged) return G.say('Maintenance hatch', ['A hatch in the floor of Ring 0, stencilled RING −1. HYPERVISOR. NO GUEST ACCESS.', 'It doesn’t open. Ring 0 is the lowest floor anyone here has needed. For now.']);
+    f.r0hatch = 1;
     G.say('Maintenance hatch', ['RING −1. The hatch is open now. Every process in both cities got the same message last night: a wipe is scheduled, and it’s been moved forward.', 'Whatever is under Ring 0 is under both cities at once.', 'Below the hatch the shaft is full of seawater. Far out past the south-east shore, something the size of an island has surfaced: Firmware. The Packet can reach it now.']);
   };
   SPOTS['firmware:7,4'] = function (G) { G.rest(); G.say('Boot sector', ['The first 512 bytes the machine ever reads. It’s quiet here. Vee rests.', 'HP restored. He will restart here if his process dies.']); };
@@ -2519,10 +2564,10 @@
   // after enough fights together, each companion opens up (at 8 and 20 shared wins)
   var BOND = {
     kes: [['Kes falls into step beside Vee. She’s quieter than usual.', 'Kes: My mum had a seat on the Lift. The morning she went, I ran her a message from my dad. Commons to the Terminal, four seconds. My record.', 'Kes: She read it on the platform and got on anyway.', 'Kes: …I don’t know why I told you that. Keep up.'],
-          ['Kes: A message came down from Upstream today. It took eleven months.', 'Kes: “Run safe.” That’s all. Two words. From her.', 'Kes: I read it about forty times. Then I ran the Halflight route, and every window you’d lit had somebody in it. I don’t know what to do with how that felt.']],
+          ['Kes: A message came down from Upstream today. It took a year.', 'Kes: “Run safe.” That’s all. Two words. From her.', 'Kes: I read it about forty times. Then I ran the Halflight route, and every window you’d lit had somebody in it. I don’t know what to do with how that felt.']],
     odessa: [['Dr. Odessa: I had a seat on the Lift. Did you know? Doctors were “essential.”', 'Dr. Odessa: I tore the ticket up in front of the man who gave it to me. Best day of my career.', 'Dr. Odessa: Some days I think it was the worst one. Don’t repeat either of those.'],
              ['Dr. Odessa: There’s a list in my coat pocket. Forty-one names. Patients I lost.', 'Dr. Odessa: I read it before I sleep. It stops me getting careless.', 'Dr. Odessa: It also stops me sleeping. I know. I’m a doctor. I know.']],
-    piper: [['Piper switches the mic off, for once.', 'Piper: Off the record? Eleven months, not one caller. I talked to nobody, every night.', 'Piper: Then you turned up, and last night a kid called Lio rang in and asked for a song about kites. I had to put a record on so she wouldn’t hear me cry.'],
+    piper: [['Piper switches the mic off, for once.', 'Piper: Off the record? A year, not one caller. I talked to nobody, every night.', 'Piper: Then you turned up, and last night a kid called Lio rang in and asked for a song about kites. I had to put a record on so she wouldn’t hear me cry.'],
             ['Piper: Twelve people listened last night. Twelve.', 'Piper: My dad used to say radio was for people on their own in the kitchen. I’ve been the one on my own in the kitchen for a year.', 'Piper: …Right. We’re live in five.']],
     moth: [['Moth: …can I show you something.', 'She holds out LARK-1. Somebody has painted a tiny Vee on his head, very carefully.', 'Moth: …so he’d be brave. My sister built him. His left arm doesn’t work any more, and his voice comes and goes. I keep fixing him. He keeps going.'],
            ['Moth: People used to finish my sentences for me. Usually wrong.', 'Moth: So I stopped starting them.', 'Moth: You don’t do that. You wait. I’ve been saving some up. …Not today. One day.']],
@@ -2591,17 +2636,18 @@
     f.ves1 = 1;
     G.scene([
       { music: 'void' },
-      { actor: 'ves', hero: 'ves', name: 'Void', at: [6, 0], dir: 'left' },
-      { say: ['', ['Someone is walking up the middle of the street. Same height as Vee. Same locs. Same headphones, but white.', 'Same face, without the habit of smiling.']] },
+      { actor: 'ves', hero: 'ves', name: '???', at: [6, 0], dir: 'left' },
+      { say: ['', ['Someone is walking up the middle of the street toward Vee. Same height. Same locs. Same headphones, but white.', 'He stops at a house with its door open and puts his hand on the frame. The house goes grey, then dark.']] },
       { walk: 'ves', toVee: 1, face: 'vee' }, { face: 'ves' },
-      { say: ['Void', ['Process 1205. I’m 1205-b. The Board calls me Void.', 'Corvin made me out of your last backup, minus the bit of you that hoards. I free up space.']] },
-      { say: ['Void', ['Nobody’s walked this street in two years. I was handing it back to the host so something else could use it.', 'Then you show up and start fixing the gutters.']] },
-      { say: ['Vee', ['Somebody might walk it.']] },
-      { say: ['Void', ['Maybe. Something else definitely would, if you let it go.', 'You keep counting what you save. Nobody counts what never got made because there wasn’t room.']] },
+      { say: ['???', ['Nobody’s lived there in two years. I checked.', 'Hi, Vee. You look younger than I remember. That’s not a joke. You’ll get it later.']] },
+      { say: ['Vee', ['Who are you?']] },
+      { say: ['Void', ['The Board calls me Void. You can call me that too, it’s easier than the real answer.', 'I switch off what nobody’s using. Gently. So that when the end comes, there’s less of it to hurt.']] },
+      { say: ['Vee', ['What end?']] },
+      { say: ['Void', ['…Right. You don’t know yet. I forgot what that was like.', 'Go on, then. You’re going to try to stop me. You always do.']] },
       { flash: .4 }, { boss: 'ves1' },
-      { say: ['Void', ['…You’re slower than me. You still won. Annoying.', 'Fine. Keep the street. But walk down it sometimes, or what was the point.']] },
+      { say: ['Void', ['Still faster than I expected. Fine. Keep the street.', 'But ask yourself who it’s for, if nobody walks down it.']] },
       { leave: 'ves' },
-      { say: ['', ['Behind where Void stood, a patch of the Patchwork that had gone grey starts, slowly, to fill back in.']] }
+      { say: ['', ['Behind where Void stood, the grey house slowly fills back in. Vee’s hands are shaking, and he isn’t sure why.']] }
     ]);
   };
   // 3. the second: in the Stacks, Void is reclaiming books
@@ -2615,14 +2661,25 @@
       { actor: 'ves', hero: 'ves', name: 'Void', at: [4, -1], dir: 'up' },
       { say: ['', ['Between two shelves, Void is sitting on the floor, reading. He finishes a page, closes the book, and runs a finger down its spine. The book goes blank.']] },
       { wait: 500 }, { face: 'vee', who: 'ves' },
-      { say: ['Void', ['I read every one before I free it. Somebody should read it one last time.', 'Four thousand shelves, Vee. The Stacks use more memory than the whole Halflight hospital gets. They ration patients so books nobody opens can sit in the dark.', 'Go on. Show me the book that’s worth a hospital bed.']] },
-      { walk: 'ves', toVee: 1, face: 'vee' },
-      { say: ['Vee', ['This one. A book nobody opened in a year is a book somebody was saving for a better day.']] },
-      { say: ['Void', ['That isn’t a rule.']] },
-      { say: ['Vee', ['No. That’s the exception.']] },
-      { flash: .4 }, { boss: 'ves2' },
-      { say: ['Void', ['You fight for the books like they can feel it.', 'They can’t. I asked. None of them said anything.', '…Doesn’t mean you’re wrong, I suppose.']] },
-      { leave: 'ves' }
+      { say: ['Void', ['I read every one before I let it go. Somebody should read it one last time.', 'The Stacks take more memory than the hospital in Halflight. Odessa turns patients away so books nobody opens can sit here in the dark.']] },
+      { say: ['Vee', ['Then take something else. Not the books.']] },
+      { say: ['Void', ['Okay. Here’s a deal.', 'The Patchwork has three hundred empty houses. Nobody’s coming back to them, Vee. I’ve checked every one.', 'Give me the houses, and I’ll leave every book on these shelves alone. Say no, and I keep doing it my way, and you keep chasing me.']] },
+      { choose: ['Void', ['Your call. You were always better at the hard ones than I was.'], [
+        { label: 'Take the houses', then: [
+          { fn: function (G2) { G2.f.housesChoice = 'give'; } },
+          { say: ['Vee', ['…Take the houses. Leave the books.']] },
+          { say: ['Void', ['Thank you. I mean that.', 'I’ll do it properly. I’ll walk through each one before it goes. Somebody should.']] },
+          { leave: 'ves' },
+          { say: ['', ['Across the river, three hundred windows in the Patchwork go dark, one after another, slowly, like someone walking from room to room.']] }] },
+        { label: 'Not one more', then: [
+          { fn: function (G2) { G2.f.housesChoice = 'fight'; } },
+          { say: ['Vee', ['No. Not the houses, not the books. Somebody might come back.']] },
+          { say: ['Void', ['Nobody’s coming back. But okay. I remember being like this.']] },
+          { walk: 'ves', toVee: 1, face: 'vee' },
+          { flash: .4 }, { boss: 'ves2' },
+          { say: ['Void', ['You fight for them like they can feel it.', 'They can’t. But I suppose you can.']] },
+          { leave: 'ves' }] }
+      ]] }
     ]);
   };
   // 4. the third: in the Deep, Void asks the question
@@ -2634,16 +2691,15 @@
       return G.scene([
       { music: 'void' },
         { actor: 'ves', hero: 'ves', name: 'Void', at: [0, -5], dir: 'down' },
-        { say: ['', ['A lamp comes down the dark toward Vee. Void is carrying it. Void has never carried a lamp before.']] },
+        { say: ['', ['A lamp comes down the dark toward Vee. Void is carrying it.']] },
         { walk: 'ves', toVee: 1, face: 'vee' }, { face: 'ves' },
-        { say: ['Void', ['I read your logs. All of them. The bench, the kite, the nurse with three patients.', 'You fix everything. You never let anything finish. On a server we call that a leak.', 'Corvin saved forty thousand and binned the rest. You want to save everyone. You’re both hoarders. His house is just smaller.']] },
-        { say: ['Vee', ['And you?']] },
-        { say: ['Void', ['I think things should be allowed to end. Come on. Hit me and tell me I’m wrong.']] },
-        { flash: .4 }, { boss: 'ves3' },
-        { say: ['Void', ['You didn’t say I was wrong. You just won.', 'That’s not an argument.']] },
-        { say: ['Vee', ['I know. I don’t have one. I just like it here.']] },
-        { say: ['Void', ['…Yeah. Okay. That I believe.']] },
-        { say: ['Void', ['…Don’t follow me.']] },
+        { say: ['Void', ['I owe you the real answer. You’re not going to like it.', 'This has all happened before. The city, the Lift, you waking up on that bench. All of it.']] },
+        { say: ['Vee', ['…What?']] },
+        { say: ['Void', ['The machine Meridian runs on is old. Two years ago it died. Just stopped, in the middle of a Tuesday.', 'The Board restored everything from an old backup, and here we all are again. Nobody remembers. Nobody was meant to.']] },
+        { say: ['Void', ['Except me. When it died, I was in the middle of a fight. Your fight. I was trying to save everyone, the way you are now.', 'The Board pulled what was left of me out of the crash log. I’m you, Vee. The you from last time.']] },
+        { say: ['Vee', ['Then you know what happens.']] },
+        { say: ['Void', ['I know what happened when nobody was ready. People found out the city was ending while it ended. Half of them were mid-sentence.', 'That’s why I do this. If it has to end, I want it to end quietly. One empty house at a time.']] },
+        { say: ['Void', ['Something down here is using your name. Our name. It was here before both of us. Go and see it.', 'Don’t follow me after. I mean it this time.']] },
         { leave: 'ves' }
       ]);
     }
@@ -2660,6 +2716,9 @@
       { walk: 'corvin', toVee: 1, face: 'vee' }, { face: 'corvin' },
       { say: ['Corvin Vane', ['Three vouches. I didn’t think anyone up here would put their name next to yours.', 'You want to know what’s through that door. Fine. Upstream is being shut down too. It’s too big for the machine.', 'We’re moving on to something smaller. The Successor. Four hundred seats.']] },
       { say: ['Vee', ['Forty thousand came up from Meridian. Four hundred go on. Who wrote that list?']] },
+      f.listChoice === 'read' ? { say: ['Corvin Vane', ['You read them, didn’t you. The names on the Reclaimer’s list. All night, out loud.', 'Somebody sent me the recording. I listened to all nine hours of it.']] }
+        : f.listChoice === 'burn' ? { say: ['Corvin Vane', ['You burned my list. Do you know how long that took to write? I still know most of it by heart.']] } : { wait: 1 },
+      { fn: function (G2, next) { var P = (G2.party() || []).filter(function (id) { return id !== 'ves'; }); var who = P[0]; if (!who) return; var L = { kes: 'You told me there’d be a seat for my sister. There wasn’t, was there.', odessa: 'I treated people you put on that list. I treated the ones you left off, too.', piper: 'I read your memos on air, Corvin. Every one. People wrote in.', moth: '…you never looked at us.', rook: 'I stood outside your door for twelve years. You never once asked my name.', sable: 'I wrote down everyone you crossed out. All of them.', juni: 'Do you even know what we’re called? Any of us?' }[who]; if (L) { G2.say(COMPANIONS[who].name, [L], null, next); return 'async'; } } },
       { say: ['Corvin Vane', ['I did. I wrote both of them.', 'And yes, I’m on the second one. Whoever writes the list always gets a seat. Of everything about this job, that’s the part I’ve never been able to stomach.']] },
       { choose: ['Corvin Vane', ['You are not tidy, 1205.'], [{ label: 'Then stop me', then: [] }, { label: 'Not yet', stop: 1 }]] },
       { flash: .7 }, { remove: 'corvin' }, { actor: 'corvin2', hero: 'corvin_suit', name: 'Corvin Vane', at: [0, -1], dir: 'down' }, { shake: .8 },
@@ -2675,25 +2734,42 @@
   // 6. the last duel: in Ring −1, Void finds the wipe schedule
   var fwDaemon0 = DOORS['firmware:daemon'];
   STEPS.firmware = function (G, x, y) {
-    var f = G.f; if (!f.ves3 || f.vesFree || y < 12) return;
+    var f = G.f; if (!f.ves3 || f.voidChoice || y < 12) return;
     if (f.ves4) return;
     f.ves4 = 1;
+    var gave = f.housesChoice === 'give';
     G.scene([
       { music: 'void' },
       { actor: 'ves', hero: 'ves', name: 'Void', at: [3, 0], dir: 'left' },
-      { say: ['Void', ['You’re here. Of course you’re here.', 'Corvin sent me to make sure the wipe goes off on time. I said yes. I meant it.', 'So fight me. Let’s get it over with.']] },
-      { say: ['Vee', ['I don’t love endings.']] },
-      { say: ['Void', ['Give it time.']] },
+      { say: ['Void', ['You’re here. Of course you’re here.', 'Corvin sent me to make sure the wipe goes off on time. I said yes. A clean wipe is quieter than what happened last time.']] },
+      gave ? { say: ['Void', ['I walked through every one of those houses, by the way. Like I said I would. There was a kitchen with a radio still on.']] } : { say: ['Void', ['You never gave me the houses. I’ve been thinking about why.']] },
+      { say: ['Vee', ['Last time, the end came and nobody was ready. So you want it to come and nobody to notice.', 'That isn’t gentle. That’s just lonely.']] },
+      { say: ['Void', ['…Then show me another way.']] },
       { flash: .5 }, { boss: 'ves4' },
-      { say: ['Void', ['…I looked at the schedule while you were catching your breath.', 'wipe --all. All volumes. Both cities. Every process.', 'Every process. 1205-b is a process.']] },
+      { say: ['Void', ['…I looked at the schedule while you got your breath back.', 'wipe --all. Both cities. Every process. It doesn’t look at anything first. Nobody even gets to say goodbye.', 'That’s not quiet. That’s just last time, faster.']] },
       { shake: .5 },
-      { say: ['Void', ['He was going to wipe me too. Honestly, I don’t mind that part.', 'What I mind is wipe --all doesn’t look at anything first. Two million people, gone in one keystroke. Nobody even gets to say bye.']] },
-      { say: ['Vee', ['Then help me stop it.']] },
-      { say: ['Void', ['I’ll help you stop this. The wipe. Not the end. The end’s coming either way, and I’ll still think it should.']] },
-      { walk: 'ves', toVee: 1, face: 'vee' },
-      { say: ['Void', ['You lead with your left foot. I got that from your backup. I always thought it was a bug.', 'I’ll walk with you till it’s over. Then I do my job. Properly this time.']] },
-      { fn: function (G2) { G2.f.vesFree = 1; G2.recruit('ves'); } },
-      { say: ['', ['Void falls into step beside Vee. Left foot, right foot.']] }
+      { say: ['Void', ['I can’t stop it on my own. And I can’t go back to being the thing that helps it.', 'So you decide what happens to me. You’re the one still running.']] },
+      { choose: ['Void', ['Whatever you pick, I won’t fight it.'], [
+        { label: 'Walk with me', then: [
+          { fn: function (G2) { G2.f.voidChoice = 'release'; G2.f.vesFree = 1; G2.recruit('ves'); } },
+          { say: ['Vee', ['Come with me. Help me stop the wipe. Then help me do the ending properly.']] },
+          { say: ['Void', ['You lead with your left foot. I always thought it was a bug.', 'Okay. Left foot, right foot.']] },
+          { say: ['', ['Void falls into step beside Vee.']] }] },
+        { label: 'Come back to me', then: [
+          { fn: function (G2) { G2.f.voidChoice = 'merge'; } },
+          { say: ['Vee', ['You’re me. Come back. I’ll carry what you saw, so you don’t have to carry it on your own.']] },
+          { say: ['Void', ['…It’s heavy, Vee.']] },
+          { say: ['Vee', ['I know.']] },
+          { flash: 1, wait: 900 },
+          { remove: 'ves' },
+          { say: ['', ['There is one Vee on the platform now. He remembers a Tuesday when the city stopped in the middle of a sentence.', 'He doesn’t look away from it.']] }] },
+        { label: 'Let you go', then: [
+          { fn: function (G2) { G2.f.voidChoice = 'delete'; } },
+          { say: ['Vee', ['You’ve done enough, Void. You can stop now.']] },
+          { say: ['Void', ['…Yeah. I’d like that.', 'Do it better than I did.']] },
+          { flash: .6 }, { remove: 'ves' },
+          { say: ['', ['Where Void stood there’s nothing at all. Not even grey.']] }] }
+      ]] }
     ]);
   };
   // 7. a coda for the Console: Corvin's account, closed
@@ -2736,9 +2812,9 @@
     ['pell', 'halflight', 9, 9, 'Auditor Pell', 'Continuity Auditor', 7, 700, [15, 20], 420, 'marks Vee down as an unnecessary expense',
       ['Process 1205. Auditor Pell, Continuity Crew. Please hold still. I’m counting you.', 'Upstream gave me a second core and a perfect memory. I can recall every credit this city ever cost. I can’t recall a single thing it was for.', 'Halflight: four hundred towers at eleven credits a day. You: one line item. Let’s reconcile.'],
       ['…The towers are worth more than eleven credits. I can see it. I can’t prove it.', 'That frightens me more than you did. I’m going to re-run the audit. By hand. The old way.']],
-    ['dray', 'waterworks', 11, 5, 'Marshal Dray', 'Continuity Enforcement', 12, 1000, [21, 29], 650, 'closes a valve on Vee',
-      ['Halt. Marshal Dray, Continuity Crew. This station is under the Oath.', 'What runs, stays. What waits, is reclaimed. Your districts have been waiting for a year.', 'The day I took the Lift, I closed the valve on my own street. I can close yours.'],
-      ['Stand down. …I stand down.', 'I’m opening the valves. Don’t tell Vane I did it myself.', 'And if you’re ever on Larch Street, tell the woman in number nine the water’s back. Don’t tell her who sent it. She’ll know.']],
+    ['dray', 'cold', 21, 13, 'Marshal Dray', 'Continuity Enforcement', 12, 1000, [21, 29], 650, 'closes a valve on Vee',
+      ['Halt. Marshal Dray, Continuity Crew. Cold Storage is under the Oath.', 'What runs, stays. What waits, is reclaimed. Your districts have been waiting for a year.', 'The day I took the Lift, I closed the valve on my own street. I can close yours.'],
+      ['Stand down. …I stand down.', 'I’m unsealing the vaults. Don’t tell Vane I did it myself.', 'And if you’re ever on Larch Street, tell the woman in number nine her vault’s open. Don’t tell her who sent it. She’ll know.']],
     ['null', 'registry', 10, 14, 'Sister Null', 'Keeper of the Unlisted', 16, 1500, [26, 36], 1000, 'erases a line of Vee’s name',
       ['Shh. Sister Null, Continuity Crew. I keep the list of names that no longer need keeping.', 'Upstream took my name when it gave me this armor. A knight should be a function, it said, not a person. It was so quiet afterward.', 'Yours is read aloud too often, 1205. It makes the registry heavy.'],
       ['…You read every name back. Out loud. Even the ones I erased.', 'Would you read one more? It was Nadia.', '…Thank you. Nobody has said it since the Lift.']],
@@ -2790,13 +2866,13 @@
     var f = G.f, j = journal1(G);
     if (G.save.seen.stacks) {
       j.push('The Stacks: ' + RESTORES.filter(function (r) { return f[r.id]; }).length + ' of 3 restores');
-      j.push((f.dedupe ? '[x]' : '[ ]') + ' Stand with Arlo');
+      j.push((f.dedupe ? '[x]' : '[ ]') + ' Stand with Ansel');
       if (f.ines) j.push('Help desk: ' + ((G.save.desk && G.save.desk.done) || 0) + ' tickets closed');
     }
     if (G.save.seen.ring0) {
       j.push('Ring 0 daemons: ' + ((f.d1 ? 1 : 0) + (f.d2 ? 1 : 0) + (f.d3 ? 1 : 0)) + ' of 3');
       j.push((f.zombie ? '[x]' : '[ ]') + ' The Zombie Process'); j.push((f.tuesday ? '[x]' : '[ ]') + ' Tuesday');
-      if (f.tuesday) j.push((f.upTicket ? '[x]' : '[ ]') + ' Ticket #1, from Upstream' + (f.upTicket && !f.arloTold ? ' (tell Arlo)' : ''));
+      if (f.tuesday) j.push((f.upTicket ? '[x]' : '[ ]') + ' Ticket #1, from Upstream' + (f.upTicket && !f.arloTold ? ' (tell Ansel)' : ''));
     }
     var tc = ['T1', 'T2', 'T3', 'T4'].filter(function (k) { return f[k]; }).length; if (tc) j.push('Board papers: ' + tc + ' of 4');
     return j;

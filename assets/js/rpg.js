@@ -139,10 +139,15 @@
     if (!save.opened) save.opened = {};
     if (!save.keys) save.keys = {};
     if (!save.seen) save.seen = {};
-    if (WD.sprawlT && !save.sprawlV) {   // the Sprawl grew; anyone standing on it, or resting there, moves out with it
-      if (save.area === 'sprawl') { var sp0 = WD.sprawlT(save.x, save.y); save.x = sp0[0]; save.y = sp0[1]; }
-      if (save.rest && save.rest[0] === 'sprawl') { var sp1 = WD.sprawlT(save.rest[1], save.rest[2]); save.rest[1] = sp1[0]; save.rest[2] = sp1[1]; }
-      save.sprawlV = 2;
+    if (WD.sprawlT && save.sprawlV !== 3) {   // the Sprawl grew (twice now); anyone standing on it, or resting there, moves out with it
+      var unV2 = function (x, y) { return save.sprawlV === 2 ? [60 + (x - 90) / 1.5, 46 + (y - 65) / 1.42] : [x, y]; };
+      if (save.area === 'sprawl') { var u0 = unV2(save.x, save.y), sp0 = WD.sprawlT(u0[0], u0[1]); save.x = sp0[0]; save.y = sp0[1]; }
+      if (save.rest && save.rest[0] === 'sprawl') { var u1 = unV2(save.rest[1], save.rest[2]), sp1 = WD.sprawlT(u1[0], u1[1]); save.rest[1] = sp1[0]; save.rest[2] = sp1[1]; }
+      if (save.area === 'sprawl') {   // and if that lands him in the sea or on a ridge, he steps to the nearest open ground
+        var SM = WD.areas.sprawl.map, okT = function (x, y) { var c = (SM[y] || '').charAt(x); return c && '~MrTX'.indexOf(c) < 0 && c !== 'E'; };
+        if (!okT(save.x, save.y)) for (var rr = 1; rr < 30; rr++) { var hit = null; for (var dy = -rr; dy <= rr && !hit; dy++) for (var dx = -rr; dx <= rr; dx++) if (okT(save.x + dx, save.y + dy)) { hit = [save.x + dx, save.y + dy]; break; } if (hit) { save.x = hit[0]; save.y = hit[1]; break; } }
+      }
+      save.sprawlV = 3;
     }
     if (!save.area || !WD.areas[save.area]) { save.area = 'plaza'; save.x = WD.areas.plaza.spawn[0]; save.y = WD.areas.plaza.spawn[1]; }
     if (!save.rest) save.rest = ['plaza', 6, 7];
@@ -164,7 +169,19 @@
       return true;
     }
     // the whole city in 16-bit: each painted map layer gets the scenery pass once, the first time it's drawn
+    function drawLazy(which, x, y) {   // the Sprawl: squares painted on demand (both layers at once), with the 16-bit pass per square
+      var P0 = PAINTED, st = P0.store = P0.store || { m: {}, order: [] }, CS = P0.CS, M = P0.M, budget = 6, hd = hdOn() && SP.hdScene;
+      var c0 = Math.max(0, Math.floor(-x / CS)), c1 = Math.min(Math.ceil(P0.W * TS / CS) - 1, Math.floor((-x + W) / CS)), r0 = Math.max(0, Math.floor(-y / CS)), r1 = Math.min(Math.ceil((P0.H * TS + P0.pad) / CS) - 1, Math.floor((-y + H) / CS));
+      for (var r = r0; r <= r1; r++) for (var c = c0; c <= c1; c++) {
+        var k = c + ',' + r, ch = st.m[k];
+        if (!ch && budget-- > 0) { ch = st.m[k] = P0.chunk(c, r); st.order.push(k); if (st.order.length > 24) { var old = st.order.shift(); delete st.m[old]; } }
+        if (!ch) continue;
+        var img = ch[which], sc = 1; if (hd) { var hk = which + 'HD'; if (!ch[hk]) ch[hk] = SP.hdScene(img); img = ch[hk]; sc = 2; }
+        cx.drawImage(img, M * sc, M * sc, CS * sc, CS * sc, x + c * CS, y + r * CS, CS, CS);
+      }
+    }
     function drawLayer(which, x, y) {
+      if (PAINTED.lazy) return drawLazy(which, x, y);
       var img = PAINTED[which];
       if (hdOn() && SP.hdScene && img.width * img.height > 1200000) return drawChunked(which, img, x, y);   // big maps (the Sprawl) get the 16-bit pass a piece at a time, only where Vee can see
       if (hdOn() && SP.hdScene) { var k = which + 'HD'; if (!PAINTED[k]) PAINTED[k] = SP.hdScene(img); img = PAINTED[k]; }
@@ -216,11 +233,13 @@
     var me = { x: save.x, y: save.y, dir: 'down', px: save.x * TS, py: save.y * TS, moving: false, step: 0, steps: 0, safe: 4 };
     var cam = { x: 0, y: 0 };
     function load(id, x, y) {
+      if (F.climbers && !F.wrenTold && ['tether', 'upstream', 'successor'].indexOf(id) >= 0) save.party.active = F.climbers.filter(function (k) { return save.party.has[k]; }).slice(0, 3);   // up the tether, only the climbers
       trail = [];
       setTimeout(lifeLoad, 0);
       AREA = WD.areas[id]; AREA.id = id; MAP = stamp(AREA); paintCurrent();
       save.area = id; save.x = me.x = x; save.y = me.y = y; me.px = x * TS; me.py = y * TS; me.moving = false; me.safe = 4;
       save.seen[id] = 1; music(); me.boat = id === 'sprawl' && !!save.boat && '~r'.indexOf(tile(x, y)) >= 0 ? 1 : 0; if (!me.boat) save.boat = 0; zoneAt(); store(); placeCam();
+      if (WD.onLoad && G) WD.onLoad(G);   // the book: a page that waits for Vee to walk into a district starts as he arrives
     }
     // out on the Sprawl, bugs are as strong as the nearest district's
     var lastSite = null;
@@ -304,6 +323,7 @@
       leave: function (id) { if (!save.party) return; if (save.party.has) delete save.party.has[id]; save.party.active = (save.party.active || []).filter(function (q) { return q !== id; }); store(); },
       goto: function (a, x, y) { travel([a, x, y]); },
       chapter: function (num, title, q, cb) { chapterCard(num, title, q, cb); }, theEnd: function (lines) { theEnd(lines); },
+      areaMusic: function () { music(); }, root: function () { return root; },
       say: function (who, lines, choices, done) { say(who, lines, choices, done); },
       boss: function (id, onWin) { FX.shake = .5; held = null; startBattle({ boss: id, onWin: onWin }); },
       puzzle: function (title, steps, done) { openPuzzle(title, steps, done); },
@@ -626,7 +646,8 @@
           ['Company', 'Recruit 4 companions', Object.keys(save.party.has).length >= 4], ['Full house', 'Recruit all 8 companions', Object.keys(save.party.has).length >= 8], ['Fork in the road', 'Bring Void home', !!F.vesFree]
         ], got = R.filter(function (r) { return r[2]; }).length;
         h = '<h4>Records · ' + got + ' of ' + R.length + '</h4>' + R.map(function (r) { return '<p' + (r[2] ? '' : ' class="mn-dim"') + '>' + (r[2] ? '[x] ' : '[ ] ') + '<b>' + r[0] + '</b><br><small>' + r[1] + '</small></p>'; }).join('');
-        if (F.ending) { btn('<span>Replay the ending</span><em class="mn-dim">' + (F.ending === 'cut' ? 'The cut tether' : 'The reversed tether') + '</em>', function () { closeMenu(); say('', WD.endings[F.ending], null, function () { say('', WD.endings.after); }); }); h += '<!--btns-->'; }
+        if (WD.endingsSeen) { var ES = WD.endingsSeen(); h += '<h4>Endings · ' + ES.length + ' of 20</h4>' + (ES.length ? '' : '<p class="mn-dim">None yet. Every ending you reach is kept here, across runs.</p>'); ES.forEach(function (n) { btn('<span>Ending ' + n + '</span><em class="mn-dim">' + (WD.endingTitle ? WD.endingTitle(n) : '') + '</em>', function () { closeMenu(); WD.readEnding(G, n); }); }); if (ES.length) h += '<!--btns-->'; }
+        else if (F.ending) { btn('<span>Replay the ending</span><em class="mn-dim">' + (F.ending === 'cut' ? 'The cut tether' : 'The reversed tether') + '</em>', function () { closeMenu(); say('', WD.endings[F.ending], null, function () { say('', WD.endings.after); }); }); h += '<!--btns-->'; }
       } else if (v === 'bestiary') {
         var bst = save.best || {}, bd = save.bossDown || {}, kinds2 = Object.keys(FOES), seenN = kinds2.filter(function (k) { return bst[k]; }).length;
         h = '<h4>Bestiary · ' + seenN + ' of ' + kinds2.length + ' bugs</h4>' + kinds2.map(function (k) {
@@ -637,15 +658,14 @@
       } else if (v === 'quests') {
         var e2 = function (t) { return String(t).replace(/</g, '&lt;'); }, o2 = WD.objective ? WD.objective(G) : null, d2 = o2 && WD.objectiveDetail ? WD.objectiveDetail(G, o2) : null;
         h = '<h4>Quests</h4>' + (o2 ? '<p><b>Now:</b> ' + e2(o2.text) + '</p>' + (d2 ? '<p class="q-here">▶ ' + e2(d2.text) + (d2.area && WD.areas[d2.area] ? ' <em class="mn-dim">(' + e2(WD.areas[d2.area].name) + ')</em>' : '') + '</p>' : '') : '<p class="mn-dim">Nothing pressing. Walk the city.</p>');
-        var L2 = WD.ladder || [], cur = -1; for (var qi = 0; qi < L2.length; qi++) { if (!L2[qi][0](F, G)) { cur = qi; break; } }
-        h += '<h4>The main road</h4><ul class="q-list">' + L2.map(function (q, i) {
-          var done = cur < 0 || i < cur ? q[0](F, G) : false; if (i > cur && cur >= 0 && !done) return i === cur + 1 ? '<li class="q-next">···</li>' : '';
-          return '<li class="' + (i === cur ? 'q-cur' : 'q-done') + '">' + (i === cur ? '▶ ' : '✓ ') + e2(q[1]) + '</li>';
-        }).join('') + '</ul>';
-        var side = [];
-        Object.keys(WD.arcs || {}).forEach(function (id) { var a3 = WD.arcs[id]; if (!inParty(id) || !COMP[id]) return; side.push('<li class="' + (F['arc_' + id] ? 'q-done' : save.lvl >= a3.lv ? 'q-cur' : 'q-lock') + '">' + (F['arc_' + id] ? '✓ ' : save.lvl >= a3.lv ? '▶ ' : '· ') + e2(COMP[id].name + ': ' + a3.story) + (F['arc_' + id] ? '' : ' <em class="mn-dim">' + e2(a3.hint) + '</em>') + '</li>'); });
-        (WD.interludes || []).forEach(function (it) { if (F[it.id]) return; if (save.lvl >= it.lv && it.when(F) && WD.areas[it.area]) side.push('<li class="q-cur">▶ ' + e2(it.text) + ' <em class="mn-dim">(' + e2(WD.areas[it.area].name) + ')</em></li>'); });
-        if (side.length) h += '<h4>Other stories</h4><ul class="q-list">' + side.join('') + '</ul>';
+        var cm = WD.chapterMissions ? WD.chapterMissions(G) : null, cn2 = WD.chapterNow ? WD.chapterNow(G) : null;
+        if (cm && cn2) {
+          var firstOpen = cm.list.filter(function (m) { return !m.done; })[0];
+          h += '<h4>' + e2(cn2.num + ': ' + cn2.title) + ' <em class="mn-dim">' + cn2.done + ' of ' + cn2.total + '</em></h4><ul class="q-list">' + cm.list.map(function (m) {
+            var cls = m.done ? 'q-done' : m === firstOpen ? 'q-cur' : save.lvl < m.lv ? 'q-lock' : 'q-cur';
+            return '<li class="' + cls + '">' + (m.done ? '✓ ' : m === firstOpen ? '▶ ' : '· ') + e2(m.text) + (WD.areas[m.area] ? ' <em class="mn-dim">(' + e2(WD.areas[m.area].name) + (!m.done && save.lvl < m.lv ? ', level ' + m.lv : '') + ')</em>' : '') + '</li>';
+          }).join('') + '</ul>';
+        }
       } else if (v === 'journal') {
         var jr = WD.journal ? WD.journal(G) : [];
         var cn = WD.chapterNow ? WD.chapterNow(G) : null, esc = function (t) { return String(t).replace(/</g, '&lt;'); };
@@ -972,7 +992,7 @@
       ['spam', 'Spam Wave', 'packet', 103, 34, 5, 8, 11, 'twice', 'sends Vee the same offer twice', 'Ten thousand copies of one message nobody asked for. Habit: hits twice.'],
       ['typo', 'Typo', 'cursor', 104, 38, 4, 8, 12, '', 'misspells Vee’s name', 'teh. Harmless alone. Never alone.'],
       ['capslock', 'Caps Lock', 'chip', 105, 42, 5, 9, 9, '', 'SHOUTS AT VEE', 'STUCK ON SINCE THE LIFT. NOBODY KNOWS HOW TO TURN IT OFF.'],
-      ['adware', 'Adware', 'popup', 106, 26, 6, 10, 10, 'pierce', 'shows Vee an ad through his armor', 'Paid for by someone Upstream, eleven months ago, still running. Habit: ignores armor sometimes.'],
+      ['adware', 'Adware', 'popup', 106, 26, 6, 10, 10, 'pierce', 'shows Vee an ad through his armor', 'Paid for by someone Upstream, a year ago, still running. Habit: ignores armor sometimes.'],
       ['dialup', 'Dial-up Ghost', 'botnet', 107, 30, 4, 8, 11, 'wind', 'screeches, very slowly', 'A handshake from a slower age, still trying to connect. Habit: winds up.'],
       ['notfound', '404', 'popup', 108, 34, 5, 9, 12, '', 'isn’t there when Vee swings', 'Page not found. Neither is the person who made the page.'],
       ['autocorrect', 'Autocorrect', 'cursor', 109, 38, 6, 10, 9, '', 'corrects Vee into a different word', 'Absolutely certain it knows what Vee meant. It never does.'],
@@ -993,7 +1013,7 @@
       ['screentear', 'Screen Tear', 'monitor', 124, 62, 9, 13, 18, 'twice', 'renders Vee in two halves', 'The top of one frame, the bottom of the next. Habit: hits twice.'],
       ['dupkey', 'Duplicate Key', 'chip', 125, 42, 7, 12, 19, '', 'insists it was here first', 'Two entries, one name. The Registry can only believe one of them.'],
       ['orphan', 'Orphan Process', 'cursor', 126, 46, 8, 13, 15, 'wind', 'waits for a parent who exited', 'Its parent finished and left. Nobody told it. Habit: winds up.'],
-      ['stalelock', 'Stale Lock', 'chip', 127, 50, 9, 14, 16, 'wind', 'holds a lock nobody remembers taking', 'The process that took it died eleven months ago. The lock didn’t. Habit: winds up.'],
+      ['stalelock', 'Stale Lock', 'chip', 127, 50, 9, 14, 16, 'wind', 'holds a lock nobody remembers taking', 'The process that took it died a year ago. The lock didn’t. Habit: winds up.'],
       ['thrash', 'Swap Thrash', 'floppy', 128, 54, 9, 13, 17, 'twice', 'swaps Vee in and out of memory', 'Too much to hold, so it holds everything badly. Habit: hits twice.'],
       ['botnode', 'Botnet Node', 'botnet', 129, 46, 7, 12, 18, 'split', 'calls its friends', 'One infected machine is a nuisance. It is never one. Habit: splits.'],
       ['dnspoison', 'DNS Poison', 'packet', 130, 62, 8, 13, 19, 'pierce', 'sends Vee somewhere else', 'Ask it for the Plaza and it gives you a door into nothing. Habit: ignores armor sometimes.'],
@@ -1768,7 +1788,7 @@
       if (!objEl) { objEl = document.createElement('div'); objEl.className = 'ff4w rpg-obj'; root.querySelector('.rpg-scr').appendChild(objEl); }
       var hopName = OBJ.hop && WD.areas[OBJ.hop] ? WD.areas[OBJ.hop].name : ''; if (OBJ.hop === 'sprawl' && OBJ.goal && OBJ.goal !== 'sprawl' && WD.areas[OBJ.goal]) hopName = 'out to the Sprawl, then ' + WD.areas[OBJ.goal].name;
       var d = OBJ.d, dHere = d && d.area === AREA.id, dName = d && d.area && d.area !== (o && o.area) && WD.areas[d.area] ? WD.areas[d.area].name : '';
-      objEl.classList.toggle('has-here', !!(d && d.text)); objEl.innerHTML = o ? '<b>NEXT</b> <span class="mt">' + o.text + '</span>' + (dHere ? ' <i class="here">\u25b6 ' + d.text + '</i>' : d && dName ? ' <i class="here">\u25b6 ' + d.text + '</i>' + (hopName ? '<i>Way: ' + hopName + '</i>' : '') : o.area && o.area === AREA.id ? ' <i>You’re here.</i>' : hopName ? ' <i>Way: ' + hopName + '</i>' : '') : '';
+      objEl.classList.toggle('has-here', !!(d && d.text)); objEl.innerHTML = o ? '<b>NEXT' + (o.prog ? ' · ' + o.prog : '') + '</b> <span class="mt">' + o.text + '</span>' + (dHere ? ' <i class="here">\u25b6 ' + d.text + '</i>' : d && dName ? ' <i class="here">\u25b6 ' + d.text + '</i>' + (hopName ? '<i>Way: ' + hopName + '</i>' : '') : o.area && o.area === AREA.id ? ' <i>You’re here.</i>' : hopName ? ' <i>Way: ' + hopName + '</i>' : '') : '';
     }
     var objEl = null;
     /* ---------- story marks: who has something new to say, and which door the story is behind ---------- */
@@ -1965,7 +1985,7 @@
     }
     // the end of the game: the Plaza goes white from the edges in, and one line
     function theEnd(lines, instant) {
-      F.theEnd = 1; store(); if (window.MeridianMusic && save.cfg.music) MeridianMusic.play('ending');
+      F.theEnd = 1; store(); if (window.MeridianMusic && save.cfg.music) MeridianMusic.play(MeridianMusic.songs && MeridianMusic.songs.dream_white ? 'dream_white' : 'ending');
       if (root.querySelector('.rpg-end')) return;
       var ov = document.createElement('div'); ov.className = 'rpg-end'; ov.innerHTML = '<div class="w"></div><p></p><h2>AFTERLIFT</h2><button type="button" class="rpg-again">Begin again</button>'; root.querySelector('.rpg-scr').appendChild(ov);
       ov.querySelector('p').textContent = (lines || ['Meridian ran for 11 years, 4 months and 7 days.', 'It was enough.']).join(' ');
@@ -2032,6 +2052,7 @@
       var vb = PAINTED.rises.some(function (r) { return me.px + 14 > r.x && me.px + 2 < r.x + r.w && me.py > r.y - 4 && me.py < r.y + r.h; });
       if (vb) { var v2 = veeImg(); cx.save(); cx.globalAlpha = .55; drawSprite(v2.img, me.px - 3 - cam.x, me.py - 10 - (v2.bob ? 1 : 0) - cam.y, v2.flip); cx.restore(); }
       ART.live(cx, AREA, MAP, tnow, cam, st, 'over');
+      if (WD.drawOver) WD.drawOver(cx, { cam: cam, area: AREA, map: MAP, ts: TS, w: W, h: H, me: me, t: tnow, pad: PAINTED.pad, talking: !!talking, scene: !!SCENE });   // the director: the coin over the fountain, the letterbox, going grey
       drawRadar(tnow);
       drawScan();
       if (fade) { var a = fade.t < .35 ? fade.t / .35 : Math.max(0, 1 - (fade.t - .35) / .35); cx.fillStyle = 'rgba(0,0,0,' + Math.min(1, a) + ')'; cx.fillRect(0, 0, W, H); }
@@ -2379,6 +2400,10 @@
       if (F.theEnd) { theEnd(null, true); return; }   // the city has ended; it stays ended until someone begins again
       if (mode === 'map' && !talking) showTitle(function () {
         if (talking || mode !== 'map') return;
+        if (!save.met && WD.bookMode) {   // the book opens the game itself (its prologue); the controls come after it
+          save.met = true; store(); WD.controlsHint = ['You are Vee. You know five commands so far: whoami, pwd, ls, cd and cat. Every level teaches you more.', coarse ? 'Use the pad to move, A to talk and B for the menu. Tap the radar in the corner for the full map.' : 'Arrow keys to move. Hold Shift to dash (on a phone, tap DASH to toggle it). Enter or Z to talk. X for the menu. M swaps the radar for the full map.'];
+          if (WD.bookCheck) WD.bookCheck(G); return;
+        }
         if (!save.met) { save.met = true; store(); scene([
           { say: ['', ['Meridian was built to be the most beautiful place on the network. Two million people lived here.', 'A year ago, the people who owned it left for a newer city called Upstream. Forty thousand people went with them.', 'Everyone else stayed. Since then, Meridian has been going dark, one street at a time.']] },
           { flash: .6, wait: 500 },
@@ -2399,7 +2424,7 @@
       setTimeout(function () { if (!root.classList.contains('show')) { root.classList.remove('open'); cancelAnimationFrame(raf); } }, 400);
       if (opener && opener.focus) opener.focus({ preventScroll: true });
     }
-    window.__quest = { battle: function (n) { startBattle(n); }, boss: function (id) { startBattle({ boss: id }); }, go: function (id, x, y) { if (!AREA) load(id, x, y); else travel([id, x, y]); }, state: function () { return { mode: mode, B: B, me: me, talking: !!talking, save: save, maxHp: maxHp(), area: AREA && AREA.id, PZ: PZ, map: MAP, scene: SCENE && SCENE.i, fade: !!fade, held: held, sceneOn: !!SCENE, actors: (AREA && AREA.npcs || []).filter(function (n) { return n.scene; }).map(function (n) { return [n.id, n.x, n.y, Math.round(n.px), Math.round(n.py)]; }) }; }, press: press, release: release, advance: advance, interact: function () { interact(); }, face: function (d) { me.dir = d; }, puzzle: function (v) { submitPuzzle(v); }, talkTo: function (id) { TALKED = id; return WD.talk[id] && WD.talk[id](G); }, marks: function () { MARKS.t = -1e9; return storyMarks(performance.now()).map(function (m) { return { x: m.x, y: m.y, kind: m.kind, goal: m.goal, id: m.n && m.n.id }; }); } };
+    window.__quest = { G: G, battle: function (n) { startBattle(n); }, boss: function (id) { startBattle({ boss: id }); }, go: function (id, x, y) { if (!AREA) load(id, x, y); else travel([id, x, y]); }, state: function () { return { mode: mode, B: B, me: me, talking: !!talking, save: save, maxHp: maxHp(), area: AREA && AREA.id, PZ: PZ, map: MAP, scene: SCENE && SCENE.i, fade: !!fade, held: held, sceneOn: !!SCENE, actors: (AREA && AREA.npcs || []).filter(function (n) { return n.scene; }).map(function (n) { return [n.id, n.x, n.y, Math.round(n.px), Math.round(n.py)]; }) }; }, press: press, release: release, advance: advance, interact: function () { interact(); }, face: function (d) { me.dir = d; }, puzzle: function (v) { submitPuzzle(v); }, winNow: function () { if (B && mode === 'battle') { B.foes.forEach(function (f) { f.hp = 0; f.dead = true; }); win(); } }, talkTo: function (id) { TALKED = id; return WD.talk[id] && WD.talk[id](G); }, marks: function () { MARKS.t = -1e9; return storyMarks(performance.now()).map(function (m) { return { x: m.x, y: m.y, kind: m.kind, goal: m.goal, id: m.n && m.n.id }; }); } };
     return { open: open, close: close };
   })();
 })();

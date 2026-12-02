@@ -1,9 +1,9 @@
 /* The Sprawl: the open country between Meridian's districts. Walk it, ride across it in the Packet, and find what the city left lying out here. */
 (function () {
   var WD = window.MeridianWorld; if (!WD) return;
-  var A = WD.areas, W = 180, H = 130;
-  // the country was drawn at 120x90; everything placed on it is stretched out from the middle, so the districts sit further apart
-  function T(x, y) { return [Math.round(90 + (x - 60) * 1.5), Math.round(65 + (y - 46) * 1.42)]; }
+  var A = WD.areas, W = 400, H = 290;
+  // the country was drawn at 120x90; everything placed on it is stretched out from the middle (now five times the ground it had at 180x130), so the districts sit far apart
+  function T(x, y) { return [Math.round(200 + (x - 60) * 3.35), Math.round(145 + (y - 46) * 3.17)]; }
   WD.sprawlT = T;
   function hs(n) { n = Math.sin(n * 127.1 + 311.7) * 43758.5453; return n - Math.floor(n); }
   function vn(x, y, s, seed) {   // smooth value noise
@@ -12,7 +12,7 @@
     var u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
     return (c(x0, y0) * (1 - u) + c(x0 + 1, y0) * u) * (1 - v) + (c(x0, y0 + 1) * (1 - u) + c(x0 + 1, y0 + 1) * u) * v;
   }
-  function fbm(x, y, seed) { return vn(x, y, 21, seed) * .55 + vn(x, y, 10.5, seed + 3) * .3 + vn(x, y, 5.25, seed + 7) * .15; }
+  function fbm(x, y, seed) { return vn(x, y, 47, seed) * .55 + vn(x, y, 23.4, seed + 3) * .3 + vn(x, y, 11.7, seed + 7) * .15; }
 
   // where each district sits out in the country (top-left of its 2x2 marker). Islands need the Packet.
   var SITES = [
@@ -35,7 +35,7 @@
   function get(x, y) { return x >= 0 && y >= 0 && x < W && y < H ? g[y][x] : '~'; }
   // terrain: a ring of data sea, server ridges, circuit forests, corrupted wastes, still lakes
   for (var y1 = 0; y1 < H; y1++) for (var x1 = 0; x1 < W; x1++) {
-    var cx = (x1 - 90) / 90, cy = (y1 - 65) / 64, d = Math.sqrt(cx * cx + cy * cy) + (fbm(x1, y1, 9) - .5) * .3;
+    var cx = (x1 - 200) / 200, cy = (y1 - 145) / 144, d = Math.sqrt(cx * cx + cy * cy) + (fbm(x1, y1, 9) - .5) * .3;
     var n1 = fbm(x1, y1, 1), n2 = fbm(x1, y1, 2), n3 = fbm(x1, y1, 4), c = ',';
     if (d > .96) c = '~';
     else if (d < .05) c = '.';   // the city's own outskirts: paved and quiet
@@ -48,9 +48,9 @@
   // two rivers of streaming data, running down to the sea
   [[56, 2, 1], [24, 8, -1]].forEach(function (rv, ri) {
     var r0 = T(rv[0], rv[1]), x = r0[0], len = 0;
-    for (var y = r0[1]; y < H && len < 210; y++, len++) {
-      x += Math.round(Math.sin(y / 9 + ri * 2) * .9 + rv[2] * .35); x = Math.max(2, Math.min(W - 3, x));
-      if (get(x, y) === '~' && y > 30) break;
+    for (var y = r0[1]; y < H && len < 470; y++, len++) {
+      x += Math.round(Math.sin(y / 20 + ri * 2) * .9 + rv[2] * .35); x = Math.max(2, Math.min(W - 3, x));
+      if (get(x, y) === '~' && y > 65) break;
       set(x, y, 'r'); if (ri === 1 || y % 3) set(x + 1, y, 'r');
     }
   });
@@ -86,7 +86,14 @@
   ISLES.forEach(function (o) { for (var dy = -2; dy <= 2; dy++) for (var dx = -2; dx <= 2; dx++) if (Math.abs(dx) + Math.abs(dy) <= 3) set(o.x + dx, o.y + dy, Math.abs(dx) + Math.abs(dy) <= 1 ? '.' : ','); set(o.x, o.y, 'c'); caches[o.x + ',' + o.y] = { item: o.item, n: o.n, text: o.text }; });
   // hidden caches out in the open country too, tucked in forests and behind ridges
   var LOOSE = [[30, 24, 'mb', 2], [70, 12, 'mb', 3], [92, 64, 'gb', 1], [14, 54, 'mb', 3], [46, 80, 'mb', 2], [100, 50, 'gb', 1], [40, 16, 'kb', 6], [84, 30, 'mb', 2]];
-  LOOSE.forEach(function (c) { var q = T(c[0], c[1]); c[0] = q[0]; c[1] = q[1]; });
+  LOOSE.forEach(function (c) { var q = T(c[0], c[1]); c[0] = q[0]; c[1] = q[1]; c.done = 1; });
+  // a country this size has more lying about in it: a dozen more caches, deep in forest and waste, away from any road or district
+  (function () { var found = 0, items = ['mb', 'mb', 'kb', 'gb', 'mb', 'kb'], tries = 0;
+    while (found < 12 && tries++ < 4000) { var x = 4 + Math.floor(hs(tries * 3.7) * (W - 8)), y = 4 + Math.floor(hs(tries * 5.1 + 9) * (H - 8)), c0 = get(x, y);
+      if (c0 !== 'f' && c0 !== 'x') continue; if (ALL.some(function (st) { return Math.abs(st.x - x) + Math.abs(st.y - y) < 14; })) continue;
+      if (LOOSE.some(function (l) { return Math.abs(l[0] - x) + Math.abs(l[1] - y) < 20; })) continue;
+      LOOSE.push([x, y, items[found % items.length], found % 6 === 3 ? 1 : 2 + (found % 3)]); LOOSE[LOOSE.length - 1].done = 1; found++; } })();
+  LOOSE.forEach(function (c) { if (c.done) return; var q = T(c[0], c[1]); c[0] = q[0]; c[1] = q[1]; });
   LOOSE.forEach(function (c) { set(c[0], c[1], 'c'); set(c[0], c[1] + 1, get(c[0], c[1] + 1) === 'M' ? ',' : get(c[0], c[1] + 1)); caches[c[0] + ',' + c[1]] = { item: c[2], n: c[3] }; });
 
   // the harbor: where Vee gets the Packet
@@ -99,7 +106,7 @@
     name: 'The Sprawl', sub: 'The country between districts. Bigger than anyone remembered.', theme: 'sprawl', tier: 1, lv: 1, lvMax: 3, open: 1,
     map: g.map(function (r) { return r.join(''); }),
     exits: exits, sites: sites, caches: caches, spawn: spawn, harbor: HARBOR,
-    enc: { tiles: ',fx', rate: .075, foes: ['beetle', 'bytebug', 'worm', 'moth'], max: 4 },
+    enc: { tiles: ',fx', rate: .05, foes: ['beetle', 'bytebug', 'worm', 'moth'], max: 4 },
     npcs: [
       { id: 'ada', p: { hair: 'beanie', body: 'coat', skin: '#4a2e1e', top: '#3a3a44', gray: 1 }, x: HARBOR.x - 2, y: HARBOR.y, name: 'Ada', look: 'echo', h: 13, solid: 1, still: 1 },
       { id: 'cartog', p: { hair: 'long', body: 'coat', glasses: 1, skin: '#c89a78', top: '#5a5a62' }, x: at.plaza.x + 3, y: at.plaza.y + 3, name: 'The Cartographer', look: 'echo', h: 13, solid: 1 },

@@ -65,7 +65,7 @@
       { shake: .5 },
       { boss: 'arc_fever' },
       { say: ['Dr. Hale', ['…Odessa. You grew up.', 'You were so bad at sutures. Terrible. I used to hide your homework from the others.']] },
-      { dyn: function (G) { return ['Dr. Odessa', G.f.odessaVee ? ['He remembers. He remembers I was terrible.', 'And you. You took a fever for a man you’d never met, because I needed my hands free.', 'I’m writing that in his chart. I’m writing it in mine, too.'] : ['He remembers. He remembers I was terrible.', 'That’s the best news I’ve had in eleven months.', 'I’m going to retire. Tomorrow. Definitely tomorrow.']]; } },
+      { dyn: function (G) { return ['Dr. Odessa', G.f.odessaVee ? ['He remembers. He remembers I was terrible.', 'And you. You took a fever for a man you’d never met, because I needed my hands free.', 'I’m writing that in his chart. I’m writing it in mine, too.'] : ['He remembers. He remembers I was terrible.', 'That’s the best news I’ve had in a year.', 'I’m going to retire. Tomorrow. Definitely tomorrow.']]; } },
       { remove: 'hale' },
       { say: ['', ['Dr. Odessa’s story is settled. She learns FULL RESTORE: the whole party back up and healed.']] }
     ]; } },

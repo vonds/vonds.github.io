@@ -2,7 +2,7 @@
 # Usage: python3 tests/afterlift/balance.py [boss,boss,...] [answer accuracy 0-1]
 import os, asyncio, sys, json, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import ending as E
+import qhelp as E
 from playwright.async_api import async_playwright
 Q=E.Q
 EXP={'crew_pell':7,'eraser':5,'moth':9,'ves1':11,'panic':12,'crew_dray':12,'overflow':13,'quorum':15,'crew_lux':15,'rootkit':16,'crew_null':16,'pixel':16,'gatekeeper':17,'reclaimer':18,'bitrot':18,
