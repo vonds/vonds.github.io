@@ -324,6 +324,8 @@
       goto: function (a, x, y) { travel([a, x, y]); },
       chapter: function (num, title, q, cb) { chapterCard(num, title, q, cb); }, theEnd: function (lines) { theEnd(lines); },
       areaMusic: function () { music(); }, root: function () { return root; },
+      place: function (id, dx, dy, abs) { var a = actorOf(id); if (!a || a === 'vee') return; var t = abs ? [dx, dy] : freeNear(me.x + dx, me.y + dy); if (!abs && blocked(t[0], t[1])) return; a.x = a.hx = t[0]; a.y = a.hy = t[1]; a.px = t[0] * TS; a.py = t[1] * TS; },
+      where: function (id) { var a = actorOf(id); if (!a) return null; if (a === 'vee') return [me.x, me.y]; return [a.x, a.y]; },
       say: function (who, lines, choices, done) { say(who, lines, choices, done); },
       boss: function (id, onWin) { FX.shake = .5; held = null; startBattle({ boss: id, onWin: onWin }); },
       puzzle: function (title, steps, done) { openPuzzle(title, steps, done); },
@@ -379,9 +381,9 @@
       return '';
     }
     function scene(steps, done) {
-      SCENE = { steps: steps, i: 0, done: done }; held = null;
+      var mine = SCENE = { steps: steps, i: 0, done: done }; held = null;   // each scene keeps its own cursor: a stale timer from an older scene can't move this one
       (function next() {
-        if (!SCENE) return;
+        if (SCENE !== mine) return;
         if (SCENE.i >= steps.length) { var d = SCENE.done, cued = SCENE.cue; SCENE = null; if (cued && mode === 'map' && !F.theEnd) music(); if (afterTalk.length && mode === 'map') { var q0 = afterTalk.splice(0); return say('', q0, null, function () { if (d) d(); }); } return d && d(); }   // anything queued during the scene waits until it ends
         var st = steps[SCENE.i++];
         if (st.say) return say(st.say[0], st.say[1], st.say[2] || null, next);
@@ -408,12 +410,12 @@
           if (st.toVee) { var tgt = freeNear(me.x, me.y); route = pathTo(a.x, a.y, tgt[0], tgt[1], a); }
           var k = 0;
           (function stepOne() {
-            if (!SCENE) return;
+            if (SCENE !== mine) return;
             if (k >= route.length) { if (st.face) faceTo(a, st.face); return setTimeout(next, 80); }
             var c = route.charAt(k++), v = { U: [0, -1], D: [0, 1], L: [-1, 0], R: [1, 0] }[c], dir = { U: 'up', D: 'down', L: 'left', R: 'right' }[c];
             if (a === 'vee') { me.dir = dir; me.x += v[0]; me.y += v[1]; me.moving = true; }
             else { a.dir = dir; a.x += v[0]; a.y += v[1]; a.hx = a.x; a.hy = a.y; }
-            (function wait() { if (!SCENE) return; var arrived = a === 'vee' ? !me.moving : (a.px === a.x * TS && a.py === a.y * TS); if (arrived) stepOne(); else setTimeout(wait, 30); })();
+            (function wait() { if (SCENE !== mine) return; var arrived = a === 'vee' ? !me.moving : (a.px === a.x * TS && a.py === a.y * TS); if (arrived) stepOne(); else setTimeout(wait, 30); })();
           })();
           return;
         }

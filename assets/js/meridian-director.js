@@ -71,6 +71,34 @@
   function reset() { V.boxTo = 0; V.zoomTo = 1; V.zoomRate = 3; V.tiltTo = 0; V.drift = 0; V.lock = 0; }
   D.reset = reset;
 
+  /* ---------- emotes: the little bubbles chip-era characters think in, and a hop for laughs and shocks ---------- */
+  var EMOTES = [];
+  D.emote = function (ref, kind, hop) {
+    EMOTES.push({ ref: ref, kind: kind, t0: performance.now() });
+    if (hop) { var n = findActor(ref); if (n && n !== 'vee') { n.py -= 5; setTimeout(function () { n.py += 3; }, 110); setTimeout(function () { n.py += 2; }, 220); } }
+  };
+  var lastArea = null;
+  function findActor(ref) {
+    if (ref === 'vee') return 'vee'; var A = lastArea; if (!A) return null;
+    return (A.npcs || []).filter(function (n) { return n.id === 'sc_' + ref || n.id === ref; })[0] || null;
+  }
+  function drawBubble(cx, x, y, kind, k) {
+    var w = 12, h = 10, bob = Math.sin(k * 9) * .6; y += bob;
+    cx.save(); cx.globalAlpha = k < .1 ? k * 10 : k > .85 ? (1 - k) / .15 : 1;
+    cx.fillStyle = '#f4f4f8'; cx.strokeStyle = '#141418'; cx.lineWidth = 1;
+    cx.beginPath(); cx.rect(Math.round(x - w / 2) + .5, Math.round(y - h) + .5, w, h); cx.fill(); cx.stroke();
+    cx.beginPath(); cx.moveTo(x - 2, y); cx.lineTo(x, y + 3); cx.lineTo(x + 2, y); cx.fill();
+    cx.fillStyle = '#141418'; cx.font = 'bold 8px monospace'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+    var cy = Math.round(y - h / 2) + 1;
+    if (kind === 'note') cx.fillText('♪', x, cy);
+    else if (kind === 'anger') { cx.fillText('#', x, cy); }
+    else if (kind === 'tear') { cx.beginPath(); cx.moveTo(x, cy - 3); cx.quadraticCurveTo(x + 3, cy + 1, x, cy + 3); cx.quadraticCurveTo(x - 3, cy + 1, x, cy - 3); cx.fill(); }
+    else if (kind === '...') { for (var i = -1; i <= 1; i++) cx.fillRect(Math.round(x + i * 3) - 1, cy, 2, 2); }
+    else if (kind === 'grey') { cx.strokeStyle = '#141418'; cx.strokeRect(x - 3.5, cy - 3.5, 7, 7); cx.beginPath(); cx.moveTo(x - 3.5, cy + 3.5); cx.lineTo(x + 3.5, cy - 3.5); cx.stroke(); }
+    else cx.fillText(kind, x, cy);
+    cx.restore();
+  }
+
   /* ---------- drawn over the world each frame (rpg.js calls this) ---------- */
   var fountainCache = {};
   function fountains(o) {
@@ -89,7 +117,14 @@
   }
   WD.drawOver = function (cx, o) {
     if (!o.area) return;
-    var t = o.t;
+    var t = o.t; lastArea = o.area;
+    var nowE = performance.now();
+    EMOTES = EMOTES.filter(function (e) { return nowE - e.t0 < 1100; });
+    EMOTES.forEach(function (e) {
+      var n = findActor(e.ref), x, y; if (!n) return;
+      if (n === 'vee') { x = o.me.px + 8 - o.cam.x; y = o.me.py - 18 - o.cam.y; } else { x = n.px + 8 - o.cam.x; y = n.py - 18 - o.cam.y; }
+      drawBubble(cx, x, y, e.kind, (nowE - e.t0) / 1100);
+    });
     // where the camera should centre: Vee, or whoever he is talking to
     V.focus = [Math.max(.15, Math.min(.85, (o.me.px + 8 - o.cam.x) / o.w)), Math.max(.15, Math.min(.85, (o.me.py + 4 - o.cam.y) / o.h))];
     // the coin over every fountain in the Plaza; it lands once
