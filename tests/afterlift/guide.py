@@ -1,7 +1,7 @@
 # The objective box and the map say exactly what to do inside each district, step by step.
 import os, asyncio, sys
 sys.path.insert(0, os.path.dirname(__file__))
-import ending as E
+import qhelp as E
 from playwright.async_api import async_playwright
 Q=E.Q; OUT=os.environ.get('OUT','/tmp')
 async def at(pg, area, x, y, flags):

@@ -992,7 +992,7 @@
       ['spam', 'Spam Wave', 'packet', 103, 34, 5, 8, 11, 'twice', 'sends Vee the same offer twice', 'Ten thousand copies of one message nobody asked for. Habit: hits twice.'],
       ['typo', 'Typo', 'cursor', 104, 38, 4, 8, 12, '', 'misspells Vee’s name', 'teh. Harmless alone. Never alone.'],
       ['capslock', 'Caps Lock', 'chip', 105, 42, 5, 9, 9, '', 'SHOUTS AT VEE', 'STUCK ON SINCE THE LIFT. NOBODY KNOWS HOW TO TURN IT OFF.'],
-      ['adware', 'Adware', 'popup', 106, 26, 6, 10, 10, 'pierce', 'shows Vee an ad through his armor', 'Paid for by someone Upstream, eleven months ago, still running. Habit: ignores armor sometimes.'],
+      ['adware', 'Adware', 'popup', 106, 26, 6, 10, 10, 'pierce', 'shows Vee an ad through his armor', 'Paid for by someone Upstream, a year ago, still running. Habit: ignores armor sometimes.'],
       ['dialup', 'Dial-up Ghost', 'botnet', 107, 30, 4, 8, 11, 'wind', 'screeches, very slowly', 'A handshake from a slower age, still trying to connect. Habit: winds up.'],
       ['notfound', '404', 'popup', 108, 34, 5, 9, 12, '', 'isn’t there when Vee swings', 'Page not found. Neither is the person who made the page.'],
       ['autocorrect', 'Autocorrect', 'cursor', 109, 38, 6, 10, 9, '', 'corrects Vee into a different word', 'Absolutely certain it knows what Vee meant. It never does.'],
@@ -1013,7 +1013,7 @@
       ['screentear', 'Screen Tear', 'monitor', 124, 62, 9, 13, 18, 'twice', 'renders Vee in two halves', 'The top of one frame, the bottom of the next. Habit: hits twice.'],
       ['dupkey', 'Duplicate Key', 'chip', 125, 42, 7, 12, 19, '', 'insists it was here first', 'Two entries, one name. The Registry can only believe one of them.'],
       ['orphan', 'Orphan Process', 'cursor', 126, 46, 8, 13, 15, 'wind', 'waits for a parent who exited', 'Its parent finished and left. Nobody told it. Habit: winds up.'],
-      ['stalelock', 'Stale Lock', 'chip', 127, 50, 9, 14, 16, 'wind', 'holds a lock nobody remembers taking', 'The process that took it died eleven months ago. The lock didn’t. Habit: winds up.'],
+      ['stalelock', 'Stale Lock', 'chip', 127, 50, 9, 14, 16, 'wind', 'holds a lock nobody remembers taking', 'The process that took it died a year ago. The lock didn’t. Habit: winds up.'],
       ['thrash', 'Swap Thrash', 'floppy', 128, 54, 9, 13, 17, 'twice', 'swaps Vee in and out of memory', 'Too much to hold, so it holds everything badly. Habit: hits twice.'],
       ['botnode', 'Botnet Node', 'botnet', 129, 46, 7, 12, 18, 'split', 'calls its friends', 'One infected machine is a nuisance. It is never one. Habit: splits.'],
       ['dnspoison', 'DNS Poison', 'packet', 130, 62, 8, 13, 19, 'pierce', 'sends Vee somewhere else', 'Ask it for the Plaza and it gives you a door into nothing. Habit: ignores armor sometimes.'],
@@ -1985,7 +1985,7 @@
     }
     // the end of the game: the Plaza goes white from the edges in, and one line
     function theEnd(lines, instant) {
-      F.theEnd = 1; store(); if (window.MeridianMusic && save.cfg.music) MeridianMusic.play('ending');
+      F.theEnd = 1; store(); if (window.MeridianMusic && save.cfg.music) MeridianMusic.play(MeridianMusic.songs && MeridianMusic.songs.dream_white ? 'dream_white' : 'ending');
       if (root.querySelector('.rpg-end')) return;
       var ov = document.createElement('div'); ov.className = 'rpg-end'; ov.innerHTML = '<div class="w"></div><p></p><h2>AFTERLIFT</h2><button type="button" class="rpg-again">Begin again</button>'; root.querySelector('.rpg-scr').appendChild(ov);
       ov.querySelector('p').textContent = (lines || ['Meridian ran for 11 years, 4 months and 7 days.', 'It was enough.']).join(' ');

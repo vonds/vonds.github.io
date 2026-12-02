@@ -15,9 +15,13 @@
   var D = WD.director = {};
 
   /* ---------- music cues: the direction file's cue names, played on the soundtrack we have ---------- */
-  var CUE = { prologue: 'title', mara: 'letter', windows: 'commons', void_theme: 'void', commons_day: 'commons', lift_night: 'terminal', ledger: 'commons',
-    watchdog: 'anchor', watchdog_bark: 'boss', upstream: 'upstream', undercroft: 'undercroft', stacks: 'stacks', reclaimer: 'boss', ratchet: 'tether', quiet_front: 'quiet',
-    knights: 'cold', kes_run: 'line', continuity_suite: 'corvin', act_end: 'interlude', farewell: 'farewell', ending: 'ending', bench: 'bench', chorus: 'chorus', eol: 'eol' };
+  var CUE = { prologue: 'dream_coin', mara: 'letter', windows: 'dream_wren', void_theme: 'void', commons_day: 'commons', lift_night: 'dream_lift', ledger: 'commons',
+    watchdog: 'anchor', watchdog_bark: 'boss', upstream: 'dream_rain', undercroft: 'undercroft', stacks: 'stacks', reclaimer: 'boss', ratchet: 'tether', quiet_front: 'quiet',
+    knights: 'cold', kes_run: 'line', continuity_suite: 'corvin', act_end: 'dream_tether', farewell: 'farewell', ending: 'dream_white', bench: 'dream_bench', chorus: 'chorus', eol: 'eol' };
+  // pages that open on one of the dream tracks, whatever the cutscene's own cue
+  var PAGE_MUSIC = { 'c1-lio': 'dream_bench', 'c1-promise': 'dream_wren', 'c2-glasshouse': 'dream_glasshouse', 'c8-climb': 'dream_tether', 'c9-upstream': 'dream_rain',
+    'c12-day3': 'dream_sea', 'fw-wren': 'dream_wren', 'c12-farewells': 'dream_bench', 'c3-tether-reverse': 'dream_lift', 'c3-tether-cut': 'dream_lift', 'c7-cold': 'dream_coin', 'c12-schedule': 'dream_fountain' };
+  D.pageMusic = PAGE_MUSIC;
   function track(cue) {
     var M = window.MeridianMusic; if (!M) return null; var T = M.tracks || [];
     if (CUE[cue] && T.indexOf(CUE[cue]) >= 0) return CUE[cue];
@@ -260,7 +264,8 @@
     return out;
   }
   D.dress = function (G, pid, seg, steps, lastScene) {
-    var ids = cutsFor(pid); if (!ids.length || /^end/.test(pid)) return steps;   // endings are staged by the finale
+    if (PAGE_MUSIC[pid] && seg === 0 && !/^end/.test(pid)) steps = [cutStep(function () { play(PAGE_MUSIC[pid]); })].concat(steps);
+    var ids = cutsFor(pid); if (!ids.length || /^end/.test(pid)) return PAGE_MUSIC[pid] && seg === 0 ? steps.concat([cutStep(function (G) { if (G.areaMusic) setTimeout(function () { G.areaMusic(); }, 300); })]) : steps;   // endings are staged by the finale
     var S = WD.bookState(G), tiered = ids.some(function (id) { return /T2|T3/.test(CUTS[id].tier); });
     var sayIdx = []; steps.forEach(function (s, i) { if (s.say) sayIdx.push(i); });
     var texts = sayIdx.map(function (i) { return norm(steps[i].say[1].join(' ')); });
@@ -271,7 +276,7 @@
       var C = CUTS[id];
       // the cut's opening music, unless it waits for a later shot
       var openCue = C.music[0], waits = /from shot|until shot|on shot/i.test(C.musicRaw) || /^none/.test(C.musicRaw);
-      if (seg === 0 && openCue && !waits && track(openCue)) put(sayIdx[0] != null ? sayIdx[0] : 0, [cutStep(function () { play(openCue); })]);
+      if (seg === 0 && openCue && !waits && track(openCue) && !PAGE_MUSIC[pid]) put(sayIdx[0] != null ? sayIdx[0] : 0, [cutStep(function () { play(openCue); })]);
       if (seg === 0 && /^none/.test(C.musicRaw)) put(sayIdx[0] != null ? sayIdx[0] : 0, [cutStep(function () { silence(); })]);
       // a shot with a quoted line goes on that line's box; a shot without one follows the shot before it
       C.shots.forEach(function (row) {

@@ -3,9 +3,12 @@
    chords voiced close and led smoothly from one to the next, melodies checked against their harmony so no strong beat clashes,
    delayed vibrato on long notes, a soft room around everything, and a crossfade between songs.
    The writing leans three ways: Satie's slow 3/4 and unresolved sevenths, Björk's music boxes and small broken beats,
-   and the warm ninths and lazy swing of a bedroom-tape jazz record. */
+   and the warm ninths and lazy swing of a bedroom-tape jazz record.
+   Over all of it, the dream: every song slowed a little and played into a long cathedral reverb with an octave halo (shimmer),
+   a chorused stereo sheen and slow tape wow, soft attacks and long tails, and a wordless voice (two formant filters, Fraser-style)
+   doubling the held notes of each melody, so the whole city sounds like it is being remembered rather than heard. */
 (function () {
-  var AC = null, an = null, master = null, comp = null, rev = null, revIn = null, dly = null, fbk = null, wet = null, bus = null;
+  var AC = null, an = null, master = null, comp = null, rev = null, revIn = null, dly = null, fbk = null, wet = null, bus = null, wowG = null, haloIn = null;
   var timer = null, cur = null, song = null, step = 0, nextT = 0, vol = .5, enabled = true, thinN = 0;
   var NOTE = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
   function midi(n) { var m = /^([A-G])([#b]?)(-?\d)$/.exec(n); if (!m) return null; return NOTE[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0) + (+m[3] + 1) * 12; }
@@ -56,8 +59,19 @@
     pluck: { w: .25, a: .003, pl: .35, g: .36, lp: 2200 },
     pad: { w: .5, a: .35, s: 1, r: .9, g: .14, lp: 1300, ch: 5 },            // two pulses a few cents apart, darkened: a chip choir
     hum: { w: 'triangle', a: .4, s: 1, r: 1, g: .42, lp: 0 },
-    lead: { w: .25, a: .02, s: .8, r: .14, g: .32, lp: 3200, vib: 14 }
+    lead: { w: .25, a: .02, s: .8, r: .14, g: .32, lp: 3200, vib: 14 },
+    voice: { w: 'sawtooth', a: .28, s: .9, r: 1.3, g: .2, lp: 0, vib: 18, voice: 1 }   // a wordless voice: a saw through two vowel formants
   };
+  // the dream: soft attacks, long tails, wider vibrato, darker tops. Plucks ring twice as long and keep a little of their bite.
+  Object.keys(INST).forEach(function (k) {
+    var I = INST[k];
+    if (I.pl) { I.pl *= 1.9; I.a = Math.max(I.a, .006); } else { I.a = Math.max(I.a, k === 'tri' ? .03 : .07); I.r = (I.r || .1) * 3 + .45; }
+    if (I.lp) I.lp *= .78;
+    if (I.vib) I.vib *= 1.25;
+  });
+  var VOWELS = [[730, 1090], [570, 840], [300, 870], [440, 1020], [660, 1700]];   // ah, aw, oo, uh, ae
+  function dreamTempo(S) { return /^(battle|battle2|boss|corvin)$/.test(S && S.id || '') ? .93 : S && S.dream ? 1 : .86; }
+  function sdOf(S) { return 60 / (S.bpm * dreamTempo(S)) / 4; }
   var noiseBuf = null;
   function impulse(sec, decay) {   // a soft synthetic room
     var len = Math.floor(AC.sampleRate * sec), b = AC.createBuffer(2, len, AC.sampleRate);
@@ -68,22 +82,40 @@
     if (AC && !off) return AC;
     if (off) AC = off; else try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; }
     comp = AC.createDynamicsCompressor(); comp.threshold.value = -20; comp.knee.value = 18; comp.ratio.value = 3; comp.attack.value = .01; comp.release.value = .25;
-    var tone = AC.createBiquadFilter(); tone.type = 'lowpass'; tone.frequency.value = 7200;
+    var tone = AC.createBiquadFilter(); tone.type = 'lowpass'; tone.frequency.value = 5600;
     master = AC.createGain(); master.gain.value = vol * .5;
     master.connect(tone); tone.connect(comp); comp.connect(AC.destination);
     an = AC.createAnalyser(); an.fftSize = 2048; comp.connect(an);
-    rev = AC.createConvolver(); rev.buffer = impulse(2.4, 2.6); revIn = AC.createGain(); revIn.gain.value = .22; revIn.connect(rev); rev.connect(master);
+    // a chorused stereo sheen: two slowly drifting short delays, one each side
+    [[.017, .27, .0035, -.75], [.024, .41, .0045, .75]].forEach(function (c) {
+      var d = AC.createDelay(.1), lf = AC.createOscillator(), lg = AC.createGain(), cg = AC.createGain(); d.delayTime.value = c[0]; lf.frequency.value = c[1]; lg.gain.value = c[2]; lf.connect(lg); lg.connect(d.delayTime); lf.start();
+      cg.gain.value = .55; master.connect(d); d.connect(cg);
+      if (AC.createStereoPanner) { var pn = AC.createStereoPanner(); pn.pan.value = c[3]; cg.connect(pn); pn.connect(tone); } else cg.connect(tone);
+    });
+    // the cathedral: a long, dark, diffuse tail with a short pre-delay
+    rev = AC.createConvolver(); rev.buffer = impulse(6.5, 1.9); revIn = AC.createGain(); revIn.gain.value = .42;
+    var pre = AC.createDelay(.2), rl = AC.createBiquadFilter(); pre.delayTime.value = .045; rl.type = 'lowpass'; rl.frequency.value = 4200;
+    revIn.connect(pre); pre.connect(rev); rev.connect(rl); rl.connect(master);
+    haloIn = AC.createGain(); haloIn.gain.value = 1; haloIn.connect(revIn);   // the octave halo only lives in the reverb: shimmer
+    // tape wow: one slow wobble shared by every voice
+    var wl = AC.createOscillator(); wowG = AC.createGain(); wl.frequency.value = .21; wowG.gain.value = 7; wl.connect(wowG); wl.start();
     dly = AC.createDelay(2); fbk = AC.createGain(); wet = AC.createGain(); var dl = AC.createBiquadFilter(); dl.type = 'lowpass'; dl.frequency.value = 2200;
     dly.connect(dl); dl.connect(fbk); fbk.connect(dly); dl.connect(wet); wet.connect(master); wet.connect(revIn);
     noiseBuf = AC.createBuffer(1, AC.sampleRate * .5, AC.sampleRate); var nd = noiseBuf.getChannelData(0); for (var i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
     return AC;
   }
   function note(m, t, len, ins, g0, v) {
-    var I = INST[ins] || INST.p25, f = hzM(m + (I.up || 0)), env = AC.createGain(), gain = g0 * I.g, cents = I.ch ? [-I.ch, I.ch] : [0], end = t + len + (I.r || 0) + (I.pl || 0) + .1;
+    var I = INST[ins] || INST.p25, f = hzM(m + (I.up || 0)), env = AC.createGain(), gain = g0 * I.g, cents = I.ch ? [-I.ch, I.ch] : I.voice ? [-7, 7] : [0], end = t + len + (I.r || 0) + (I.pl || 0) + .1;
     var out = env; if (I.lp) { var lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = Math.min(I.lp, f * 7 + 600); lp.Q.value = .4; env.connect(lp); out = lp; }
+    if (I.voice) {   // two formants, a vowel per note, so the line sings without words
+      var vw = VOWELS[Math.floor(Math.random() * VOWELS.length)], vsum = AC.createGain(); vsum.gain.value = 1.6;
+      vw.forEach(function (fq, j) { var bp = AC.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = fq; bp.Q.value = 7; var bg = AC.createGain(); bg.gain.value = j ? .55 : 1; env.connect(bp); bp.connect(bg); bg.connect(vsum); });
+      var vl = AC.createBiquadFilter(); vl.type = 'lowpass'; vl.frequency.value = 3200; vsum.connect(vl); out = vl;
+    }
+    if (AC.createStereoPanner) { var pan = AC.createStereoPanner(); pan.pan.value = (Math.random() - .5) * (I.voice || I.pl ? .9 : .5); out.connect(pan); out = pan; }
     cents.forEach(function (c) {
       var o = AC.createOscillator(); if (typeof I.w === 'number') o.setPeriodicWave(pulse(I.w)); else o.type = I.w;
-      o.frequency.value = f; o.detune.value = c; o.connect(env); o.start(t); o.stop(end);
+      o.frequency.value = f; o.detune.value = c; o.connect(env); o.start(t); o.stop(end); if (wowG) wowG.connect(o.detune);
       var vib = v.vib != null ? v.vib : I.vib; if (vib && len > .35) {   // vibrato that only arrives once the note has been held a moment
         var lf = AC.createOscillator(), lg = AC.createGain(); lf.frequency.value = 5.3; lg.gain.setValueAtTime(0, t); lg.gain.setValueAtTime(0, t + .22); lg.gain.linearRampToValueAtTime(vib, t + .5);
         lf.connect(lg); lg.connect(o.detune); lf.start(t); lf.stop(end);
@@ -93,18 +125,23 @@
     var pk = gain / cents.length, gg = env.gain; gg.setValueAtTime(0, t); gg.linearRampToValueAtTime(pk, t + I.a);
     if (I.pl) gg.exponentialRampToValueAtTime(.0001, t + I.a + I.pl * Math.max(.7, Math.min(2.2, len * 2)));
     else { gg.setTargetAtTime(pk * I.s, t + I.a, .12); gg.setValueAtTime(pk * I.s, t + Math.max(I.a + .01, len)); gg.linearRampToValueAtTime(0, t + len + I.r); }
-    out.connect(bus); var rs = AC.createGain(); rs.gain.value = v.room != null ? v.room : .6; out.connect(rs); rs.connect(revIn);
+    out.connect(bus); var rs = AC.createGain(); rs.gain.value = Math.max(.85, v.room != null ? v.room : .6); out.connect(rs); rs.connect(revIn);
+    if (haloIn && ins !== 'hum' && ins !== 'tri') {   // the halo: a soft sine an octave up, swelling in, heard only through the reverb
+      var hs = AC.createOscillator(), hg = AC.createGain(), hp = gain * (I.voice ? .25 : .16); hs.type = 'sine'; hs.frequency.value = f * 2; if (wowG) wowG.connect(hs.detune);
+      hg.gain.setValueAtTime(0, t); hg.gain.linearRampToValueAtTime(hp, t + .35); hg.gain.setTargetAtTime(0, t + Math.max(.4, len), .6);
+      hs.connect(hg); hg.connect(haloIn); hs.start(t); hs.stop(end + 2.5);
+    }
     if (v.echo && song.echo) { var se = AC.createGain(); se.gain.value = v.echo * .8; out.connect(se); se.connect(dly); }
   }
   function drum(k, t, g) {
     if (!k || k === '.' || k === '-') return;
-    g = (g || 1) * .8;
+    g = (g || 1) * .8 * ({ k: .72, h: .4, o: .45, s: .8, c: .8, r: .85, t: .8 }[k] || .8);   // a drum machine heard through the wall
     if (k === 'k') { var o = AC.createOscillator(), og = AC.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(42, t + .12); og.gain.setValueAtTime(.9 * g, t); og.gain.exponentialRampToValueAtTime(.001, t + .22); o.connect(og); og.connect(bus); o.start(t); o.stop(t + .25); return; }
     if (k === 's') { var b2 = AC.createOscillator(), bg = AC.createGain(); b2.type = 'triangle'; b2.frequency.setValueAtTime(190, t); b2.frequency.exponentialRampToValueAtTime(120, t + .08); bg.gain.setValueAtTime(.35 * g, t); bg.gain.exponentialRampToValueAtTime(.001, t + .1); b2.connect(bg); bg.connect(bus); b2.start(t); b2.stop(t + .12); }
     var P = { s: [2400, .38, .14, 'bandpass', 1.2], h: [8000, .1, .03, 'highpass', .7], o: [7000, .1, .16, 'highpass', .7], c: [3600, .22, .014, 'bandpass', 8], r: [1600, .22, .03, 'bandpass', 5], t: [300, .5, .1, 'lowpass', 1] }[k]; if (!P) return;
     var s = AC.createBufferSource(), fl = AC.createBiquadFilter(), g3 = AC.createGain(); s.buffer = noiseBuf; s.playbackRate.value = k === 'c' ? 2.5 : 1; fl.type = P[3]; fl.frequency.value = P[0]; fl.Q.value = P[4];
     g3.gain.setValueAtTime(P[1] * g, t); g3.gain.exponentialRampToValueAtTime(.001, t + P[2]); s.connect(fl); fl.connect(g3); g3.connect(bus);
-    if (k === 'c' || k === 'r') { var se = AC.createGain(); se.gain.value = .5; g3.connect(se); se.connect(revIn); if (song.echo) se.connect(dly); }   // Björk's clicks, in a room
+    if (k === 'c' || k === 'r' || k === 's') { var se = AC.createGain(); se.gain.value = k === 's' ? 1.1 : .7; g3.connect(se); se.connect(revIn); if (song.echo) se.connect(dly); }   // Björk's clicks, in a room
     s.start(t); s.stop(t + P[2] + .02);
   }
 
@@ -144,7 +181,7 @@
   var LAYER = { lead: 0, harm: 1, drum: 2, bass: 3 };
   function tick(until) {
     if (!song || !AC) return; if (until == null) until = AC.currentTime + .2;
-    var S = song, sd = 60 / S.bpm / 4, beat = 4;
+    var S = song, sd = sdOf(S), beat = 4;
     while (nextT < until) {
       // the form, four passes long: A, A with a lifted echo, the B section (or A again with a fill), then A as a sparse breath
       var ph = (S.loops || 0) % 4, C = ph === 2 && S.CB ? S.CB : S.C, swing = (step % 2 === 1 && S.sw) ? S.sw * sd : 0, inBar = step % C.M, last = C.L - step;
@@ -163,6 +200,7 @@
         var hum = v.mel ? (Math.random() - .5) * .008 : 0;   // a breath of human timing in the melody
         e.n.forEach(function (m) { note(m, nextT + swing + hum, len, v.i || 'p25', g / Math.sqrt(e.n.length), v); });
         if (ph === 1 && v.mel && !S.amb) note(e.n[0] + 12, nextT + swing + hum + .012, Math.min(len, 1.2), 'glass', g * .22, { room: .9, echo: .5 });
+        if (v.mel && v.i !== 'voice' && e.d >= 3 && ph !== 3 && !S.novox) note(e.n[0] + (e.n[0] < 64 ? 12 : 0), nextT + swing + hum + .03, len * 1.1, 'voice', g * .55, { room: 1, echo: .6 });   // the voice under every held note
       });
       step++; nextT += sd;
       if (step >= C.L) { step = 0; S.loops = (S.loops || 0) + 1; }
@@ -348,12 +386,57 @@
       v: [{ pad: 'x - - - - - - - - - - -', o: 3, i: 'pad', g: .7 }, { bass: 'R - - - - - - - - - - -', i: 'hum', g: .55 }, { arp: '. . . . 2 . . . 3 . . .', o: 4, i: 'box', g: .45, echo: .7, from: 1 },
         { mel: 'B4 - - - - - A4 - D5 - - - | C#5 - - - - - A4 - - - - - | B4 - - - G4 - F#4 - - - E4 - | G4 - - - - - - - - - - - | B4 - - - - - D5 - F#5 - - - | F#5 - - - - - D5 - - - - - | E5 - - - D5 - B4 - - - G4 - | A4 - - - - - - - - - - -', i: 'lead', g: .55, echo: .45 }] },
     ending: { name: 'It Was Enough', bpm: 54, m: 12, echo: [8, .6, .55], wow: 5, chords: 'Gmaj7 Cmaj7#11',
-      v: [{ pad: 'x - - - - - - - - - - -', o: 3, i: 'pad', g: .55 }, { mel: 'B5 - - - - - - - - - - - | . . . . . . . . . . . .', i: 'glass', g: .6, echo: .9 }] }
+      v: [{ pad: 'x - - - - - - - - - - -', o: 3, i: 'pad', g: .55 }, { mel: 'B5 - - - - - - - - - - - | . . . . . . . . . . . .', i: 'glass', g: .6, echo: .9 }] },
+
+    /* ----- the dream tracks: ten pieces written only to float. Slow, wide, wordless; chorused jangle, halo and hall ----- */
+    dream_coin: { dream: 1, name: 'A Coin That Never Lands', bpm: 54, m: 12, echo: [6, .55, .5], wow: 10, chords: 'Emaj7 C#m9 Amaj7 B7sus4',
+      v: [{ pad: 'x - - - - - - - - - - -', o: 3, i: 'pad', g: .8 }, { bass: 'R - - - - - - - - - - -', i: 'hum', g: .5 },
+        { arp: '0 - - 2 - - 1 - - 3 - -', o: 4, i: 'glass', g: .38, echo: .8 },
+        { mel: 'B5 - - - - - - - G#5 - - - | E5 - - - - - - - - - - - | C#5 - - - E5 - - - G#5 - - - | F#5 - - - - - - - - - - -', i: 'voice', g: .9, echo: .7 }] },
+    dream_bench: { dream: 1, name: 'The Staying Side', bpm: 58, m: 12, echo: [6, .5, .45], wow: 8, chords: 'Dmaj9 Bm11 Gmaj7#11 A7sus4 Dmaj9 F#m7 Gmaj9 A7sus4',
+      v: [{ pad: 'x - - - - - - - - - - -', o: 3, i: 'pad', g: .7 }, { bass: 'R - - - - - - - - - - -', i: 'hum', g: .5 },
+        { arp: '0 - 1 - 2 - 3 - 2 - 1 -', o: 4, i: 'box', g: .3, echo: .7 },
+        { mel: 'F#5 - - - - - E5 - - - D5 - | D5 - - - - - - - - - - - | B4 - - - D5 - - - F#5 - - - | E5 - - - - - - - - - - - | F#5 - - - A5 - - - F#5 - - - | C#5 - - - - - - - - - - - | D5 - - - - - B4 - - - D5 - | E5 - - - - - - - - - - -', i: 'glass', g: .8, echo: .8 }] },
+    dream_fountain: { dream: 1, name: 'Eleven Seconds of Water', bpm: 66, m: 16, echo: [6, .5, .45], wow: 9, chords: 'Amaj9 F#m9 Dmaj7 E6',
+      v: [{ pad: 'x - - - - - - - - - - - - - - -', o: 3, i: 'pad', g: .6 }, { bass: 'R - - - - - - - 5 - - - - - - -', i: 'hum', g: .5 },
+        { arp: '0 2 1 3 0 2 1 3 0 2 1 3 0 2 1 3', o: 4, i: 'pluck', g: .24, echo: .85 },
+        { mel: 'E5 - - - - - - - C#5 - - - E5 - - - | G#5 - - - - - - - - - - - F#5 - - - | F#5 - - - - - - - A5 - - - F#5 - - - | E5 - - - - - - - - - - - - - - -', i: 'voice', g: .85, echo: .7 }] },
+    dream_lift: { dream: 1, name: 'Lift Light', bpm: 50, m: 12, echo: [6, .55, .5], wow: 11, chords: 'Fmaj7#11 Cmaj7 Dm9 Am7',
+      v: [{ pad: 'x - - - - - - - - - - -', o: 3, i: 'pad', g: .85 }, { bass: 'R - - - - - - - - - - -', i: 'hum', g: .5 },
+        { arp: '. . . 2 . . . . . 3 . .', o: 5, i: 'glass', g: .32, echo: .9 },
+        { mel: 'A5 - - - - - - - - - G5 - | E5 - - - - - - - - - - - | F5 - - - - - E5 - - - D5 - | C5 - - - - - - - - - - -', i: 'voice', g: .8, echo: .8 }] },
+    dream_glasshouse: { dream: 1, name: 'Glasshouse Choir', bpm: 60, m: 12, echo: [6, .5, .45], wow: 8, chords: 'Gmaj9 Em9 Cmaj9 D7sus4',
+      v: [{ pad: 'x - - - - - - - - - - -', o: 3, i: 'pad', g: .6 }, { bass: 'R - - - - - - - - - - -', i: 'hum', g: .45 },
+        { arp: '0 - 2 - 1 - 3 - 1 - 2 -', o: 4, i: 'glass', g: .26, echo: .8 },
+        { mel: 'D6 - - - - - B5 - - - - - | G5 - - - - - - - - - - - | E5 - - - G5 - - - B5 - - - | A5 - - - - - - - - - - -', i: 'voice', g: .7, echo: .7 },
+        { mel: 'B4 - - - - - G4 - - - - - | E4 - - - - - - - - - - - | C5 - - - - - E5 - - - - - | D5 - - - - - - - - - - -', i: 'voice', g: .5, l: 'harm' }] },
+    dream_tether: { dream: 1, name: 'Hymn for the Tether', bpm: 52, m: 12, echo: [6, .55, .5], wow: 9, chords: 'Bbmaj7 Gm9 Ebmaj7#11 F7sus4 Bbmaj7 Dm7 Ebmaj9 F7sus4',
+      v: [{ pad: 'x - - - - - - - - - - -', o: 3, i: 'pad', g: .75 }, { bass: 'R - - - - - - - - - - -', i: 'hum', g: .55 },
+        { arp: '0 - - 1 - - 2 - - 3 - -', o: 4, i: 'glass', g: .3, echo: .8, from: 1 },
+        { mel: 'D5 - - - - - F5 - - - - - | D5 - - - - - - - - - - - | G5 - - - - - F5 - - - Eb5 - | C5 - - - - - - - - - - - | D5 - - - F5 - - - Bb5 - - - | A5 - - - - - - - - - - - | G5 - - - - - F5 - - - D5 - | C5 - - - - - - - - - - -', i: 'lead', g: .55, echo: .7 }] },
+    dream_rain: { dream: 1, name: 'An Hour of Rain', bpm: 70, m: 16, echo: [6, .5, .45], wow: 8, chords: 'C#m9 Amaj7 Emaj7 B7sus4',
+      v: [{ pad: 'x - - - - - - - - - - - - - - -', o: 3, i: 'pad', g: .6 }, { bass: 'R - - - - - - - - - - - 5 - - -', i: 'hum', g: .5 },
+        { dr: 'c . . . . . . . c . . . . . r .', g: .45 },
+        { arp: '0 - 2 - 1 - 3 - 2 - 1 - 3 - 2 -', o: 4, i: 'box', g: .26, echo: .8 },
+        { mel: 'G#5 - - - - - - - E5 - - - - - - - | C#5 - - - - - - - - - - - E5 - - - | B4 - - - - - - - G#5 - - - - - - - | F#5 - - - - - - - - - - - - - - -', i: 'voice', g: .85, echo: .7 }] },
+    dream_wren: { dream: 1, name: 'Wren’s Calendar', bpm: 62, m: 12, echo: [6, .5, .45], wow: 7, chords: 'Cmaj7 Am9 Fmaj7 G6',
+      v: [{ pad: 'x - - - - - - - - - - -', o: 3, i: 'pad', g: .6 }, { bass: 'R - - - - - 5 - - - - -', i: 'hum', g: .5 },
+        { arp: '0 1 2 3 2 1 0 1 2 3 2 1', o: 4, i: 'box', g: .22, echo: .7 },
+        { mel: 'G5 - - - - - E5 - - - - - | C5 - - - - - - - E5 - - - | A5 - - - - - G5 - - - F5 - | D5 - - - - - - - - - - -', i: 'glass', g: .8, echo: .8 }] },
+    dream_white: { dream: 1, amb: 1, novox: 1, name: 'Going White', bpm: 46, m: 12, echo: [8, .55, .55], wow: 12, chords: 'Ebmaj7 Abmaj7#11 Ebmaj7 Bb7sus4',
+      v: [{ pad: 'x - - - - - - - - - - -', o: 3, i: 'pad', g: .8 }, { bass: 'R - - - - - - - - - - -', i: 'hum', g: .45 },
+        { mel: 'G5 - - - - - - - - - - - | C6 - - - - - - - Bb5 - - - | G5 - - - - - - - - - - - | F5 - - - - - - - - - - -', i: 'voice', g: .75, echo: .9 },
+        { arp: '. . . . . . 3 . . . . .', o: 5, i: 'glass', g: .3, echo: .9 }] },
+    dream_sea: { dream: 1, name: 'Flat Grey Sea', bpm: 56, m: 12, echo: [6, .55, .5], wow: 10, chords: 'Dm9 Bbmaj7 Fmaj7 Csus2',
+      v: [{ pad: 'x - - - - - - - - - - -', o: 3, i: 'pad', g: .7 }, { bass: 'R - - - - - - - - - - -', i: 'hum', g: .5 },
+        { arp: '0 - - - 2 - - - 1 - - -', o: 4, i: 'glass', g: .3, echo: .85 },
+        { mel: 'E5 - - - - - F5 - - - - - | D5 - - - - - - - - - - - | C5 - - - - - A4 - - - C5 - | D5 - - - - - - - - - - -', i: 'voice', g: .8, echo: .8 }] }
   };
   // loudness, measured song by song so nothing jumps out or disappears when the music changes
   var VOL = {"title":1.0,"plaza":1.31,"lastweek":1.2,"commons":0.81,"halflight":0.82,"gardens":0.87,"undercroft":0.86,"bastion":0.56,"quiet":2.6,"terminal":0.81,"line":0.84,"patchwork":1.01,"upper":0.8,"cold":0.98,"concourse":0.78,"infirmary":0.59,"margin":0.66,"stacks":0.98,"ring0":0.87,"waterworks":0.71,"registry":0.92,"observatory":2.13,"deep":0.6,"anchor":0.6,"unalloc":2.28,"tether":0.62,"upstream":0.77,"successor":0.67,"firmware":0.54,"rack":0.59,"console":2.6,"index":1.26,"deadletter":0.7,"renderfarm":0.86,"coldboot":2.6,"sprawl":0.83,"battle":0.62,"battle2":0.91,"boss":0.53,"corvin":0.85,"void":1.45,"eol":0.53,"interlude":0.7,"chorus":0.66,"farewell":1.16,"letter":1.98,"bench":1.32,"ending":2.6};
   Object.keys(VOL).forEach(function (k) { if (SONGS[k]) SONGS[k].vol = VOL[k]; });
-  Object.keys(SONGS).forEach(function (k) { SONGS[k].C = compile(SONGS[k]); if (!SONGS[k].amb) SONGS[k].CB = bSection(SONGS[k]); });
+  Object.keys(SONGS).forEach(function (k) { if (SONGS[k].dream && !SONGS[k].vol) SONGS[k].vol = 1.7; });   // the dream tracks are mostly air; bring them up to the others
+  Object.keys(SONGS).forEach(function (k) { SONGS[k].id = k; SONGS[k].C = compile(SONGS[k]); if (!SONGS[k].amb) SONGS[k].CB = bSection(SONGS[k]); });
 
   // where each district's music lives
   var AREA_SONG = { plaza: 'plaza', commons: 'commons', halflight: 'halflight', gardens: 'gardens', undercroft: 'undercroft', bastion: 'bastion', quiet: 'quiet', terminal: 'terminal', line: 'line', patchwork: 'patchwork',
@@ -366,11 +449,12 @@
     if (cur === name) return;
     if (!ctx()) return; if (AC.state === 'suspended') AC.resume();
     var now = AC.currentTime, old = bus;   // crossfade: the old song fades under the new one instead of stopping dead
-    if (old) { old.gain.cancelScheduledValues(now); old.gain.setValueAtTime(old.gain.value, now); old.gain.linearRampToValueAtTime(0, now + .9); setTimeout(function () { try { old.disconnect(); } catch (e) {} }, 1600); }
-    bus = AC.createGain(); bus.gain.setValueAtTime(0, now); bus.gain.linearRampToValueAtTime(SONGS[name].vol || 1, now + .7); bus.connect(master);
+    if (old) { old.gain.cancelScheduledValues(now); old.gain.setValueAtTime(old.gain.value, now); old.gain.linearRampToValueAtTime(0, now + 2.2); setTimeout(function () { try { old.disconnect(); } catch (e) {} }, 3000); }
+    bus = AC.createGain(); bus.gain.setValueAtTime(0, now); bus.gain.linearRampToValueAtTime(SONGS[name].vol || 1, now + 1.6); bus.connect(master);
     cur = name; song = SONGS[name]; if (window.MeridianMusic.onplay) window.MeridianMusic.onplay(name); song.loops = 0; step = 0; nextT = now + .1;
-    var sd = 60 / song.bpm / 4, E = song.echo || [3, 0, 0];
-    dly.delayTime.setValueAtTime(Math.min(1.9, E[0] * sd), now); fbk.gain.setValueAtTime(Math.min(.5, E[1]), now); wet.gain.setValueAtTime(E[2] * .8, now);
+    var sd = sdOf(song), E = song.echo || [6, .4, .3];
+    dly.delayTime.setValueAtTime(Math.min(1.9, (E[0] || 6) * sd), now); fbk.gain.setValueAtTime(Math.min(.55, Math.max(.4, E[1])), now); wet.gain.setValueAtTime(Math.max(.32, E[2]) * .8, now);
+    if (wowG) wowG.gain.setValueAtTime(Math.max(6, song.wow || 0), now);
     if (!timer) timer = setInterval(function () { tick(); }, 40);
   }
   function stop() {
@@ -379,14 +463,14 @@
   }
   // render a song to audio offline (for listening outside the game, and for tests)
   function render(name, sec) {
-    var keep = [AC, an, master, comp, rev, revIn, dly, fbk, wet, bus, cur, song, step, nextT, timer], OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    var keep = [AC, an, master, comp, rev, revIn, dly, fbk, wet, bus, cur, song, step, nextT, timer, wowG, haloIn], OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
     var off = new OAC(2, Math.floor(44100 * sec), 44100); timer = null; ctx(off);
     bus = AC.createGain(); bus.gain.value = SONGS[name].vol || 1; bus.connect(master);
     cur = name; song = SONGS[name]; song.loops = 0; step = 0; nextT = .05;
-    var sd = 60 / song.bpm / 4, E = song.echo || [3, 0, 0]; dly.delayTime.value = Math.min(1.9, E[0] * sd); fbk.gain.value = Math.min(.5, E[1]); wet.gain.value = E[2] * .8;
+    var sd = sdOf(song), E = song.echo || [6, .4, .3]; dly.delayTime.value = Math.min(1.9, (E[0] || 6) * sd); fbk.gain.value = Math.min(.55, Math.max(.4, E[1])); wet.gain.value = Math.max(.32, E[2]) * .8; if (wowG) wowG.gain.value = Math.max(6, song.wow || 0);
     tick(sec - .6);
     return off.startRendering().then(function (buf) {
-      AC = keep[0]; an = keep[1]; master = keep[2]; comp = keep[3]; rev = keep[4]; revIn = keep[5]; dly = keep[6]; fbk = keep[7]; wet = keep[8]; bus = keep[9]; cur = keep[10]; song = keep[11]; step = keep[12]; nextT = keep[13]; timer = keep[14];
+      AC = keep[0]; an = keep[1]; master = keep[2]; comp = keep[3]; rev = keep[4]; revIn = keep[5]; dly = keep[6]; fbk = keep[7]; wet = keep[8]; bus = keep[9]; cur = keep[10]; song = keep[11]; step = keep[12]; nextT = keep[13]; timer = keep[14]; wowG = keep[15]; haloIn = keep[16];
       return buf;
     });
   }

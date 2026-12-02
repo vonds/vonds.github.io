@@ -1,7 +1,7 @@
 # A speech mark comes back over anyone whose dialogue has changed since Vee last spoke to them, and not before.
 import os, asyncio, sys
 sys.path.insert(0, os.path.dirname(__file__))
-import ending as E
+import qhelp as E
 from playwright.async_api import async_playwright
 Q=E.Q
 async def main():
