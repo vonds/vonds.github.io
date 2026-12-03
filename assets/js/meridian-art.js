@@ -1829,12 +1829,15 @@
     person10(c, X, Y, o, t);
     if (o.look !== 'android') return;
     var pulse = .55 + .45 * Math.sin(t * 3 + (o.x || 0));
-    c.fillStyle = '#0a0c12'; c.fillRect(Math.round(X + 3), Math.round(Y), 10, 3);   // the visor, across the eyes
-    c.fillStyle = 'rgba(226,236,255,' + (.7 + .3 * pulse) + ')'; c.fillRect(Math.round(X + 4), Math.round(Y + 1), 8, 1);
-    c.fillStyle = 'rgba(226,236,255,.18)'; c.fillRect(Math.round(X + 2), Math.round(Y - 1), 12, 5);
-    c.fillStyle = '#8a8e98'; c.fillRect(Math.round(X + 11), Math.round(Y - 13), 1, 4);   // an antenna, with a light on it
-    c.fillStyle = 'rgba(255,255,255,' + pulse + ')'; c.fillRect(Math.round(X + 10), Math.round(Y - 14), 3, 2);
-    c.fillStyle = 'rgba(226,236,255,' + (.4 + .6 * pulse) + ')'; c.fillRect(Math.round(X + 7), Math.round(Y + 7), 2, 2);   // and one where the heart is
+    var away = o.dir === 'up';   // seen from behind: only the antenna shows
+    if (!away) {
+    c.fillStyle = '#0a0c12'; c.fillRect(Math.round(X + 2), Math.round(Y - 4), 12, 3);   // the visor, across the eyes
+    c.fillStyle = 'rgba(226,236,255,' + (.7 + .3 * pulse) + ')'; c.fillRect(Math.round(X + 3), Math.round(Y - 3), 10, 1);
+    c.fillStyle = 'rgba(226,236,255,.18)'; c.fillRect(Math.round(X + 1), Math.round(Y - 5), 14, 5); }
+    c.fillStyle = '#8a8e98'; c.fillRect(Math.round(X + 11), Math.round(Y - 12), 1, 4);   // an antenna, with a light on it
+    c.fillStyle = 'rgba(255,255,255,' + pulse + ')'; c.fillRect(Math.round(X + 10), Math.round(Y - 13), 3, 2);
+    if (!away) {
+      c.fillStyle = 'rgba(226,236,255,' + (.4 + .6 * pulse) + ')'; c.fillRect(Math.round(X + 7), Math.round(Y + 4), 2, 2); }   // and one where the heart is
   };
 
   // more things to furnish a city with

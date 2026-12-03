@@ -128,10 +128,22 @@
     if (L.plateLight) { p.V = 'rgb(252,252,255)'; p.M = 'rgb(206,206,214)'; p.m = 'rgb(140,140,150)'; p.v = 'rgb(52,52,58)'; }   // war plate: polished white
     else { p.V = 'rgb(168,168,178)'; p.M = 'rgb(84,84,94)'; p.m = 'rgb(44,44,52)'; p.v = 'rgb(16,16,20)'; }   // or gunmetal
     p.Z = 'rgb(255,255,255)';   // the glow in the eye slits
+    p.I = 'rgb(236,236,240)';   // the catchlight in an eye
     if (L.sil) { for (var s2 in p) p[s2] = 'rgb(10,10,11)'; p.W = 'rgb(242,242,242)'; }
     return p;
   }
   var cache = {};
+  // the outline every sprite gets: a solid dark line hugging the figure, and on a dark ground a faint light rim outside it
+  function ring(c, w, h, light, sil) {
+    var d = c.getImageData(0, 0, w, h).data, inner = [], seen = {};
+    function solid(a, b) { return a >= 0 && b >= 0 && a < w && b < h && d[(b * w + a) * 4 + 3] > 200; }
+    function near(x, y, f) { return [[1, 0], [-1, 0], [0, 1], [0, -1]].some(function (o) { return f(x + o[0], y + o[1]); }); }
+    for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) if (!d[(y * w + x) * 4 + 3] && near(x, y, solid)) { inner.push(x, y); seen[x + ',' + y] = 1; }
+    c.fillStyle = sil ? 'rgba(242,242,242,.92)' : 'rgb(12,12,14)'; for (var i = 0; i < inner.length; i += 2) c.fillRect(inner[i], inner[i + 1], 1, 1);
+    if (light || sil) return;
+    c.fillStyle = 'rgba(236,236,236,.34)';
+    for (var y2 = 0; y2 < h; y2++) for (var x2 = 0; x2 < w; x2++) if (!d[(y2 * w + x2) * 4 + 3] && !seen[x2 + ',' + y2] && near(x2, y2, function (a, b) { return seen[a + ',' + b]; })) c.fillRect(x2, y2, 1, 1);
+  }
   function frame(name, L, onLight) {
     L = L || LOOK;
     var lightBg = onLight || !!(T && T.light), key = L.name + name + (lightBg ? 'L' : 'D');
@@ -167,7 +179,7 @@
     if (L.round) map(ROUND);
     if (L.big) { px(13, 7, 'E'); px(14, 7, 'W'); px(13, 8, 'E'); px(14, 8, 'E'); px(15, 10, 'R'); px(16, 10, 'R'); px(16, 11, 'E'); }
     else if (L.sil) { px(13, 7, 'W'); px(13, 8, 'W'); }
-    else { px(13, 7, 'E'); px(13, 8, 'E'); }
+    else { px(12, 7, 'I'); px(13, 7, 'E'); px(12, 8, 'E'); px(13, 8, 'E'); }
     if (!L.hoodUp && !L.pony && !L.noLocs) strand(FRONT, 1);
     if (L.extra) L.extra(px, pose, HEAD);
     leg(pose.fl, 'P', 'B');
@@ -176,12 +188,7 @@
       cells.forEach(function (cl, i) { if (i === cells.length - 1) return; [0, 1].forEach(function (d) { if (!own[(cl[0] - 1) + ',' + (cl[1] + d)]) px(11 + cl[0] - 1, 15 + cl[1] + d, 'd'); }); }); })();
     arm(pose.fa, 11, 'A');
     if (L.noOutline) return (cache[key] = cvs);
-    var id = c.getImageData(0, 0, 22, 26), d = id.data, out = [];
-    for (var y = 0; y < 26; y++) for (var x = 0; x < 22; x++) {
-      if (d[(y * 22 + x) * 4 + 3]) continue;
-      if ([[1,0],[-1,0],[0,1],[0,-1]].some(function (o) { var xx = x + o[0], yy = y + o[1]; return xx >= 0 && yy >= 0 && xx < 22 && yy < 26 && d[(yy * 22 + xx) * 4 + 3] > 200; })) out.push(x, y);
-    }
-    c.fillStyle = L.sil ? 'rgba(242,242,242,.92)' : lightBg ? 'rgba(20,20,22,.55)' : 'rgba(236,236,236,.38)'; for (var i = 0; i < out.length; i += 2) c.fillRect(out[i], out[i + 1], 1, 1);
+    ring(c, 22, 26, lightBg, L.sil);
     return (cache[key] = cvs);
   }
   function P() { return Math.max(2, Math.round(2.9 * k * DPR)) / DPR; }
@@ -1222,32 +1229,53 @@
     var S = 3, R = 1, cur = null, hideT = 0;
     function scale() { R = Math.min(3, window.devicePixelRatio || 1); S = innerWidth < 640 ? 2.4 : 3; cv2.width = Math.round(GW * S * R); cv2.height = Math.round(GH * S * R); cv2.style.width = GW * S + 'px'; cv2.style.height = GH * S + 'px'; }
     // front-facing Vee (for when he turns to the visitor): left half, mirrored
+    // chibi proportions: a big round head (18 wide) over a small body (torso 6, arms 2 each side), short separate legs
+    // I is the catchlight in each eye; K is shaded skin, R is lit skin
     var FRONT_HALF = [
-      '...........', '.......DDDD', '.....DHHHHH', '....DHHhHHH', '...DHHHHHHh', '..HDHHHHHHH', '..DDHHSSSSS', '.HDdHHSSSSS', '.HDdHSSSESS',
-      '.HDDHSSSESS', '.HHHHSSSSSS', '.HHHHSRSSSS', '.HHHH.SSSSE', '.HHHH..SSSS', '.......TTTT', '......STTTT', '......STTTT', '......STTTT',
-      '.......TTTT', '.......LLLL', '........PP.', '........PP.', '........PP.', '.......BBB.', '...........', '...........'];
+      '...........', '.......DDDD', '.....DDHHHH', '....DHHHhHH', '...DHHHhHHH', '..DHHHHHHHH', '.DDDHHSHHSH', '.DdDHSSIESS', '.DdDHSSEESS',
+      '.DDDHSSEESS', '..HHHRSSSSS', '..HHHSSSSSK', '...HHKSSSSS', '...HHH.KSSS', '........TTT', '........TTT', '........TTT', '........TTT',
+      '........TTT', '........LLL', '........PP.', '........PP.', '........PP.', '.......BBB.', '...........', '...........'];
+    // everyone else starts from the same head with short hair and ears in place of Vee's locs and headphones
+    var BASE_HALF = [
+      '...........', '.......HHHH', '.....HHHhHH', '....HHHhHHH', '...HHHhHHHH', '...HHHHHHHH', '..HHHHSHHSH', '..HHSSSIESS', '..KHSSSEESS',
+      '..KHSSSEESS', '...SRSSSSSS', '...SSSSSSSK', '....KSSSSSS', '......KSSSS', '........TTT', '........TTT', '........TTT', '........TTT',
+      '........TTT', '........LLL', '........PP.', '........PP.', '........PP.', '.......BBB.', '...........', '...........'];
+    function shirtTones(x, pal) {
+      var tp = x.getImageData(10, 16, 1, 1).data;
+      return { s: 'rgb(' + tp[0] + ',' + tp[1] + ',' + tp[2] + ')', d: 'rgb(' + (tp[0] * .78 | 0) + ',' + (tp[1] * .78 | 0) + ',' + (tp[2] * .78 | 0) + ')', c: 'rgb(' + (tp[0] * .55 | 0) + ',' + (tp[1] * .55 | 0) + ',' + (tp[2] * .55 | 0) + ')' };
+    }
+    // two short arms beside the torso: a lit outer sleeve, a shaded inner one, a hand; they swing opposite the legs
+    function frontArms(x, pal, step, o) {
+      o = o || {}; var t = shirtTones(x, pal), E2 = 'rgb(12,12,14)';
+      [[6, 7, 5], [15, 14, 16]].forEach(function (A, side) {
+        var swing = step ? ((step === 1) === (side === 1) ? -1 : 1) : 0, end = 18 + swing;
+        for (var y = 14; y <= end; y++) {
+          var hand = y >= end, bare = !hand && o.short && y >= 16;
+          var outer = hand ? (o.glove ? 'rgb(30,30,34)' : o.back ? t.d : pal.R) : bare ? pal.S : (o.plate ? (y === 14 ? o.plateL : o.plate) : t.s);
+          var inner = hand ? (o.glove ? 'rgb(30,30,34)' : o.back ? t.d : pal.S) : bare ? pal.K : (o.plate || t.c);
+          if (hand && o.glove && y === end) outer = 'rgb(236,236,240)';
+          x.fillStyle = outer; x.fillRect(A[0], y, 1, 1); x.fillStyle = inner; x.fillRect(A[1], y, 1, 1);
+          if (o.edge) { x.fillStyle = E2; x.fillRect(A[2], y, 1, 1); }
+        }
+        if (o.edge) { x.fillStyle = E2; x.fillRect(Math.min(A[0], A[1]), end + 1, 2, 1); }
+      });
+    }
     // locs: thick, wavy strands that fall past the waist, matching the side view
     var WAVE = [0, 0, 0, 1, 1, 1];
     function locsFront(x, pal, step) {
-      function strand(x0, y, last) { [0, 1].forEach(function (k) { var c = last || k ? 'H' : 'h'; x.fillStyle = pal[c]; x.fillRect(x0 + k, y, 1, 1); x.fillRect(21 - x0 - k, y, 1, 1); }); }
+      function px(x0, y, c) { x.fillStyle = pal[c]; x.fillRect(x0, y, 1, 1); x.fillRect(21 - x0, y, 1, 1); }
       for (var y = 10; y <= 20; y++) { x.clearRect(0, y, 6, 1); x.clearRect(16, y, 6, 1); }
-      for (var y1 = 10; y1 <= 20; y1++) strand(WAVE[y1 % 6], y1, y1 === 20);            // outer strand
-      for (var y2 = 10; y2 <= 19; y2++) strand(2 + WAVE[(y2 + 2) % 6], y2, y2 === 19);        // inner strand, behind the arm
-      // arms stay in front of the locs: a dark edge, a light sleeve, a bright hand, so they never read as hair
-      function both(cx0, y, c) { x.fillStyle = c; x.fillRect(cx0, y, 1, 1); x.fillRect(21 - cx0, y, 1, 1); }
-      var tp = x.getImageData(8, 15, 1, 1).data, shirt = 'rgb(' + tp[0] + ',' + tp[1] + ',' + tp[2] + ')', shirtD = 'rgb(' + (tp[0] * .82 | 0) + ',' + (tp[1] * .82 | 0) + ',' + (tp[2] * .82 | 0) + ')', shirtC = 'rgb(' + (tp[0] * .6 | 0) + ',' + (tp[1] * .6 | 0) + ',' + (tp[2] * .6 | 0) + ')';   // sleeves match the shirt
-      for (var y3 = 14; y3 <= 18; y3++) { both(4, y3, 'rgb(14,14,16)'); both(5, y3, y3 <= 16 ? shirtD : pal.R); both(6, y3, y3 <= 16 ? shirt : pal.R); if (y3 <= 16) both(7, y3, shirtC); }
-      both(5, 19, 'rgb(14,14,16)'); both(6, 19, 'rgb(14,14,16)'); both(5, 13, 'rgb(14,14,16)');
-      if (step) {   // arms swing opposite the legs: the hand on the planted-foot side comes forward (up a row), the other trails
-        var fx = step === 1 ? 15 : 5;
-        x.fillStyle = pal.R; x.fillRect(fx, 16, 2, 1); x.fillStyle = 'rgb(14,14,16)'; x.fillRect(fx, 18, 2, 2);
-        var bx = step === 1 ? 5 : 15; x.fillStyle = pal.R; x.fillRect(bx, 19, 2, 1); x.fillStyle = 'rgb(14,14,16)'; x.fillRect(bx, 20, 2, 1);
-      }
+      // the locs fall from under the headphones to the hip: three strands a side, each a lit edge and a dark core
+      for (var y1 = 10; y1 <= 19; y1++) { var w = WAVE[y1 % 6]; px(2 + w, y1, y1 === 19 ? 'H' : 'h'); px(3 + w, y1, 'H'); }
+      for (var y2 = 10; y2 <= 18; y2++) { var w2 = WAVE[(y2 + 3) % 6]; px(4 + w2, y2, y2 % 3 ? 'H' : 'h'); px(5, y2, 'H'); }
+      frontArms(x, pal, step, { short: LOOK.sleeves === 'short', edge: 1 });
     }
     function locsBack(x, pal) {
-      for (var y0 = 12; y0 <= 21; y0++) { x.clearRect(3, y0, 16, 1); if (y0 <= 20) { x.fillStyle = 'rgba(236,236,236,.38)'; x.fillRect(3, y0, 16, 1); } }   // the light seams between strands
-      for (var k = 0; k < 5; k++) for (var y = 12; y <= 21 - (k % 2); y++) {
-        var x0 = 3 + k * 3 + WAVE[(y + k * 2) % 6], end = y === 21 - (k % 2);
+      frontArms(x, pal, 0, { back: 1 });
+      for (var y0 = 12; y0 <= 20; y0++) x.clearRect(3, y0, 16, 1);
+      for (var k = 0; k < 6; k++) for (var y = 12; y <= 20 - (k % 2); y++) {   // a curtain of locs down the back, each strand lit on its left
+        var x0 = 3 + k * 3 - (k > 2 ? 1 : 0) + WAVE[(y + k * 2) % 6] * (k < 3 ? 1 : -1), end = y === 20 - (k % 2);
+        if (x0 > 18) x0 = 18;
         x.fillStyle = pal[end ? 'H' : 'h']; x.fillRect(x0, y, 1, 1); x.fillStyle = pal.H; x.fillRect(x0 + 1, y, 1, 1);
       }
       for (var y4 = 20; y4 <= 22; y4++) { x.fillStyle = pal.P; x.fillRect(8, y4, 2, 1); x.fillRect(12, y4, 2, 1); }   // legs show below the hair
@@ -1270,17 +1298,12 @@
       var pal = palette(LOOK), c = document.createElement('canvas'); c.width = 22; c.height = 26; var x = c.getContext('2d');
       FRONT_HALF.forEach(function (half, y) {
         var row = half + half.split('').reverse().join('');
-        for (var i = 0; i < 22; i++) { var ch = row.charAt(i); if (ch === '.') continue; if (blink && ch === 'E') ch = 'S'; x.fillStyle = pal[ch] || pal.S; x.fillRect(i, y, 1, 1); }
+        for (var i = 0; i < 22; i++) { var ch = row.charAt(i); if (ch === '.') continue; if (blink && (ch === 'E' || ch === 'I')) ch = 'S'; x.fillStyle = pal[ch] || pal.S; x.fillRect(i, y, 1, 1); }
       });
-      if (blink) { x.fillStyle = pal.E; x.fillRect(7, 8, 1, 1); x.fillRect(14, 8, 1, 1); }
+      if (blink) { x.fillStyle = pal.E; x.fillRect(7, 9, 2, 1); x.fillRect(13, 9, 2, 1); }
       stepLegs(x, pal, step);
       locsFront(x, pal, step);
-      var d = x.getImageData(0, 0, 22, 26).data, pts = [];
-      for (var yy = 0; yy < 26; yy++) for (var xx = 0; xx < 22; xx++) {
-        if (d[(yy * 22 + xx) * 4 + 3]) continue;
-        if ([[1,0],[-1,0],[0,1],[0,-1]].some(function (o) { var a = xx + o[0], b = yy + o[1]; return a >= 0 && b >= 0 && a < 22 && b < 26 && d[(b * 22 + a) * 4 + 3] > 200; })) pts.push(xx, yy);
-      }
-      x.fillStyle = light ? 'rgba(20,20,22,.55)' : 'rgba(236,236,236,.38)'; for (var j = 0; j < pts.length; j += 2) x.fillRect(pts[j], pts[j + 1], 1, 1);
+      ring(x, 22, 26, light);
       return (frontCache[key] = c);
     }
     // out of breath, from the side: bent over, hands on knees (facing right; flipped when he faces left)
@@ -1304,12 +1327,7 @@
           x.fillStyle = pal[ch] || pal.S; x.fillRect(i, y + dy, 1, 1);
         }
       });
-      var d = x.getImageData(0, 0, 22, 26).data, pts = [];
-      for (var yy = 0; yy < 26; yy++) for (var xx = 0; xx < 22; xx++) {
-        if (d[(yy * 22 + xx) * 4 + 3]) continue;
-        if ([[1,0],[-1,0],[0,1],[0,-1]].some(function (o) { var a = xx + o[0], b = yy + o[1]; return a >= 0 && b >= 0 && a < 22 && b < 26 && d[(b * 22 + a) * 4 + 3] > 200; })) pts.push(xx, yy);
-      }
-      x.fillStyle = light ? 'rgba(20,20,22,.55)' : 'rgba(236,236,236,.38)'; for (var j = 0; j < pts.length; j += 2) x.fillRect(pts[j], pts[j + 1], 1, 1);
+      ring(x, 22, 26, light);
       return (pantCache[key] = c);
     }
     var backCache = {};
@@ -1318,63 +1336,22 @@
       var pal = palette(LOOK), c = document.createElement('canvas'); c.width = 22; c.height = 26; var x = c.getContext('2d');
       FRONT_HALF.forEach(function (half, y) {
         var row = half + half.split('').reverse().join('');
-        for (var i = 0; i < 22; i++) { var ch = row.charAt(i); if (ch === '.') continue; if (y <= 13 && 'SERK'.indexOf(ch) >= 0) ch = (i + y) % 5 ? 'H' : 'h'; x.fillStyle = pal[ch] || pal.S; x.fillRect(i, y, 1, 1); }
+        for (var i = 0; i < 22; i++) { var ch = row.charAt(i); if (ch === '.') continue; if (y <= 13 && 'SERKI'.indexOf(ch) >= 0) ch = (i + y) % 5 ? 'H' : 'h'; x.fillStyle = pal[ch] || pal.S; x.fillRect(i, y, 1, 1); }
       });
       locsBack(x, pal);
       if (step) {   // from behind: the lifted foot shows its sole, the hair sways the other way
         stepLegs(x, pal, step === 1 ? 2 : 1);
         x.fillStyle = pal.H; var sw = step === 1 ? 2 : 19; for (var ys = 14; ys <= 20; ys++) x.fillRect(sw, ys, 1, 1);
       }
-      var d = x.getImageData(0, 0, 22, 26).data, pts = [];
-      for (var yy = 0; yy < 26; yy++) for (var xx = 0; xx < 22; xx++) {
-        if (d[(yy * 22 + xx) * 4 + 3]) continue;
-        if ([[1,0],[-1,0],[0,1],[0,-1]].some(function (o) { var a = xx + o[0], b = yy + o[1]; return a >= 0 && b >= 0 && a < 22 && b < 26 && d[(b * 22 + a) * 4 + 3] > 200; })) pts.push(xx, yy);
-      }
-      x.fillStyle = light ? 'rgba(20,20,22,.55)' : 'rgba(236,236,236,.38)'; for (var j = 0; j < pts.length; j += 2) x.fillRect(pts[j], pts[j + 1], 1, 1);
+      ring(x, 22, 26, light);
       return (backCache[key] = c);
     }
 
     // the people of Meridian: built from Vee's own front view, with their own hair, clothes and faces
     var personCache = {};
-    function personImg(o) {
+    function personImg(o) {   // a still, front-facing townsperson, drawn the same way as everyone else
       o = o || {}; var key = JSON.stringify(o); if (personCache[key]) return personCache[key];
-      var L = { name: 'npc', skin: o.skin || '#7a4a30', hairc: '#141414', pants: o.pants || '#2b2b30', shoes: o.shoes || '#d8d8dc', top: o.top || '#5a5a62' };
-      if (o.body === 'scrubs') L.pants = L.top;
-      var pal = palette(L); if (o.gray) { pal.H = 'rgb(176,176,182)'; pal.h = 'rgb(206,206,212)'; }
-      var rows = FRONT_HALF.map(function (r) { return r.split(''); }), hair = o.hair || 'short';
-      function set(y, i, ch) { if (y >= 0 && y < 26 && i >= 0 && i < 11) rows[y][i] = ch; }
-      // strip Vee's headphones and locs, keep his face
-      for (var y = 0; y < 14; y++) for (var i = 0; i < 11; i++) { var ch = rows[y][i]; if (ch === 'D' || ch === 'd') ch = 'H'; if (y >= 5 && i <= 4) ch = '.'; rows[y][i] = ch; }
-      for (var y5 = 5; y5 <= 7; y5++) set(y5, 5, 'H');
-      // a natural, rounder hairline instead of the room Vee's locs need
-      set(4, 3, '.'); set(4, 4, '.'); set(3, 4, '.'); set(2, 5, '.'); set(4, 5, 'H');
-      if (hair === 'bald') { for (var b1 = 1; b1 <= 4; b1++) for (var b2 = 0; b2 < 11; b2++) if (rows[b1][b2] === 'H' || rows[b1][b2] === 'h') rows[b1][b2] = (b1 === 1 && b2 < 8) || b2 < 5 ? '.' : 'S'; set(2, 9, 'K'); for (var b3 = 5; b3 <= 7; b3++) set(b3, 5, b3 === 5 ? 'S' : 'H'); set(5, 4, '.'); }
-      if (hair === 'bun') { set(0, 9, 'H'); set(0, 10, 'H'); set(-1, 9, 'H'); }
-      if (hair === 'puffs') { [[1, 3], [1, 4], [2, 2], [2, 3], [2, 4], [3, 2], [3, 3]].forEach(function (q) { set(q[0], q[1], 'H'); }); set(2, 3, 'h'); }
-      if (hair === 'long') for (var l1 = 4; l1 <= 17; l1++) { set(l1, 4, l1 % 3 ? 'H' : 'h'); if (l1 >= 5) set(l1, 3, 'H'); }
-      if (hair === 'cap' || hair === 'beanie') { for (var c1 = 1; c1 <= 4; c1++) for (var c2 = 0; c2 < 11; c2++) if (rows[c1][c2] !== '.') rows[c1][c2] = c1 === 4 && hair === 'beanie' ? 'n' : 'N'; if (hair === 'cap') { for (var c3 = 3; c3 < 11; c3++) set(5, c3, 'N'); set(5, 4, 'n'); } else set(0, 10, 'n'); }
-      if (hair === 'hood') { for (var h1 = 1; h1 <= 14; h1++) { set(h1, 3, 'O'); set(h1, 4, h1 > 2 ? 'O' : '.'); } for (var h2 = 4; h2 < 11; h2++) { set(1, h2, 'O'); set(2, h2, 'O'); } set(3, 5, 'O'); set(3, 6, 'o'); }
-      if (o.phones) { for (var p1 = 7; p1 < 11; p1++) set(1, p1, 'D'); for (var p2 = 5; p2 <= 9; p2++) { set(p2, 3, 'D'); set(p2, 4, p2 === 6 || p2 === 7 ? 'd' : 'D'); } }
-      if (o.glasses) { [[7, 6], [7, 7], [7, 8], [8, 6], [8, 8], [9, 6], [9, 7], [9, 8], [8, 9], [8, 10]].forEach(function (q) { set(q[0], q[1], 'G'); }); }
-      if (o.beard) { for (var bd = 11; bd <= 13; bd++) for (var bx = 6; bx < 11; bx++) if (rows[bd][bx] === 'S' || rows[bd][bx] === 'E' || rows[bd][bx] === 'R') rows[bd][bx] = 'H'; }
-      var body = o.body;
-      if (body === 'apron') for (var a1 = 15; a1 <= 21; a1++) { set(a1, 8, 'W'); set(a1, 9, 'W'); set(a1, 10, 'W'); }
-      if (body === 'coat' || body === 'dress') for (var k1 = 19; k1 <= (body === 'coat' ? 22 : 21); k1++) for (var k2 = body === 'dress' ? 6 : 7; k2 < 11; k2++) set(k1, k2, k1 === 22 ? 'X' : 'T');
-      if (body === 'suit') { set(14, 10, 'W'); set(15, 10, 'W'); set(14, 9, 'W'); set(16, 10, 'X'); }
-      if (body === 'armor') { for (var r1 = 6; r1 < 11; r1++) { set(14, r1, 'A'); set(18, r1, 'A'); } set(15, 6, 'A'); }
-      if (body === 'scrubs') { set(14, 10, 'S'); set(15, 10, 'S'); }
-      var c = document.createElement('canvas'); c.width = 22; c.height = 27; var x = c.getContext('2d');
-      rows.forEach(function (half, yy) {
-        var row = half.join('') + half.slice().reverse().join('');
-        for (var i2 = 0; i2 < 22; i2++) { var ch2 = row.charAt(i2); if (ch2 === '.') continue; x.fillStyle = pal[ch2] || pal.S; x.fillRect(i2, yy + 1, 1, 1); }
-      });
-      if (hair === 'bun') { x.fillStyle = pal.H; x.fillRect(9, 0, 4, 1); }
-      var d = x.getImageData(0, 0, 22, 27).data, pts = [];
-      for (var yy2 = 0; yy2 < 27; yy2++) for (var xx = 0; xx < 22; xx++) {
-        if (d[(yy2 * 22 + xx) * 4 + 3]) continue;
-        if ([[1,0],[-1,0],[0,1],[0,-1]].some(function (q) { var a2 = xx + q[0], b4 = yy2 + q[1]; return a2 >= 0 && b4 >= 0 && a2 < 22 && b4 < 27 && d[(b4 * 22 + a2) * 4 + 3] > 200; })) pts.push(xx, yy2);
-      }
-      x.fillStyle = 'rgba(236,236,236,.38)'; for (var j = 0; j < pts.length; j += 2) x.fillRect(pts[j], pts[j + 1], 1, 1);
+      var c = document.createElement('canvas'); c.width = 22; c.height = 27; c.getContext('2d').drawImage(heroImg(personHero(o), 'front', 0), 0, 1);
       return (personCache[key] = c);
     }
     /* ---------- heroes: companions and rivals, drawn the way Vee is (front, back and side), each with their own silhouette ---------- */
@@ -1384,24 +1361,16 @@
     }
     function heroGrid(sp, back) {
       var g = [], hair = sp.hair, a = sp.acc || {};
-      FRONT_HALF.forEach(function (half) { var row = (half + half.split('').reverse().join('')).split(''); g.push(row); });
+      (hair === 'locs' ? FRONT_HALF : BASE_HALF).forEach(function (half) { var row = (half + half.split('').reverse().join('')).split(''); g.push(row); });
       while (g.length < 26) g.push('......................'.split(''));
       function set(x, y, ch) { if (y >= 0 && y < 26 && x >= 0 && x < 22) g[y][x] = ch; }
       function get(x, y) { return y >= 0 && y < 26 && x >= 0 && x < 22 ? g[y][x] : '.'; }
       function both(x, y, ch) { set(x, y, ch); set(21 - x, y, ch); }
-      if (hair !== 'locs') {   // take off Vee's locs and headphones; keep the head
-        for (var y = 0; y < 14; y++) for (var x = 0; x < 22; x++) { var ch = g[y][x]; if (ch === 'D' || ch === 'd') ch = 'H'; if (y >= 5 && (x <= 4 || x >= 17)) ch = '.'; g[y][x] = ch; }
-        for (var y5 = 5; y5 <= 7; y5++) both(5, y5, 'H');
-        both(3, 4, '.'); both(4, 4, '.'); both(4, 3, '.'); both(5, 2, '.'); both(5, 4, 'H');
-      }
-      var face = function (ch) { return 'SERK'.indexOf(ch) >= 0; };
-      if (hair !== 'locs' && hair !== 'hood' && hair !== 'long') {   // a rounder head with ears, now that no hair hides the corners
-        both(5, 13, '.'); both(6, 13, get(6, 13) === '.' ? '.' : 'S'); both(5, 12, '.'); both(5, 6, get(5, 6) === 'H' ? 'H' : '.');
-        if (!back) { both(4, 8, 'K'); both(4, 9, 'K'); } else { both(4, 8, 'S'); both(4, 9, 'S'); }
-      }
-      if (back) for (var yb = 0; yb < 14; yb++) for (var xb = 0; xb < 22; xb++) if (face(g[yb][xb])) g[yb][xb] = (hair === 'buzz' || hair === 'mohawk') ? (yb < 4 ? 'h' : 'S') : hair === 'hood' ? 'O' : ((xb + yb) % 4 ? 'H' : 'h');
+      var face = function (ch) { return 'SERKI'.indexOf(ch) >= 0; };
+      if (back) { both(2, 8, 'H'); both(2, 9, 'H'); }
+      if (back) for (var yb = 0; yb < 14; yb++) for (var xb = 0; xb < 22; xb++) if (face(g[yb][xb])) g[yb][xb] = hair === 'bald' ? 'S' : (hair === 'buzz' || hair === 'mohawk') ? (yb < 4 ? 'h' : 'S') : hair === 'hood' ? 'O' : ((xb + yb) % 4 ? 'H' : 'h');
       if (hair === 'buzz' || hair === 'mohawk') {
-        for (var y1 = 0; y1 < 6; y1++) for (var x1 = 0; x1 < 22; x1++) if (g[y1][x1] === 'H' || g[y1][x1] === 'h') g[y1][x1] = y1 < 2 ? '.' : (back ? 'h' : 'h');
+        for (var y1 = 0; y1 < 7; y1++) for (var x1 = 0; x1 < 22; x1++) if (g[y1][x1] === 'H' || g[y1][x1] === 'h') g[y1][x1] = 'h';
         for (var y2 = 4; y2 <= 7; y2++) both(5, y2, 'S');
         if (hair === 'mohawk') {
           for (var y9 = 2; y9 <= 5; y9++) for (var x9 = 5; x9 <= 16; x9++) if (g[y9][x9] === 'h') set(x9, y9, (x9 + y9) % 2 ? 'S' : 'K');   // shaved sides
@@ -1412,20 +1381,26 @@
         var dx = (x4 - 10.5) / 9.6, dy = (y4 - 4.4) / 5.6; if (dx * dx + dy * dy <= 1 && (back || !face(g[y4][x4]))) set(x4, y4, (x4 * 3 + y4 * 5) % 7 ? 'H' : 'h');
       }
       if (hair === 'slick') { for (var x5 = 6; x5 <= 15; x5++) set(x5, 4, x5 < 11 ? 'H' : get(x5, 4)); set(8, 2, 'h'); set(9, 2, 'h'); set(10, 3, 'h'); both(5, 8, 'H'); }
-      if (hair === 'long') for (var y6 = 4; y6 <= 17; y6++) { both(3, y6, y6 % 3 ? 'H' : 'h'); both(4, y6, 'H'); if (back) for (var x6 = 5; x6 <= 16; x6++) if (y6 >= 13) set(x6, y6, (x6 + y6) % 3 ? 'H' : 'h'); }
+      if (hair === 'long') for (var y6 = 4; y6 <= 17; y6++) { both(3, y6, y6 % 3 ? 'H' : 'h'); both(4, y6, 'H'); if (y6 >= 10) both(5, y6, y6 % 4 ? 'H' : 'h'); if (back) for (var x6 = 5; x6 <= 16; x6++) if (y6 >= 13) set(x6, y6, (x6 + y6) % 3 ? 'H' : 'h'); }
       if (hair === 'pony') { if (back) for (var y7 = 4; y7 <= 15; y7++) { set(10, y7, y7 % 2 ? 'H' : 'h'); set(11, y7, 'H'); } else for (var y8 = 3; y8 <= 13; y8++) { set(19, y8 + 1, y8 % 2 ? 'H' : 'h'); set(18, y8, 'H'); } set(back ? 10 : 18, 3, 'W'); }
-      if (hair === 'hood') { for (var h1 = 1; h1 <= 14; h1++) { both(3, h1, 'O'); both(4, h1, h1 > 2 ? 'O' : '.'); } for (var h2 = 4; h2 <= 17; h2++) { set(h2, 1, 'O'); set(h2, 2, 'O'); } both(5, 3, 'O'); both(6, 3, 'o'); }
+      if (hair === 'hood') {   // the hood follows the round head, one pixel proud of it, with a shadowed opening round the face
+        var hb = []; for (var hy = 1; hy <= 13; hy++) { var lo = 99, hi = -1; for (var hx = 0; hx < 22; hx++) if (g[hy][hx] !== '.') { lo = Math.min(lo, hx); hi = Math.max(hi, hx); } hb.push([hy, lo, hi]); }
+        for (var hy2 = 0; hy2 <= 13; hy2++) for (var hx2 = 0; hx2 < 22; hx2++) { var hc = g[hy2][hx2]; if (hc === 'H' || hc === 'h' || (hc === 'K' && (hx2 <= 3 || hx2 >= 18))) g[hy2][hx2] = back ? 'O' : (hy2 >= 6 && hy2 <= 7 ? 'o' : 'O'); }
+        hb.forEach(function (r) { if (r[0] >= 3 && r[0] <= 13 && r[2] >= 0) { set(r[1] - 1, r[0], 'O'); set(r[2] + 1, r[0], 'O'); } });
+        for (var hx3 = 7; hx3 <= 14; hx3++) set(hx3, 0, 'O');
+        for (var hy3 = 14; hy3 <= 15; hy3++) { both(5, hy3, 'O'); both(4, hy3, hy3 === 14 ? 'O' : '.'); }
+      }
       if (hair === 'puffs') [[3, 0], [4, 0], [2, 1], [3, 1], [4, 1], [5, 1], [2, 2], [3, 2], [4, 2], [5, 2], [3, 3], [4, 3]].forEach(function (q) { both(q[0], q[1], (q[0] + q[1]) % 3 ? 'H' : 'h'); });
-      if (hair === 'bald') { for (var bz = 0; bz < 6; bz++) for (var bzx = 0; bzx < 22; bzx++) if (g[bz][bzx] === 'H' || g[bz][bzx] === 'h') g[bz][bzx] = bz < 2 ? '.' : (back || bz > 2 ? 'S' : 'R'); for (var bz2 = 4; bz2 <= 7; bz2++) both(5, bz2, 'S'); }
+      if (hair === 'bald') { for (var bz = 0; bz < 7; bz++) for (var bzx = 0; bzx < 22; bzx++) if (g[bz][bzx] === 'H' || g[bz][bzx] === 'h') g[bz][bzx] = bz <= 2 && !back ? 'R' : 'S'; for (var bz2 = 4; bz2 <= 7; bz2++) both(5, bz2, 'S'); }
       if (hair === 'bun') { for (var u1 = 9; u1 <= 12; u1++) { set(u1, 0, 'H'); set(u1, 1, u1 === 10 ? 'h' : 'H'); } set(10, -1, 'H'); set(8, 1, 'H'); set(13, 1, 'H'); }
       if (hair === 'cap') { for (var u2 = 5; u2 <= 16; u2++) { set(u2, 1, 'N'); set(u2, 2, 'N'); set(u2, 3, 'N'); set(u2, 4, back ? 'N' : 'n'); } for (var u3 = 3; u3 <= 18; u3++) if (!back) set(u3, 5, 'D'); set(10, 2, 'W'); set(11, 2, 'W'); }
       if (hair === 'beanie') for (var c1 = 0; c1 <= 4; c1++) for (var c2 = 0; c2 < 22; c2++) if (g[c1][c2] !== '.' && !face(g[c1][c2]) || (c1 >= 1 && c2 >= 5 && c2 <= 16)) set(c2, c1, c1 === 4 ? 'n' : 'N');
       // what they wear
-      if (a.beard && !back) for (var bd = 10; bd <= 13; bd++) for (var bdx = 6; bdx <= 15; bdx++) if ('SERK'.indexOf(get(bdx, bd)) >= 0 && (bd > 10 || bdx < 8 || bdx > 13)) set(bdx, bd, (bdx + bd) % 4 ? 'H' : 'h');
+      if (a.beard && !back) for (var bd = 10; bd <= 13; bd++) for (var bdx = 6; bdx <= 15; bdx++) if ('SERKI'.indexOf(get(bdx, bd)) >= 0 && (bd > 10 || bdx < 8 || bdx > 13)) set(bdx, bd, (bdx + bd) % 4 ? 'H' : 'h');
       if (a.apron) for (var ap = 15; ap <= 21; ap++) for (var apx = 8; apx <= 13; apx++) set(apx, ap, back ? (ap === 15 && (apx === 8 || apx === 13) ? 'W' : get(apx, ap)) : apx === 8 || apx === 13 ? 'G' : 'W');
       if (a.dress) for (var dr = 19; dr <= 21; dr++) for (var drx = 5 - (dr - 19); drx <= 16 + (dr - 19); drx++) set(drx, dr, dr === 21 ? 'X' : (drx + dr) % 4 ? 'T' : 'x');
       if (a.suit && !back) { set(10, 13, 'W'); set(11, 13, 'W'); set(10, 14, 'W'); set(11, 14, 'X'); set(11, 15, 'X'); set(11, 16, 'X'); set(9, 14, 'x'); set(12, 14, 'x'); }
-      if (a.cape) for (var k1 = 13; k1 <= 23; k1++) { both(2, k1, k1 === 23 ? 'X' : 'x'); both(3, k1, 'X'); if (back) for (var k2 = 4; k2 <= 17; k2++) set(k2, k1, k1 === 23 ? 'X' : ((k2 + k1) % 5 ? 'X' : 'x')); }
+      if (a.cape) for (var k1 = 13; k1 <= 23; k1++) { both(4, k1, k1 === 23 ? 'X' : 'x'); both(5, k1, 'X'); if (back) for (var k2 = 4; k2 <= 17; k2++) set(k2, k1, k1 === 23 ? 'X' : ((k2 + k1) % 5 ? 'X' : 'x')); }
       if (a.coat) for (var m1 = 19; m1 <= 21; m1++) for (var m2 = 6; m2 <= 15; m2++) set(m2, m1, m1 === 21 ? 'X' : (m2 === 10 || m2 === 11) && !back ? 'x' : 'T');
       if (a.pauldrons) { for (var q1 = 2; q1 <= 7; q1++) { both(q1, 13, 'W'); both(q1, 14, 'A'); if (q1 > 2) both(q1, 15, 'a'); } }
       if (a.scarf) { for (var s1 = 6; s1 <= 15; s1++) { set(s1, 13, 'X'); set(s1, 14, s1 % 2 ? 'X' : 'x'); } if (!back) { set(13, 15, 'X'); set(13, 16, 'x'); set(14, 17, 'X'); } }
@@ -1481,23 +1456,10 @@
       var L = heroLook(sp, back ? 'B' : 'F'), pal = palette(L), c = document.createElement('canvas'); c.width = 22; c.height = 26; var x = c.getContext('2d');
       g.forEach(function (row, y) { row.forEach(function (ch, i) { if (ch === '.') return; x.fillStyle = pal[ch] || pal.S; x.fillRect(i, y, 1, 1); }); });
       if (sp.hair === 'locs') { if (back) locsBack(x, pal); else locsFront(x, pal, step); }
-      else {   // arms: a dark edge, a sleeve, a hand, swinging opposite the legs
-        var tp = x.getImageData(10, 16, 1, 1).data, sh = 'rgb(' + tp[0] + ',' + tp[1] + ',' + tp[2] + ')', shD = 'rgb(' + (tp[0] * .8 | 0) + ',' + (tp[1] * .8 | 0) + ',' + (tp[2] * .8 | 0) + ')', E2 = 'rgb(14,14,16)';
-        [[4, 5, 6, 1], [17, 16, 15, -1]].forEach(function (A, side) {
-          var swing = step ? ((step === 1) === (side === 1) ? -1 : 1) : 0;
-          var ac = sp.acc || {}, plate = ac.armor ? pal.m : null, plateL = ac.armor ? pal.V : null, gl = ac.gauntlets;
-          for (var y3 = 14; y3 <= 18 + Math.max(0, swing); y3++) { var hand = y3 >= 17 + swing; x.fillStyle = E2; x.fillRect(A[0], y3, 1, 1); x.fillStyle = hand ? (gl ? 'rgb(30,30,34)' : back ? shD : pal.R) : (plate || shD); x.fillRect(A[1], y3, 1, 1); x.fillStyle = hand ? (gl ? (y3 === 17 + swing ? 'rgb(236,236,240)' : 'rgb(30,30,34)') : back ? shD : pal.R) : (y3 === 14 && plateL ? plateL : plate || sh); x.fillRect(A[2], y3, 1, 1); }
-          x.fillStyle = E2; x.fillRect(A[1], 19 + Math.max(0, swing), 2, 1);
-        });
-      }
+      else { var ac = sp.acc || {}; frontArms(x, pal, step, { edge: sp.hair === 'long', back: back, plate: ac.armor ? pal.m : null, plateL: ac.armor ? pal.V : null, glove: ac.gauntlets }); }
       if (step) stepLegs(x, pal, back ? (step === 1 ? 2 : 1) : step);
       (g.post || []).forEach(function (q) { if (q[0] >= 0 && q[0] < 22 && q[1] >= 0) { x.fillStyle = pal[q[2]]; x.fillRect(q[0], q[1], 1, 1); } });
-      var d = x.getImageData(0, 0, 22, 26).data, pts = [];
-      for (var yy = 0; yy < 26; yy++) for (var xx = 0; xx < 22; xx++) {
-        if (d[(yy * 22 + xx) * 4 + 3]) continue;
-        if ([[1,0],[-1,0],[0,1],[0,-1]].some(function (o) { var a2 = xx + o[0], b2 = yy + o[1]; return a2 >= 0 && b2 >= 0 && a2 < 22 && b2 < 26 && d[(b2 * 22 + a2) * 4 + 3] > 200; })) pts.push(xx, yy);
-      }
-      x.fillStyle = 'rgba(236,236,236,.38)'; for (var j = 0; j < pts.length; j += 2) x.fillRect(pts[j], pts[j + 1], 1, 1);
+      ring(x, 22, 26, false);
       return c;
     }
     function heroSideLook(sp) {
