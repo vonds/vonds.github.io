@@ -26,7 +26,7 @@ async def main():
             if s[1]=='type': await pg.fill('.rpg-term input','ls'); await pg.press('.rpg-term input','Enter')
             await pg.wait_for_timeout(150)
         lv=await pg.evaluate(f"{Q}.state().save.party.lv")
-        print('battle row shows levels:', 'Kes 20' in rows.replace('\\n',' ') or 'Kes20' in rows, rows[:80])
+        print('battle row shows levels:', 'Key 20' in rows.replace('\\n',' ') or 'Kes20' in rows, rows[:80])
         print('levels after:', json.dumps(lv))
         print('level-up lines:', [x[:70] for x in said if 'reached level' in x])
         # menu card: stats and shape

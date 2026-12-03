@@ -113,7 +113,7 @@
   function shade(h, f) { return rgb(hex(h).map(function (v) { return clamp(f > 0 ? v + (255 - v) * f : v * (1 + f), 0, 255); })); }
   function palette(L) {
     var p = { S: L.skin, K: shade(L.skin, -.2), R: shade(L.skin, .22), E: '#0a0a0a', H: L.hairc, h: L.hairc, F: L.hairc,
-      G: '#e8e8e8', W: '#f2f2f2', X: shade(L.top, -.5), x: shade(L.top, -.25), T: L.top, A: shade(L.top, .16), a: shade(L.top, -.38),
+      G: '#e8e8e8', W: '#f2f2f2', X: shade(L.top, -.5), x: shade(L.top, -.25), T: L.top, A: L.sleeve || shade(L.top, .16), a: L.sleeve ? shade(L.sleeve, -.3) : shade(L.top, -.38),
       O: L.hoodUp ? '#0e0e10' : shade(L.top, .1), o: L.hoodUp ? '#5a5a60' : shade(L.top, .32), N: '#3c3c42', n: '#55555c', D: '#d0d0d4', d: '#6a6a70', Y: '#2a2a2e', y: '#4a4a50', l: shade(L.top, .25),
       L: shade(L.pants, -.3), P: L.pants, Q: shade(L.pants, -.4), B: L.shoes, b: shade(L.shoes, -.45) };
     for (var key in p) {
@@ -187,6 +187,7 @@
     (function () { var cells = ARM[pose.fa], own = {}; cells.forEach(function (cl) { own[cl[0] + ',' + cl[1]] = own[cl[0] + ',' + (cl[1] + 1)] = 1; });
       cells.forEach(function (cl, i) { if (i === cells.length - 1) return; [0, 1].forEach(function (d) { if (!own[(cl[0] - 1) + ',' + (cl[1] + d)]) px(11 + cl[0] - 1, 15 + cl[1] + d, 'd'); }); }); })();
     arm(pose.fa, 11, 'A');
+    if (L.band) { var bc = ARM[pose.fa][1]; px(11 + bc[0], 15 + bc[1], 'W'); }   // a reflective band on the sleeve
     if (L.noOutline) return (cache[key] = cvs);
     ring(c, 22, 26, lightBg, L.sil);
     return (cache[key] = cvs);
@@ -1246,7 +1247,7 @@
     }
     // two short arms beside the torso: a lit outer sleeve, a shaded inner one, a hand; they swing opposite the legs
     function frontArms(x, pal, step, o) {
-      o = o || {}; var t = shirtTones(x, pal), E2 = 'rgb(12,12,14)';
+      o = o || {}; var t = o.sleeve ? { s: pal.A, d: pal.a, c: pal.a } : shirtTones(x, pal), E2 = 'rgb(12,12,14)';
       [[6, 7, 5], [15, 14, 16]].forEach(function (A, side) {
         var swing = step ? ((step === 1) === (side === 1) ? -1 : 1) : 0, end = 18 + swing;
         for (var y = 14; y <= end; y++) {
@@ -1357,7 +1358,7 @@
     /* ---------- heroes: companions and rivals, drawn the way Vee is (front, back and side), each with their own silhouette ---------- */
     var heroCache = {};
     function heroLook(sp, suffix) {
-      return { name: 'hero-' + sp.id + (suffix || ''), skin: sp.skin, hairc: '#141414', top: sp.top, pants: sp.pants || '#2b2b30', shoes: sp.shoes || '#d8d8dc', hairLight: sp.hairLight, hairGray: sp.hairGray, phonesLight: sp.acc && sp.acc.phonesLight, plateLight: sp.plateLight };
+      return { name: 'hero-' + sp.id + (suffix || ''), skin: sp.skin, hairc: '#141414', top: sp.top, pants: sp.pants || '#2b2b30', shoes: sp.shoes || '#d8d8dc', hairLight: sp.hairLight, hairGray: sp.hairGray, phonesLight: sp.acc && sp.acc.phonesLight, plateLight: sp.plateLight, sleeve: sp.sleeve };
     }
     function heroGrid(sp, back) {
       var g = [], hair = sp.hair, a = sp.acc || {};
@@ -1368,17 +1369,27 @@
       function both(x, y, ch) { set(x, y, ch); set(21 - x, y, ch); }
       var face = function (ch) { return 'SERKI'.indexOf(ch) >= 0; };
       if (back) { both(2, 8, 'H'); both(2, 9, 'H'); }
-      if (back) for (var yb = 0; yb < 14; yb++) for (var xb = 0; xb < 22; xb++) if (face(g[yb][xb])) g[yb][xb] = hair === 'bald' ? 'S' : (hair === 'buzz' || hair === 'mohawk') ? (yb < 4 ? 'h' : 'S') : hair === 'hood' ? 'O' : ((xb + yb) % 4 ? 'H' : 'h');
+      if (back) for (var yb = 0; yb < 14; yb++) for (var xb = 0; xb < 22; xb++) if (face(g[yb][xb])) g[yb][xb] = hair === 'bald' ? 'S' : hair === 'mohawk' ? (yb < 11 ? ((xb + yb) % 3 ? 'K' : 'h') : 'S') : hair === 'buzz' ? (yb < 4 ? 'h' : 'S') : hair === 'hood' ? 'O' : ((xb + yb) % 4 ? 'H' : 'h');
       if (hair === 'buzz' || hair === 'mohawk') {
         for (var y1 = 0; y1 < 7; y1++) for (var x1 = 0; x1 < 22; x1++) if (g[y1][x1] === 'H' || g[y1][x1] === 'h') g[y1][x1] = 'h';
         for (var y2 = 4; y2 <= 7; y2++) both(5, y2, 'S');
         if (hair === 'mohawk') {
-          for (var y9 = 2; y9 <= 5; y9++) for (var x9 = 5; x9 <= 16; x9++) if (g[y9][x9] === 'h') set(x9, y9, (x9 + y9) % 2 ? 'S' : 'K');   // shaved sides
-          for (var y3 = 0; y3 <= 5; y3++) for (var x3 = 9; x3 <= 12; x3++) set(x3, y3, (x3 === 9 || x3 === 12) && y3 < 1 ? '.' : x3 === 10 && y3 < 4 ? 'h' : 'H');   // a tall crest, lit down the middle
+          for (var y9 = 0; y9 <= 6; y9++) for (var x9 = 0; x9 < 22; x9++) if (g[y9][x9] === 'h') set(x9, y9, y9 >= 5 && (x9 <= 4 || x9 >= 17) ? 'h' : (x9 + y9) % 3 ? 'K' : 'h');   // faded sides: stubble over the skin, darker toward the ears
+          for (var y3 = 0; y3 <= 6; y3++) for (var x3 = 9; x3 <= 12; x3++) set(x3, y3, (x3 === 9 || x3 === 12) && y3 < 1 ? '.' : (x3 === 10 && y3 < 5 && !back) ? 'h' : 'H');   // a tall crest down the middle, lit on its left
         }
       }
       if (hair === 'afro') for (var y4 = 0; y4 <= 9; y4++) for (var x4 = 1; x4 <= 20; x4++) {
         var dx = (x4 - 10.5) / 9.6, dy = (y4 - 4.4) / 5.6; if (dx * dx + dy * dy <= 1 && (back || !face(g[y4][x4]))) set(x4, y4, (x4 * 3 + y4 * 5) % 7 ? 'H' : 'h');
+      }
+      if (hair === 'bigfro') {   // a big round afro that frames the face down to the jaw: curls lit from the upper left, a bumpy edge, a pick in it
+        for (var fy = 0; fy <= 13; fy++) for (var fx = 0; fx < 22; fx++) {
+          var ex = (fx - 10.5) / 10.6, ey = (fy - 6.2) / 6.4, rr = ex * ex + ey * ey;
+          if (rr > 1 || (rr > .86 && (fx * 2 + fy) % 3 === 0) || (!back && face(g[fy][fx]))) continue;
+          var lit = rr > .7 && ex < .1 && ey < -.2 ? (fx + fy) % 2 === 0 : ex < -.15 && ey < -.1 ? (fx + fy) % 3 === 0 : (fx * 3 + fy * 5) % 7 === 0;   // a sheen round the top-left edge
+          set(fx, fy, lit ? 'h' : 'H');
+        }
+        var pk = back ? function (x) { return 21 - x; } : function (x) { return x; };
+        [[16, 4, 'G'], [17, 3, 'G'], [18, 2, 'W'], [19, 2, 'W'], [18, 1, 'W'], [19, 1, 'W']].forEach(function (q) { set(pk(q[0]), q[1], q[2]); });
       }
       if (hair === 'slick') { for (var x5 = 6; x5 <= 15; x5++) set(x5, 4, x5 < 11 ? 'H' : get(x5, 4)); set(8, 2, 'h'); set(9, 2, 'h'); set(10, 3, 'h'); both(5, 8, 'H'); }
       if (hair === 'long') for (var y6 = 4; y6 <= 17; y6++) { both(3, y6, y6 % 3 ? 'H' : 'h'); both(4, y6, 'H'); if (y6 >= 10) both(5, y6, y6 % 4 ? 'H' : 'h'); if (back) for (var x6 = 5; x6 <= 16; x6++) if (y6 >= 13) set(x6, y6, (x6 + y6) % 3 ? 'H' : 'h'); }
@@ -1415,6 +1426,13 @@
       } else if (a.goggles) for (var g2 = 6; g2 <= 15; g2++) set(g2, 3, 'D');
       // war gear for the dangerous ones: plate, pauldrons, helms, masks, glowing eye slits, blades. Pauldrons and spikes go on after the arms (g.post)
       var post = g.post = []; function late(x, y, ch) { post.push([x, y, ch]); } function lateBoth(x, y, ch) { late(x, y, ch); late(21 - x, y, ch); }
+      if (a.courier) {   // a courier jacket: light body, dark sleeves with reflective bands, a dark high collar, a bag strap across; striped joggers
+        for (var cq = 8; cq <= 13; cq++) set(cq, 14, 'Y');
+        if (!back) { set(10, 14, 'S'); set(11, 14, 'S'); [[13, 15], [12, 16], [11, 17], [10, 18]].forEach(function (q) { set(q[0], q[1], 'Y'); }); }
+        else { [[8, 15], [9, 16], [10, 17], [11, 18]].forEach(function (q) { set(q[0], q[1], 'Y'); }); for (var pq = 9; pq <= 12; pq++) set(pq, 16, 'x'); }
+        for (var lq = 20; lq <= 22; lq++) { set(8, lq, 'G'); set(13, lq, 'G'); }
+        for (var bq = 0; bq < 3; bq++) for (var bq2 = 0; bq2 < 3; bq2++) late((back ? 14 : 5) + bq, 18 + bq2, bq2 === 0 ? 'Y' : bq === 1 && bq2 === 1 ? 'W' : 'y');   // the delivery bag on her hip
+      }
       if (a.armor) {
         for (var ay = 13; ay <= 19; ay++) for (var ax = 6; ax <= 15; ax++) set(ax, ay, ay === 13 ? 'V' : ay === 19 ? 'v' : (ax === 6 || ax === 15) ? 'v' : ax === 7 && ay <= 16 ? 'V' : 'M');
         if (!back) { [[8, 15], [9, 16], [10, 17], [11, 17], [12, 16], [13, 15]].forEach(function (q) { set(q[0], q[1], 'm'); }); set(10, 14, a.glow ? 'Z' : 'V'); set(11, 14, a.glow ? 'Z' : 'V'); set(10, 15, 'v'); set(11, 15, 'v'); set(10, 19, 'V'); set(11, 19, 'V'); }
@@ -1456,7 +1474,8 @@
       var L = heroLook(sp, back ? 'B' : 'F'), pal = palette(L), c = document.createElement('canvas'); c.width = 22; c.height = 26; var x = c.getContext('2d');
       g.forEach(function (row, y) { row.forEach(function (ch, i) { if (ch === '.') return; x.fillStyle = pal[ch] || pal.S; x.fillRect(i, y, 1, 1); }); });
       if (sp.hair === 'locs') { if (back) locsBack(x, pal); else locsFront(x, pal, step); }
-      else { var ac = sp.acc || {}; frontArms(x, pal, step, { edge: sp.hair === 'long', back: back, plate: ac.armor ? pal.m : null, plateL: ac.armor ? pal.V : null, glove: ac.gauntlets }); }
+      else { var ac = sp.acc || {}; frontArms(x, pal, step, { sleeve: !!sp.sleeve, edge: sp.hair === 'long', back: back, plate: ac.armor ? pal.m : null, plateL: ac.armor ? pal.V : null, glove: ac.gauntlets }); }
+      if ((sp.acc || {}).courier) { x.fillStyle = pal.W; [6, 7, 14, 15].forEach(function (cx) { x.fillRect(cx, 15, 1, 1); }); }   // reflective bands round the sleeves
       if (step) stepLegs(x, pal, back ? (step === 1 ? 2 : 1) : step);
       (g.post || []).forEach(function (q) { if (q[0] >= 0 && q[0] < 22 && q[1] >= 0) { x.fillStyle = pal[q[2]]; x.fillRect(q[0], q[1], 1, 1); } });
       ring(x, 22, 26, false);
@@ -1465,8 +1484,10 @@
     function heroSideLook(sp) {
       var a = sp.acc || {}, hair = sp.hair, L = heroLook(sp, 'S');
       L.noLocs = !(hair === 'locs' || hair === 'long'); L.pony = hair === 'pony'; L.hoodUp = hair === 'hood'; L.beanie = hair === 'beanie';
-      L.scarf = !!a.scarf; L.pack = !!a.pack; L.phones = !!a.phones; L.round = !!a.glasses;
+      L.scarf = !!a.scarf; L.band = !!a.courier; L.pack = !!a.pack; L.phones = !!a.phones; L.round = !!a.glasses;
       L.pre = function (px, pose) {
+        if (hair === 'bigfro') { for (var fy2 = -1; fy2 <= 11; fy2++) for (var fx2 = 0; fx2 <= 15; fx2++) { var ex2 = (fx2 - 7.2) / 7.8, ey2 = (fy2 - 5) / 6.2, r2 = ex2 * ex2 + ey2 * ey2; if (r2 > 1 || (r2 > .84 && (fx2 * 2 + fy2) % 3 === 0)) continue; px(fx2, fy2, r2 > .7 && ey2 < -.2 && ex2 < .3 ? ((fx2 + fy2) % 2 === 0 ? 'h' : 'H') : ex2 < -.1 && ey2 < -.1 ? ((fx2 + fy2) % 3 === 0 ? 'h' : 'H') : (fx2 * 3 + fy2 * 5) % 7 ? 'H' : 'h'); }
+          [[3, 1, 'G'], [2, 0, 'G'], [0, -1, 'W'], [1, -1, 'W'], [0, 0, 'W'], [1, 0, 'W']].forEach(function (q) { px(q[0], q[1], q[2]); }); }
         if (hair === 'afro') for (var y = 0; y <= 9; y++) for (var x = 1; x <= 13; x++) { var dx = (x - 7.5) / 6.8, dy = (y - 4) / 5.2; if (dx * dx + dy * dy <= 1) px(x, y, (x * 3 + y * 5) % 7 ? 'H' : 'h'); }
         if (a.halo) for (var hy3 = -1; hy3 <= 12; hy3++) for (var hx3 = 0; hx3 <= 19; hx3++) { var ex3 = (hx3 - 9) / 9.4, ey3 = (hy3 - 5) / 6.6, r3 = ex3 * ex3 + ey3 * ey3; if (r3 <= 1 && r3 >= .74) px(hx3, hy3, hy3 < 3 ? 'Z' : 'G'); }   // drawn first, so the head sits in front of it
         if (a.cape) for (var y2 = 12; y2 <= 23; y2++) for (var x2 = 3 - Math.round((y2 - 12) * pose.sway * .15); x2 <= 8; x2++) px(x2, y2, x2 === 8 || y2 === 23 ? 'X' : (x2 + y2) % 5 ? 'X' : 'x');
@@ -1482,6 +1503,8 @@
         if (a.apron) for (var ap2 = 14; ap2 <= 20; ap2++) { px(13, ap2, 'W'); px(14, ap2, ap2 > 15 ? 'W' : null); }
         if (a.dress) for (var dr2 = 18; dr2 <= 20; dr2++) for (var dx2 = 6 - (dr2 - 18); dx2 <= 14 + (dr2 - 18); dx2++) px(dx2, dr2, dr2 === 20 ? 'X' : (dx2 + dr2) % 4 ? 'T' : 'x');
         if (a.suit) { px(13, 13, 'W'); px(13, 14, 'X'); px(13, 15, 'X'); }
+        if (a.courier) { for (var cs2 = 8; cs2 <= 12; cs2++) px(cs2, 13, 'Y'); [[12, 14], [11, 15], [10, 16], [9, 17]].forEach(function (q) { px(q[0], q[1], 'Y'); });
+          for (var bg2 = 0; bg2 < 3; bg2++) for (var bg3 = 0; bg3 < 3; bg3++) px(4 + bg2, 16 + bg3, bg3 === 0 ? 'Y' : bg2 === 1 && bg3 === 1 ? 'W' : 'y'); }
         if (a.visor) { for (var v = 11; v <= 16; v++) px(v, 7, 'G'); px(14, 8, 'W'); px(15, 8, 'G'); }
         if (a.goggles) { for (var g2 = 9; g2 <= 14; g2++) px(g2, 3, 'D'); px(13, 4, 'G'); px(14, 4, 'G'); }
         if (a.scar) { px(14, 9, 'K'); px(15, 10, 'K'); }

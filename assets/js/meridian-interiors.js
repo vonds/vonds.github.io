@@ -4,7 +4,7 @@
    who will talk about it and, if Vee wants, send him to its real website (out of the game, after a warning). Buildings that
    already did something at their door (a puzzle, a quest, a person) still do it, from something inside: a console, a counter,
    the person themselves. Doors the story keeps shut stay shut until their scene has played.
-   The story's indoor places live here too: the Halflight clinic, Pell's lobby, Hester's flat, the Commons bakery, Kes's roof.
+   The story's indoor places live here too: the Halflight clinic, Pell's lobby, Hester's flat, the Commons bakery, Key's roof.
    Loads after the districts are built and before the book, so the book can wait for Vee inside them. */
 (function () {
   var WD = window.MeridianWorld; if (!WD) return;

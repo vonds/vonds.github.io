@@ -77,7 +77,7 @@
   };
 
   /* ---------- using a spire ---------- */
-  var NAMES = { kes: 'Kes', odessa: 'Odessa', moth: 'Moth', piper: 'Piper', rook: 'Rook', sable: 'Sable', juni: 'Juni', ves: 'Void' };
+  var NAMES = { kes: 'Key', odessa: 'Odessa', moth: 'Moth', piper: 'Piper', rook: 'Rook', sable: 'Sable', juni: 'Juni', ves: 'Void' };
   function list(names) { return names.length < 2 ? names.join('') : names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1]; }
   function heal(G, title, after) {
     var p = spot(G.area()) || G.pos(), party = G.party(), before = {}, revived = [];

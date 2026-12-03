@@ -93,7 +93,7 @@ companion: afterlift-cutscenes.md (cutscene ids CS-NN and ENN are cross-referenc
 | benchLast | count (end01-b); minute (end01-b); now (end01-b); sit (end01-b) | end01-e |
 | benchReply | dont (end01); sit (end01) | end01-b |
 | blueSig | both (end13); mara (end13); vee (end13) | end13-e |
-| climbers | Kes, Piper and Juni (c8-climbers); Kes, Rook and Odessa (c8-climbers); Odessa, Sable and Moth (c8-climbers); Rook, Piper and Sable (c8-climbers); nobody (c8-climbers) | c8-climb, c8-keeper |
+| climbers | Key, Piper and Juni (c8-climbers); Key, Rook and Odessa (c8-climbers); Odessa, Sable and Moth (c8-climbers); Rook, Piper and Sable (c8-climbers); nobody (c8-climbers) | c8-climb, c8-keeper |
 | consoleChoice | force (c11-console); talk (c11-console); walk (c11-console) | GATE1 |
 | corvinBench | dont (fw-corvin); sit (fw-corvin) | fw-corvin-2 |
 | corvinLie | lied (c3-broadcast); truth (c3-broadcast) | c3-quiet, c9-annex, end01 |
@@ -581,7 +581,7 @@ On the way back, a girl in a delivery jacket drops off a roof in front of him an
 
 "I'm Vee."
 
-"Sure. Kes." She doesn't offer a hand; she's already walking, and he finds he's walking with her. "Everyone on my route's talking about you. You stopped a drone with a sentence."
+"Sure. Key." She doesn't offer a hand; she's already walking, and he finds he's walking with her. "Everyone on my route's talking about you. You stopped a drone with a sentence."
 
 "It was a short one."
 
@@ -1155,7 +1155,7 @@ Vee listens. "It's working."
 
 Kade looks at him for a long moment. "Then you tell them. I'm not climbing all those stairs to frighten people."
 
-Vee tells Moth on the way up. Moth tells LARK-1, quite seriously, as if he might pass it on. Kes tells everyone on her route before breakfast. By morning the whole Commons knows the machine is old.
+Vee tells Moth on the way up. Moth tells LARK-1, quite seriously, as if he might pass it on. Key tells everyone on her route before breakfast. By morning the whole Commons knows the machine is old.
 
 ### Choices
 
@@ -1222,7 +1222,7 @@ A girl with headphones round one ear pulls the curtain back. "You're him. Say he
 
 "Hello?"
 
-"Perfect. Very natural." She shoves the mic aside. "Piper. Eighty-eight point zero. Totally unlicensed, which is fine, because there's nobody left to license it." She looks at Odessa, at Kes, at Moth hovering in the doorway. "Is this a whole group now? Can I come?"
+"Perfect. Very natural." She shoves the mic aside. "Piper. Eighty-eight point zero. Totally unlicensed, which is fine, because there's nobody left to license it." She looks at Odessa, at Key, at Moth hovering in the doorway. "Is this a whole group now? Can I come?"
 
 "Why?"
 
@@ -1595,7 +1595,7 @@ The platform shakes. Something unfolds at the foot of the tether, tall as a towe
 
 Every mark is a name, and every name has been crossed out.
 
-"...That's it," Kes says, very quietly. "That's what's been taking the streets. That's what took Halden's whole block."
+"...That's it," Key says, very quietly. "That's what's been taking the streets. That's what took Halden's whole block."
 
 "Maintenance process," says the Reclaimer. It has a voice like a form being filled in. "You were scheduled for removal one year ago. No ticket has been opened for you since. You are unused."
 
@@ -1610,7 +1610,7 @@ Every mark is a name, and every name has been crossed out.
 ⁂
 The Reclaimer comes apart. The list it was carrying falls open across the platform: two million names, every one marked UNUSED.
 
-Kes crouches and runs a finger down it. She stops. "...I'm on here."
+Key crouches and runs a finger down it. She stops. "...I'm on here."
 
 Vee looks. "So am I."
 
@@ -1634,7 +1634,7 @@ The paper is still warm. Somewhere above them, the Board will want it back.
 
 Vee sits down on the platform and starts reading, out loud, one name at a time.
 
-"What are you doing?" Kes says.
+"What are you doing?" Key says.
 
 "Somebody should say them."
 
@@ -1642,7 +1642,7 @@ Vee sits down on the platform and starts reading, out loud, one name at a time.
 
 "Then I'd better start."
 
-It takes the rest of the night. Kes falls asleep against his shoulder somewhere around the four hundred thousandth name, and Rook stands behind them both and doesn't sit down once. Piper puts the mic next to Vee without asking. By morning his voice is gone, and a few hundred people across the city have heard their own name said by someone who meant it.
+It takes the rest of the night. Key falls asleep against his shoulder somewhere around the four hundred thousandth name, and Rook stands behind them both and doesn't sit down once. Piper puts the mic next to Vee without asking. By morning his voice is gone, and a few hundred people across the city have heard their own name said by someone who meant it.
 
 "I'll remember some of them," he says, in what's left of his voice. "Not all. Some."
 
@@ -1665,7 +1665,7 @@ Behind him, the tether console flickers on.
 
 Vee drags the list to the edge of the platform and sets it alight. It burns slowly, the way old paper does.
 
-Kes watches her own name go. "Good," she says, though she doesn't sound sure.
+Key watches her own name go. "Good," she says, though she doesn't sound sure.
 
 "If the Board wants to know who's down here," Vee says, "they can come down and ask."
 
@@ -2026,7 +2026,7 @@ Afterwards, Bram is standing next to him, breathing hard. His knuckles are scrap
 
 | label | goes_to | sets | shown_if |
 | --- | --- | --- | --- |
-| Walk the Upper Ring with Kes | c4-kes | — | always |
+| Walk the Upper Ring with Key | c4-kes | — | always |
 
 ## c4-lux-quiet · Six Thousand Doors
 - id: c4-lux-quiet
@@ -2051,7 +2051,7 @@ At night Lux slides envelopes under doors, and Vee carries the bag. Six thousand
 
 | label | goes_to | sets | shown_if |
 | --- | --- | --- | --- |
-| Walk the Upper Ring with Kes | c4-kes | — | always |
+| Walk the Upper Ring with Key | c4-kes | — | always |
 
 ## c4-kes · The Parcel
 - id: c4-kes
@@ -2062,13 +2062,13 @@ At night Lux slides envelopes under doors, and Vee carries the bag. Six thousand
 
 ### Text
 
-"This was my route," Kes says, at the top of the Ring, a bit out of breath and pretending not to be. "Commons to here. Twelve runs a day. I could do it with my eyes shut." A pause. "I did, once. For a bet. Won a pie."
+"This was my route," Key says, at the top of the Ring, a bit out of breath and pretending not to be. "Commons to here. Twelve runs a day. I could do it with my eyes shut." A pause. "I did, once. For a bet. Won a pie."
 
 A courier kiosk at the old pickup point lights up. Its voice is a rubber stamp.
 
 "Courier K-E-S. You have an undelivered package. It has been undelivered for three hundred and forty days. The Guild does not forget a package."
 
-"The Guild went Upstream," Kes says. "There's no Guild. There's me and a road."
+"The Guild went Upstream," Key says. "There's no Guild. There's me and a road."
 
 "Then take the road to the Lift. Sealed parcel, priority one. Deliver it and there is a seat for you at the top." A slot opens. "One seat. Yours."
 
@@ -2081,7 +2081,7 @@ The parcel drops into her hands. She holds it away from her body like it might g
 | label | goes_to | sets | shown_if |
 | --- | --- | --- | --- |
 | "Open it." | c4-kes-open | kesOpen=1; honest+1 | always |
-| "It's your call, Kes." | c4-kes-call | kesOpen=0 | always |
+| "It's your call, Key." | c4-kes-call | kesOpen=0 | always |
 
 ## c4-kes-open · Return to Sender
 - id: c4-kes-open
@@ -2098,13 +2098,13 @@ The parcel drops into her hands. She holds it away from her body like it might g
 
 "You said yourself. There's no Guild. You're not a courier anymore."
 
-Kes looks at him for a second. "...Yeah. Okay. Yeah."
+Key looks at him for a second. "...Yeah. Okay. Yeah."
 
 She tears it open. "Huh. It's a list. Every tower in Halflight, with a date next to it." Her face changes as she reads. "It's a reclaim schedule. And the first street on it—" She stops. "That's Ashlar Row. That's *my* street. They wanted me to carry my own street's eviction notice up to them."
 
 "Contents are not the courier's concern," says the kiosk.
 
-"Everything on my route's my concern." Kes stuffs the paper back in the slot so hard it jams. "Every door. Every name on every door. Return to sender."
+"Everything on my route's my concern." Key stuffs the paper back in the slot so hard it jams. "Every door. Every name on every door. Return to sender."
 
 She doesn't say anything else for the rest of the day. When she does start talking again, it's only about shortcuts.
 
@@ -2125,7 +2125,7 @@ She doesn't say anything else for the rest of the day. When she does start talki
 
 "It's your route," Vee says. "Your call."
 
-Kes stares at him. "That's the worst thing you could possibly have said. You know that, right?"
+Key stares at him. "That's the worst thing you could possibly have said. You know that, right?"
 
 "Sorry."
 
@@ -2972,7 +2972,7 @@ Juni rolls onto her stomach and looks down at them for a long time. "...They bli
 
 "Then a fake one. It still counts."
 
-Juni looks for a long time. Then she points. "...That one's Wren. That one's the Sweeper. That one's Kes, she's always up too late." Her finger moves to the window over the Plaza. "That one's you. You left your light on."
+Juni looks for a long time. Then she points. "...That one's Wren. That one's the Sweeper. That one's Key, she's always up too late." Her finger moves to the window over the Plaza. "That one's you. You left your light on."
 
 "I always forget."
 
@@ -3005,9 +3005,9 @@ A woman in black is trying to force a letter into a post box. The box is so full
 
 "I know that. Do you think I don't know that?" She glares at him. "I'm still sending it."
 
-Kes, who has been leaning on a lamppost, straightens up. "There's a Dead Letter Office under the Commons. Two hundred thousand letters in there that never went anywhere." She shrugs. "I go down sometimes. Just to look at them."
+Key, who has been leaning on a lamppost, straightens up. "There's a Dead Letter Office under the Commons. Two hundred thousand letters in there that never went anywhere." She shrugs. "I go down sometimes. Just to look at them."
 
-The woman considers Kes. "Then you take it. Put it with the others." She holds the letter out, and Kes takes it carefully, by the corner, the way you'd take a photograph.
+The woman considers Key. "Then you take it. Put it with the others." She holds the letter out, and Key takes it carefully, by the corner, the way you'd take a photograph.
 
 "Marguerite," the woman says, already walking away. "Not that it matters to the Board."
 
@@ -3880,7 +3880,7 @@ Ten logs make an index. In Cold Storage there's a vault with Mara's name on it t
 
 $ BACKUP: M_QUELL_FINAL.tar.gz. Integrity: 61%. INDEX: complete.
 
-"Sixty-one percent of what?" says Kes, reading it over his shoulder.
+"Sixty-one percent of what?" says Key, reading it over his shoulder.
 
 "Of her," says Sable, quietly.
 
@@ -4227,7 +4227,7 @@ In front of the gate sits a squat machine with a dog's patience and a rubber sta
 
 It doesn't wait to hear. It stamps each of Vee's companions in turn, on the shoulder. THUMP. THUMP. THUMP. The word comes up on each of them: OBSOLETE.
 
-"*Hey!*" Kes rubs her shoulder. "That's going on my jacket? Seriously?"
+"*Hey!*" Key rubs her shoulder. "That's going on my jacket? Seriously?"
 
 "OBSOLETE processes remain for reclamation. CURRENT processes may proceed."
 
@@ -4259,7 +4259,7 @@ THUMP.
 
 The gate opens for him. A small sign lights up beside it: ESCORTED PARTIES MAY ACCOMPANY.
 
-"Escorted," Kes says. "Like luggage."
+"Escorted," Key says. "Like luggage."
 
 "It's just to get through."
 
@@ -4292,7 +4292,7 @@ The Watchdog fights the way a rule fights: it never stops to ask whether it's ri
 
 OBSOLETE.
 
-Kes stares at him. "You're an idiot."
+Key stares at him. "You're an idiot."
 
 "I know."
 
@@ -4317,14 +4317,14 @@ The Watchdog sits down. Nobody has ever told it it could. It looks at Vee for a 
 
 The tether car holds three besides Vee. Whoever doesn't climb stays below to keep the city going.
 
-"Well?" says Kes. "Don't make it a speech. Just point."
+"Well?" says Key. "Don't make it a speech. Just point."
 
 ### Choices
 
 | label | goes_to | sets | shown_if |
 | --- | --- | --- | --- |
-| Kes, Rook and Odessa | c8-keeper | kesClimbed=1; rookClimbed=1; climbers=Kes, Rook and Odessa | always |
-| Kes, Piper and Juni | c8-keeper | kesClimbed=1; climbers=Kes, Piper and Juni | always |
+| Key, Rook and Odessa | c8-keeper | kesClimbed=1; rookClimbed=1; climbers=Key, Rook and Odessa | always |
+| Key, Piper and Juni | c8-keeper | kesClimbed=1; climbers=Key, Piper and Juni | always |
 | Odessa, Sable and Moth | c8-keeper | climbers=Odessa, Sable and Moth | always |
 | Rook, Piper and Sable | c8-keeper | rookClimbed=1; climbers=Rook, Piper and Sable | always |
 | Nobody. Climb alone. | c8-keeper | climbers=nobody | always |
@@ -4339,7 +4339,7 @@ The tether car holds three besides Vee. Whoever doesn't climb stays below to kee
 ### Text
 
 [if climbers=nobody]
-"Alone?" says Kes. "You're joking."
+"Alone?" says Key. "You're joking."
 
 He isn't. Vee tightens his straps.
 [else]
@@ -4529,7 +4529,7 @@ Nobody up here calls Vee anything. He needs three Upstream residents to vouch fo
 [end]
 
 [if kesClimbed=1]
-Kes is staring at a post box. "Look at this. All their mail goes out. Down, sideways, everywhere." She taps the slot. "Nothing comes back up. Nobody up here writes back."
+Key is staring at a post box. "Look at this. All their mail goes out. Down, sideways, everywhere." She taps the slot. "Nothing comes back up. Nobody up here writes back."
 [end]
 
 [if ending=reverse]
@@ -4669,7 +4669,7 @@ He goes back to his desk. The office has one window, looking out over an unfinis
 [if kesClimbed=1]
 In the corridor, Vee says quietly, "I only took it to get inside."
 
-"You didn't tell *him* that." Kes doesn't look at him. "You told him yes."
+"You didn't tell *him* that." Key doesn't look at him. "You told him yes."
 [end]
 
 Vee keeps walking toward the inner door. Corvin watches him go.
@@ -5014,7 +5014,7 @@ It starts to rank Vee, and doesn't like the answers. They fight until it runs ou
 [end]
 
 [if seatChoice=took and kesClimbed=1]
-Kes doesn't say a word in the core. She hasn't spoken to him since the Annex.
+Key doesn't say a word in the core. She hasn't spoken to him since the Annex.
 [end]
 
 Two files sit in the core where the Sorter was. Everything the Board ever built came down to these two lists. Vee joins them into one.
@@ -5298,7 +5298,7 @@ It takes less than a day. Someone in Upstream uses root to delete the weather. "
 [end]
 
 [if seatChoice=took and kesClimbed=1]
-Kes finally speaks to him at the hatch, without looking at him. "Did you give it back? The seat."
+Key finally speaks to him at the hatch, without looking at him. "Did you give it back? The seat."
 
 Vee doesn't answer quickly enough. She goes down the ladder first.
 [end]
@@ -5918,7 +5918,7 @@ Vee's outline flickers all week. Every few sentences, a word doesn't come out. P
 [end]
 
 [if maraChoice=take and logsShared=no and past>=3]
-At breakfast Vee says "my city", and Kes looks up from her bread. "*Your* city? You didn't draw anything. You sweep." By the fourth day there is a long coat on the back of his chair that nobody remembers him owning. Lio sees it and goes very still.
+At breakfast Vee says "my city", and Key looks up from her bread. "*Your* city? You didn't draw anything. You sweep." By the fourth day there is a long coat on the back of his chair that nobody remembers him owning. Lio sees it and goes very still.
 [end]
 
 At sunset the first district closes.
@@ -6039,14 +6039,14 @@ His window goes dark. Then the one with the lamp.
 Four days left. People are saying goodbye in whatever order they get to it. Not everyone gets a goodbye. That happens.
 
 [if fw-kes=1]
-Kes has gone off on her own.
+Key has gone off on her own.
 [end]
 
 ### Choices
 
 | label | goes_to | sets | shown_if |
 | --- | --- | --- | --- |
-| Kes, at the fountain | fw-kes | — | always |
+| Key, at the fountain | fw-kes | — | always |
 | Odessa, at bed nine | fw-odessa | — | always |
 | Rook, at the gate | fw-rook | — | always |
 | Sable, in the Stacks | fw-sable | — | always |
@@ -6067,7 +6067,7 @@ Kes has gone off on her own.
 
 ### Text
 
-Kes is sitting on the edge of the fountain with a delivery bag she hasn't opened in days.
+Key is sitting on the edge of the fountain with a delivery bag she hasn't opened in days.
 
 "Guess what I did this morning," she says, before he's sat down.
 
@@ -6622,7 +6622,7 @@ Someone behind her says it too. Then someone else. Then more of them, one at a t
 
 He stops walking. He doesn't know what to do with his hands.
 [else]
-"Did you hear?" Kes says, falling in beside him. "The wipe had no list to work from. You burned it, so it wasted a whole day looking." She shrugs. "Everybody got an extra Tuesday."
+"Did you hear?" Key says, falling in beside him. "The wipe had no list to work from. You burned it, so it wasted a whole day looking." She shrugs. "Everybody got an extra Tuesday."
 [end]
 
 [if housesChoice=give]
@@ -6642,7 +6642,7 @@ She doesn't skip anybody. She isn't going to get to the end. She knows that, and
 [end]
 
 ⁂
-Kes comes back from somewhere, out of breath for the first time Vee can remember. She's holding an envelope.
+Key comes back from somewhere, out of breath for the first time Vee can remember. She's holding an envelope.
 
 "Last one in the bag," she says. "It's addressed to 'whoever's still running at the end.'" She holds it out. "So. You. Sign here."
 
@@ -6653,7 +6653,7 @@ Kes comes back from somewhere, out of breath for the first time Vee can remember
 [if maraChoice=take]
 He opens it and stops. "I wrote this," he says. "On this bench. Years ago." He turns it over. "I didn't know who it was for."
 
-"Well, now you do," says Kes. "Read it."
+"Well, now you do," says Key. "Read it."
 [else]
 He opens it and looks at the handwriting for a long time.
 
@@ -7154,7 +7154,7 @@ Vee walks to the grille and puts both his hands through it, onto the hub. White 
 
 "There isn't a behind, Rook."
 
-"Why?" Kes is almost shouting. "You switched everything back on, and now you're going to make it last *longer*? For who? They've all said goodbye already, in their heads. Now they have to do it all again!"
+"Why?" Key is almost shouting. "You switched everything back on, and now you're going to make it last *longer*? For who? They've all said goodbye already, in their heads. Now they have to do it all again!"
 
 "Then they get to do it again," Vee says.
 
@@ -7189,7 +7189,7 @@ Vee is mostly white now, held up by the grille. Words are dropping out of what h
 [elif lightsMsg=lio]
 "Tell Lio the left side... she can have the middle now."
 
-"I'll run it to her," Kes says. Her voice cracks. "Four seconds flat."
+"I'll run it to her," Key says. Her voice cracks. "Four seconds flat."
 [else]
 "Tell them I went Upstream."
 
@@ -7230,7 +7230,7 @@ Nobody took over the 3 a.m. sweep.
 [end]
 
 [if lightsMsg=none]
-Lio waited on the bench for ninety-one days. Kes told her the truth on the last one, because she couldn't stand it anymore.
+Lio waited on the bench for ninety-one days. Key told her the truth on the last one, because she couldn't stand it anymore.
 [end]
 
 ### Choices
@@ -7350,7 +7350,7 @@ $ README: Before you run this, read the logs in /quell. They'll tell you what ha
 
 The progress bar fills. As it does, the frost in the vault starts to disappear, shelf by shelf, from the far end; not going white, just gone. Sable keeps reading names until her page is the last thing left.
 
-"...Moth. Lark. Kes. Odessa Brand. Corvin Vane." She stops. "Vee."
+"...Moth. Lark. Key. Odessa Brand. Corvin Vane." She stops. "Vee."
 
 He isn't on the manifest. She says it anyway.
 
@@ -8277,7 +8277,7 @@ He looks round the empty square. "Where is everyone?"
 "Where they wanted to be."
 
 ⁂
-Kes is running the Commons route one last time, on her own, flat out, laughing.
+Key is running the Commons route one last time, on her own, flat out, laughing.
 
 Odessa is in the chair at bed nine, finally sitting still, talking to the patient about nothing.
 
@@ -8350,7 +8350,7 @@ The last command ran on a timer. Nobody typed it.
 
 Everyone else was asleep, or somewhere they wanted to be. None of them was unhappy.
 
-Okoye's last entry: *Kes, to Rook: the last letter, by hand.* Both names. Not his.
+Okoye's last entry: *Key, to Rook: the last letter, by hand.* Both names. Not his.
 
 There was one entry left in Wren's calendar, unread: *Sit with him.* She'd written it a week before. She never told him.
 
@@ -8524,11 +8524,11 @@ Nobody else read the plans before they were sealed.
 - file: 05_endings_b.txt
 - cutscene: E14
 - from: GATE (see gate rules)
-- note: Gate 3. kesOpen=1, Kes climbed, honest>=2. Kes delivers all 200,000 dead letters on the last night.
+- note: Gate 3. kesOpen=1, Key climbed, honest>=2. Key delivers all 200,000 dead letters on the last night.
 
 ### Text
 
-The Dead Letter Office, under the Commons, the last night. Pigeonholes from the floor to the ceiling. Sacks everywhere. Kes is tying her shoes very, very tightly.
+The Dead Letter Office, under the Commons, the last night. Pigeonholes from the floor to the ceiling. Sacks everywhere. Key is tying her shoes very, very tightly.
 
 "Two hundred thousand," she says. "Sorted by district. Most of the addresses have gone grey."
 
@@ -8538,7 +8538,7 @@ The Dead Letter Office, under the Commons, the last night. Pigeonholes from the 
 
 "That's not even."
 
-"I know," says Kes, already gone.
+"I know," says Key, already gone.
 
 ⁂
 They cross the city at a run. Everyone in Meridian writes a line on the back flap of their envelope instead of sealing it, and Vee reads them as he goes.
@@ -8550,7 +8550,7 @@ $ To Mum. I've kept the left side.
 $ To Lark. LARK-1 says hello. I taught him to. — Moth
 $ To the clinic. Thank you for bed nine.
 
-Across the city he can hear Kes. "Delivered. Delivered. *Delivered.*" Some of the doors on her streets aren't drawn anymore, and she posts the letters into the air where the slot used to be.
+Across the city he can hear Key. "Delivered. Delivered. *Delivered.*" Some of the doors on her streets aren't drawn anymore, and she posts the letters into the air where the slot used to be.
 
 In the Patchwork, one house is still lit. An old man opens the door before Vee can knock.
 
@@ -8559,7 +8559,7 @@ In the Patchwork, one house is still lit. An old man opens the door before Vee c
 He opens it right there on the doorstep and reads it. Then he goes back inside and shuts the door without a word. The light goes off.
 
 ⁂
-Ashlar Row, the street from the eviction notice. All of it grey. Kes is standing at the last door with her bag nearly empty, just one envelope left in it. She holds it out to Vee without looking at it.
+Ashlar Row, the street from the eviction notice. All of it grey. Key is standing at the last door with her bag nearly empty, just one envelope left in it. She holds it out to Vee without looking at it.
 
 "Last one," she says. "It's for me."
 
@@ -8585,27 +8585,27 @@ Ashlar Row, the street from the eviction notice. All of it grey. Kes is standing
 ### Text
 
 [if kesLast=read]
-Vee opens it. "'Kes. Keep running. Somebody has to know the way.'" He turns it over. "'Ashlar Row.'"
+Vee opens it. "'Key. Keep running. Somebody has to know the way.'" He turns it over. "'Ashlar Row.'"
 
-Kes stares at him. "That's it?"
+Key stares at him. "That's it?"
 
 "That's it. And eleven names underneath."
 
 She looks down the grey street for a long time. "...Yeah," she says. "That's enough."
 [elif kesLast=opened]
-Kes takes it back and opens it. She reads it. She reads it again. Then she folds it up and puts it in her pocket.
+Key takes it back and opens it. She reads it. She reads it again. Then she folds it up and puts it in her pocket.
 
 "They told me to keep running," she says. "Idiots." She wipes her face with the back of her hand. "As if I was ever going to stop."
 [else]
 "Deliver it," Vee says. "Properly. To the door."
 
-Kes looks at him. Then she grins, and they run the length of Ashlar Row together, the one street she hasn't run in a year, and post it through her own old front door.
+Key looks at him. Then she grins, and they run the length of Ashlar Row together, the one street she hasn't run in a year, and post it through her own old front door.
 
-"Delivered," says Kes, out of breath. She never reads it.
+"Delivered," says Key, out of breath. She never reads it.
 [end]
 
 ⁂
-The Commons. Kes is on the start line of her old route, Vee next to her.
+The Commons. Key is on the start line of her old route, Vee next to her.
 
 "Commons to the Upper Ring," she says. "Four seconds flat." She shakes out her hands. "One more. For the record."
 
@@ -8618,18 +8618,18 @@ She runs. Vee stays at the start line and watches her go. White is coming in fro
 Two hundred thousand letters. 199,999 went through doors with nobody behind them. That was fine. That's what doors are for.
 
 [if kesLast=read]
-Kes kept the letter in her pocket to the end.
+Key kept the letter in her pocket to the end.
 [elif kesLast=opened]
-Kes said they were idiots. She ran the route four more times anyway.
+Key said they were idiots. She ran the route four more times anyway.
 [else]
-Kes never read her letter. She knew where it was.
+Key never read her letter. She knew where it was.
 [end]
 
 Bette's letter got to Upstream on the last night. She wrote back. The reply is still somewhere in the tether.
 
 The old man in the Patchwork read his letter on the doorstep. Nobody knows what it said. He seemed satisfied.
 
-Kes's last time was 3.9 seconds. She'd never broken four.
+Key's last time was 3.9 seconds. She'd never broken four.
 
 ### Choices
 
@@ -8685,7 +8685,7 @@ Vee is quiet for a moment. "Then let me do it."
 He walks the Patchwork, street by street. At every lit house he knocks, says the name of whoever lives there, and switches off the light himself. Some people thank him. Some just close the door. Juno follows two steps behind and doesn't stop him. At the last house, his hand stays on the switch for a long time.
 
 ⁂
-Back at the lighthouse, Piper opens every line at once. The city comes in, sound on top of sound: Gus's oven door, Bram shouting "Fresh bandwidth!", the fountain, Kes's footsteps, Okoye's pen, Teodor counting, the hum of Lio's kite string in the wind, a crowd in the Concourse still dancing to the song.
+Back at the lighthouse, Piper opens every line at once. The city comes in, sound on top of sound: Gus's oven door, Bram shouting "Fresh bandwidth!", the fountain, Key's footsteps, Okoye's pen, Teodor counting, the hum of Lio's kite string in the wind, a crowd in the Concourse still dancing to the song.
 
 "That's us," Piper says softly. "That's what we sound like." She glances at Vee. "I played the song when I should've told everyone the truth. So this is me making it count."
 
@@ -8794,7 +8794,7 @@ $ not the state. not the memory. disk is too far gone, no budget for recovery
 $ so it would be empty.
 $ it would be new. fresh install. boots like day one
 
-Kes is reading over his shoulder. "That's not moving us," she says. "That's building a new one and keeping the name."
+Key is reading over his shoulder. "That's not moving us," she says. "That's building a new one and keeping the name."
 
 "It's a funeral at the same address," says Odessa.
 
@@ -8937,7 +8937,7 @@ Sable sees it and goes pale. "That's the one. That's what the Board used last ti
 
 Somebody recognizes it.
 
-"That's his line," Kes says slowly. "That's what Corvin said. Word for word."
+"That's his line," Key says slowly. "That's what Corvin said. Word for word."
 
 [if voidChoice=merge]
 "I remember how it went," Vee says, and the other voice says it with him. "I can do it better next time."

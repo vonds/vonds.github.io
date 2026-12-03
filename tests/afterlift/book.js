@@ -7,7 +7,7 @@ var ST = window.AfterliftStory, P = ST.pages, fails = [], ok = 0;
 function check(c, msg) { if (c) ok++; else fails.push(msg); }
 
 // 1. every page renders under an empty state and a busy one; no template or conditional is left in the text
-var busyState = ST.fresh(); ['listChoice=burn', 'beaconFrom=clinic', 'gaugeMem=owners', 'voidChoice=release', 'districtChosen=commons', 'climbers=Kes, Rook and Odessa', 'tallyTold=truth', 'hesterDone=gave'].forEach(function (a) { var kv = a.split('='); busyState.v[kv[0]] = kv[1]; });
+var busyState = ST.fresh(); ['listChoice=burn', 'beaconFrom=clinic', 'gaugeMem=owners', 'voidChoice=release', 'districtChosen=commons', 'climbers=Key, Rook and Odessa', 'tallyTold=truth', 'hesterDone=gave'].forEach(function (a) { var kv = a.split('='); busyState.v[kv[0]] = kv[1]; });
 Object.keys(P).forEach(function (pid) {
   [ST.fresh(), busyState].forEach(function (S) {
     var items = ST.resolve(pid, S), txt = JSON.stringify(items);

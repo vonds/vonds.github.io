@@ -318,7 +318,7 @@
     var cursorBox = 0, hasHit = false, seqBox = 0;
     ids.forEach(function (id) {
       var C = CUTS[id];
-      // a later part of the page, somewhere else (Kes on the roof after the market): the cut stays with the part it was shot for
+      // a later part of the page, somewhere else (Key on the roof after the market): the cut stays with the part it was shot for
       if (seg > 0 && !C.shots.some(function (row) { var q = firstLine(row[4]); return q && texts.some(function (t) { return t.indexOf(q) >= 0; }); })) return;
       // the cut's opening music, unless it waits for a later shot
       if (seg === 0 && BLOCK[id] && BLOCK[id].start && C.pages.indexOf(pid) <= 0) { var bs = blockSteps(BLOCK[id].start); put(steps[0] && steps[0].hushStep ? 1 : 0, bs); }   // after the bystanders have stepped out

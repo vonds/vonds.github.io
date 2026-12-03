@@ -32,26 +32,26 @@
   WD.bossStart.arc_fever = function (G, foe) { if (!G.f.odessaVee) return null; foe.exposed = 99; return 'The fever is inside Vee now, which means Vee knows exactly where it is. It takes extra damage the whole fight.'; };
 
   var ARCS = {
-    kes: { area: 'concourse', lv: 18, hint: 'Walk the Concourse with Kes, level 18 or higher.', story: 'The Last Delivery', scene: function (G) { return [
-      { say: ['Kes', ['…This was my route. Concourse to Halflight, twelve runs a day. I could do it with my eyes shut.', 'Did, once. On a bet.']] },
+    kes: { area: 'concourse', lv: 18, hint: 'Walk the Concourse with Key, level 18 or higher.', story: 'The Last Delivery', scene: function (G) { return [
+      { say: ['Key', ['…This was my route. Concourse to Halflight, twelve runs a day. I could do it with my eyes shut.', 'Did, once. On a bet.']] },
       { actor: 'dispatcher', hero: 'dispatcher', name: 'The Dispatcher', at: [6, 0], dir: 'left' },
       { walk: 'dispatcher', toVee: 1, face: 'kes' },
       { actor: 'kes', hero: 'kes', at: [-1, 0] },
       { face: 'dispatcher', who: 'kes' },
       { say: ['The Dispatcher', ['Courier K-E-S. You have an undelivered package. It has been undelivered for three hundred and forty days.', 'The Guild does not forget a package.']] },
-      { say: ['Kes', ['The Guild’s Upstream. There is no Guild down here. There’s just me and the road.']] },
+      { say: ['Key', ['The Guild’s Upstream. There is no Guild down here. There’s just me and the road.']] },
       { say: ['The Dispatcher', ['Then the road can take you to the Lift. Sealed parcel, priority one. Deliver it, and there’s a seat for you at the top.', 'One seat. Yours.']] },
       { shake: .3 },
-      { choose: ['Kes', ['…', 'Vee. What do I do.'], [
-        { label: 'Open it. Find out what you’re carrying.', fn: function (G) { G.f.kesOpen = 1; }, then: [{ say: ['Vee', ['Couriers don’t read the mail. You’re not a courier anymore. Open it.']] }, { say: ['Kes', ['…Yeah. Yeah, okay.']] }] },
-        { label: 'It’s your call, Kes.', then: [{ say: ['Vee', ['It’s your route. Your call.']] }, { say: ['Kes', ['That’s the worst thing you could have said. You know that, right?', '…No. I’m opening it.']] }] }]] },
-      { say: ['Kes', ['Huh.', 'It’s a list. Every tower in Halflight, a date beside each one. A reclaim schedule.', 'They wanted me to carry the eviction notice for my own street.']] },
+      { choose: ['Key', ['…', 'Vee. What do I do.'], [
+        { label: 'Open it. Find out what you’re carrying.', fn: function (G) { G.f.kesOpen = 1; }, then: [{ say: ['Vee', ['Couriers don’t read the mail. You’re not a courier anymore. Open it.']] }, { say: ['Key', ['…Yeah. Yeah, okay.']] }] },
+        { label: 'It’s your call, Key.', then: [{ say: ['Vee', ['It’s your route. Your call.']] }, { say: ['Key', ['That’s the worst thing you could have said. You know that, right?', '…No. I’m opening it.']] }] }]] },
+      { say: ['Key', ['Huh.', 'It’s a list. Every tower in Halflight, a date beside each one. A reclaim schedule.', 'They wanted me to carry the eviction notice for my own street.']] },
       { say: ['The Dispatcher', ['Contents are not the courier’s concern.']] },
-      { say: ['Kes', ['Everything on my route is my concern. Every door. Every name.', 'Return to sender.']] },
+      { say: ['Key', ['Everything on my route is my concern. Every door. Every name.', 'Return to sender.']] },
       { boss: 'arc_dispatch' },
       { walk: 'kes', path: 'R', face: 'vee' },
-      { dyn: function (G) { return G.f.kesOpen ? ['Kes', ['I tore it up. Every page. Halflight’s off the schedule, at least until they print another one.', 'You know what the worst part is? For one second I wanted the seat.', 'Thanks for saying it out loud. I needed someone to.']] : ['Kes', ['I tore it up. Every page. Halflight’s off the schedule, at least until they print another one.', 'You know what the worst part is? For one second I wanted the seat.', 'Don’t tell Piper. She’d put it on the air.', '…Thanks for not deciding for me. Even if it was annoying.']]; } },
-      { say: ['', ['Kes’s story is settled. She learns LAST MILE: three hits that leave a bug exposed.']] }
+      { dyn: function (G) { return G.f.kesOpen ? ['Key', ['I tore it up. Every page. Halflight’s off the schedule, at least until they print another one.', 'You know what the worst part is? For one second I wanted the seat.', 'Thanks for saying it out loud. I needed someone to.']] : ['Key', ['I tore it up. Every page. Halflight’s off the schedule, at least until they print another one.', 'You know what the worst part is? For one second I wanted the seat.', 'Don’t tell Piper. She’d put it on the air.', '…Thanks for not deciding for me. Even if it was annoying.']]; } },
+      { say: ['', ['Key’s story is settled. She learns LAST MILE: three hits that leave a bug exposed.']] }
     ]; } },
     odessa: { area: 'halflight', lv: 16, hint: 'Visit Halflight with Dr. Odessa, level 16 or higher.', story: 'Do No Harm', scene: function (G) { return [
       { actor: 'odessa', hero: 'odessa', at: [1, 0], dir: 'left' },
@@ -143,7 +143,7 @@
       { walk: 'juni', path: 'D', face: 'down' },
       { choose: ['Juni', ['…Vee. Look down instead.', 'The windows. Every one of them lit by somebody still here. They move. They change. Nobody copied them.'], [
         { label: 'Those are stars too.', then: [{ say: ['Vee', ['Those are stars too. They just don’t know it yet.']] }, { say: ['Juni', ['…Then somebody should tell them. I’m going to tell them. Every single one.', 'I’ll need a bigger notebook.']] }] },
-        { label: 'Name one.', then: [{ say: ['Vee', ['Name one.']] }, { say: ['Juni', ['That one’s Wren. That one’s the Sweeper. That one’s Kes, she’s always up too late.', 'That one’s you. You left your light on.']] }] }]] },
+        { label: 'Name one.', then: [{ say: ['Vee', ['Name one.']] }, { say: ['Juni', ['That one’s Wren. That one’s the Sweeper. That one’s Key, she’s always up too late.', 'That one’s you. You left your light on.']] }] }]] },
       { say: ['Juni', ['I have one million more questions. Most of them are about these stars. Good.']] },
       { say: ['', ['Juni’s story is settled. Juni learns SUPERNOVA: a huge hit to every bug.']] }
     ]; } },

@@ -567,7 +567,7 @@
       G.scene([
         { shake: .9, wait: 900 },
         { say: ['', ['The platform shakes. Something unfolds at the foot of the tether: as tall as a tower, made of tally marks.', 'Every mark is a name, and every name has been crossed out.']] },
-        kes ? { say: ['Kes', ['…That’s what’s been taking the streets. That’s what took Halden’s whole block.']] } : { wait: 1 },
+        kes ? { say: ['Key', ['…That’s what’s been taking the streets. That’s what took Halden’s whole block.']] } : { wait: 1 },
         { flash: .5 },
         { say: ['The Reclaimer', ['Maintenance process. You were scheduled for removal a year ago.', 'Nobody has opened a ticket for you since. You are unused.']] },
         { say: ['Vee', ['Wren asked me to fix the fountain this morning. Okoye stamped my passport. A kid asked me to get his kite down.']] },
@@ -578,7 +578,7 @@
         { fn: function (G2) { G2.f.reclaimed = 1; } },
         { flash: .8, wait: 600 },
         { say: ['', ['The Reclaimer comes apart. The list it carried falls open across the platform: two million names, every one marked UNUSED.']] },
-        kes ? { say: ['Kes', ['…My name’s on here.']] } : { wait: 1 },
+        kes ? { say: ['Key', ['…My name’s on here.']] } : { wait: 1 },
         { say: ['Vee', ['So is mine.']] },
         { choose: ['', ['The list is still warm. The Board will want it back.'], [
           { label: 'Read the names out loud', then: [
@@ -2503,14 +2503,14 @@
      COMPANIONS. Eight people who will walk with Vee. Each joins once their own trouble is settled,
      fights at Vee's level, and has two skills on cooldowns. Two can be in the party at once.
      ===================================================================== */
-  var HERO = {"kes": {"id": "kes", "hair": "mohawk", "skin": "#6b4a32", "top": "#2a2a30", "pants": "#4a4a50", "shoes": "#f2f2f2", "acc": {"visor": 1, "scarf": 1}}, "odessa": {"id": "odessa", "hair": "afro", "skin": "#4a2e1e", "top": "#e0e0e4", "pants": "#2b2b30", "acc": {"coat": 1, "armband": 1, "glasses": 1}}, "piper": {"id": "piper", "hair": "pony", "skin": "#c89a78", "top": "#6e6e74", "pants": "#2b2b30", "acc": {"mic": 1, "belt": 1}}, "moth": {"id": "moth", "hair": "beanie", "skin": "#8a5a3c", "top": "#4a5a62", "pants": "#3a3a40", "acc": {"goggles": 1, "pack": 1, "belt": 1}}, "rook": {"id": "rook", "hair": "buzz", "skin": "#3e2618", "top": "#1c1c20", "pants": "#2b2b30", "acc": {"pauldrons": 1, "scar": 1, "belt": 1}}, "sable": {"id": "sable", "hair": "long", "hairLight": 1, "skin": "#d8b898", "top": "#3a3a44", "pants": "#2b2b30", "acc": {"cape": 1, "glasses": 1}}, "juni": {"id": "juni", "hair": "hood", "skin": "#7a4a30", "top": "#5a5a62", "pants": "#2b2b30", "acc": {"pack": 1, "glasses": 1}}, "ves": {"id": "ves", "hair": "locs", "skin": "#563520", "top": "#d8d8dc", "pants": "#1c1c20", "shoes": "#1c1c20", "acc": {"phones": 1, "phonesLight": 1, "coat": 1}}, "corvin": {"id": "corvin", "hair": "slick", "hairLight": 1, "skin": "#d8b898", "top": "#c8c8d0", "pants": "#c8c8d0", "shoes": "#1c1c20", "acc": {"coat": 1, "cape": 1}}};
+  var HERO = {"kes": {"id": "kes", "hair": "bigfro", "skin": "#32200f", "top": "#c4c4cc", "sleeve": "#1e1e24", "pants": "#26262c", "shoes": "#f2f2f2", "acc": {"courier": 1}}, "odessa": {"id": "odessa", "hair": "afro", "skin": "#4a2e1e", "top": "#e0e0e4", "pants": "#2b2b30", "acc": {"coat": 1, "armband": 1, "glasses": 1}}, "piper": {"id": "piper", "hair": "pony", "skin": "#c89a78", "top": "#6e6e74", "pants": "#2b2b30", "acc": {"mic": 1, "belt": 1}}, "moth": {"id": "moth", "hair": "beanie", "skin": "#8a5a3c", "top": "#4a5a62", "pants": "#3a3a40", "acc": {"goggles": 1, "pack": 1, "belt": 1}}, "rook": {"id": "rook", "hair": "buzz", "skin": "#3e2618", "top": "#1c1c20", "pants": "#2b2b30", "acc": {"pauldrons": 1, "scar": 1, "belt": 1}}, "sable": {"id": "sable", "hair": "long", "hairLight": 1, "skin": "#d8b898", "top": "#3a3a44", "pants": "#2b2b30", "acc": {"cape": 1, "glasses": 1}}, "juni": {"id": "juni", "hair": "hood", "skin": "#7a4a30", "top": "#5a5a62", "pants": "#2b2b30", "acc": {"pack": 1, "glasses": 1}}, "ves": {"id": "ves", "hair": "locs", "skin": "#563520", "top": "#d8d8dc", "pants": "#1c1c20", "shoes": "#1c1c20", "acc": {"phones": 1, "phonesLight": 1, "coat": 1}}, "corvin": {"id": "corvin", "hair": "slick", "hairLight": 1, "skin": "#d8b898", "top": "#c8c8d0", "pants": "#c8c8d0", "shoes": "#1c1c20", "acc": {"coat": 1, "cape": 1}}};
   var COMPANIONS = {
-    kes: { name: 'Kes', role: 'Scout', look: HERO.kes, hp: .85, atk: 1, def: .8, spd: 1.5, focus: 1.3, skill: 0.8,
+    kes: { name: 'Key', role: 'Scout', look: HERO.kes, hp: .85, atk: 1, def: .8, spd: 1.5, focus: 1.3, skill: 0.8,
       bio: 'Ran deliveries between districts before the Lift. Still runs the routes every morning, for nobody. Fastest person in Meridian, and won’t let you forget it.',
-      skills: [{ id: 'ping', name: 'Ping', cd: 3, fx: 'expose_all', tip: 'Kes pings every bug at once. All of them take 50% more damage for two turns.' },
-               { id: 'dtap', name: 'Double Tap', cd: 2, fx: 'multi2', target: 1, tip: 'Two quick strikes at one bug.' }, { id: 'oclock', name: 'Overclock Run', cd: 4, fx: 'haste_party', lv: 18, tip: 'Kes sets the pace. Vee is hasted: two actions a round for three rounds.' }, { id: 'lastmile', name: 'Last Mile', cd: 3, fx: 'last_mile', target: 1, arc: 'arc_kes', tip: 'Three deliveries, no stops. Three hits that each leave the bug exposed.' }],
+      skills: [{ id: 'ping', name: 'Ping', cd: 3, fx: 'expose_all', tip: 'Key pings every bug at once. All of them take 50% more damage for two turns.' },
+               { id: 'dtap', name: 'Double Tap', cd: 2, fx: 'multi2', target: 1, tip: 'Two quick strikes at one bug.' }, { id: 'oclock', name: 'Overclock Run', cd: 4, fx: 'haste_party', lv: 18, tip: 'Key sets the pace. Vee is hasted: two actions a round for three rounds.' }, { id: 'lastmile', name: 'Last Mile', cd: 3, fx: 'last_mile', target: 1, arc: 'arc_kes', tip: 'Three deliveries, no stops. Three hits that each leave the bug exposed.' }],
       barks: ['Keep up.', 'This used to be the busiest corner in the Commons. Look at it.', 'I know a shortcut. It’s mostly roof.', 'Half the doors on this street, I used to knock on every day.'],
-      intro: ['Hey. You’re the maintenance thing. Everyone’s talking about you.', 'Kes. I deliver. Delivered. Commons to the Upper Ring every morning, four seconds flat.', 'Nobody sends anything now. I still run the route. If I stop, I think I’ll forget the way.'],
+      intro: ['Hey. You’re the maintenance thing. Everyone’s talking about you.', 'Key. I deliver. Delivered. Commons to the Upper Ring every morning, four seconds flat.', 'Nobody sends anything now. I still run the route. If I stop, I think I’ll forget the way.'],
       pitch: ['You’re going places nobody goes any more. I know every alley that still joins up.', 'So I’m coming. Honestly? It’s nice to have somewhere to run to.'] },
     odessa: { name: 'Dr. Odessa', role: 'Medic', look: HERO.odessa, hp: .95, atk: .7, def: .9, spd: 0.9, focus: 0.7, skill: 1.5,
       bio: 'Has kept the last clinic in Halflight open on no budget and no sleep. Keeps a list of every patient she’s lost and won’t say why.',
@@ -2563,8 +2563,8 @@
   };
   // after enough fights together, each companion opens up (at 8 and 20 shared wins)
   var BOND = {
-    kes: [['Kes falls into step beside Vee. She’s quieter than usual.', 'Kes: My mum had a seat on the Lift. The morning she went, I ran her a message from my dad. Commons to the Terminal, four seconds. My record.', 'Kes: She read it on the platform and got on anyway.', 'Kes: …I don’t know why I told you that. Keep up.'],
-          ['Kes: A message came down from Upstream today. It took a year.', 'Kes: “Run safe.” That’s all. Two words. From her.', 'Kes: I read it about forty times. Then I ran the Halflight route, and every window you’d lit had somebody in it. I don’t know what to do with how that felt.']],
+    kes: [['Key falls into step beside Vee. She’s quieter than usual.', 'Key: My mum had a seat on the Lift. The morning she went, I ran her a message from my dad. Commons to the Terminal, four seconds. My record.', 'Key: She read it on the platform and got on anyway.', 'Key: …I don’t know why I told you that. Keep up.'],
+          ['Key: A message came down from Upstream today. It took a year.', 'Key: “Run safe.” That’s all. Two words. From her.', 'Key: I read it about forty times. Then I ran the Halflight route, and every window you’d lit had somebody in it. I don’t know what to do with how that felt.']],
     odessa: [['Dr. Odessa: I had a seat on the Lift. Did you know? Doctors were “essential.”', 'Dr. Odessa: I tore the ticket up in front of the man who gave it to me. Best day of my career.', 'Dr. Odessa: Some days I think it was the worst one. Don’t repeat either of those.'],
              ['Dr. Odessa: There’s a list in my coat pocket. Forty-one names. Patients I lost.', 'Dr. Odessa: I read it before I sleep. It stops me getting careless.', 'Dr. Odessa: It also stops me sleeping. I know. I’m a doctor. I know.']],
     piper: [['Piper switches the mic off, for once.', 'Piper: Off the record? A year, not one caller. I talked to nobody, every night.', 'Piper: Then you turned up, and last night a kid called Lio rang in and asked for a song about kites. I had to put a record on so she wouldn’t hear me cry.'],
