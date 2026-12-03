@@ -56,9 +56,9 @@
     'Brightwater Court': { people: [{ name: 'Ezra', floor: 2, look: 1, lines: ['I fix the lift. It doesn’t need fixing. I fix it so it won’t need fixing tomorrow either.', 'You learn a building by its noises. This one used to sound like forty families. Now it sounds like a fridge.'] }],
       notes: [[4, ['A calendar on a kitchen wall, every square crossed out up to the day of the Lift. After that, nobody crossed anything.']]],
       roof: ['Somebody planted tomatoes up here in buckets. They’re grey now, and still trying.'] },
-    'Calloway House': { people: [{ name: 'Wynn', floor: 2, look: 5, lines: ['The girl on the roof? Kes. She goes up the back stairs every morning, two at a time, and comes down the outside way. Don’t ask me which outside way.'] }],
+    'Calloway House': { people: [{ name: 'Wynn', floor: 2, look: 5, lines: ['Somebody goes up the back stairs every morning, two at a time. Never comes back down them. I’ve stopped asking how.'] }],
       notes: [[3, ['A delivery slip, signed by nobody: PARCEL LEFT WITH NEIGHBOUR. The neighbour’s door is open. The parcel is still on the mat.']]],
-      roof: ['From the roof of Calloway House you can see every route Kes runs: the Commons, the Plaza, the long way up to the Ring. Nobody is waiting at the end of any of them.'] },
+      roof: ['From up here you can see the Commons, the Plaza, and the long way up to the Ring. The roofs nearly touch. You could cross half the district without coming down.'] },
     'Kestrel House': { people: [{ name: 'Mabel', floor: 2, look: 7, lines: ['Sixty years in this building. I’ve seen it full and I’ve seen it like this.', 'Full was louder. This is easier to sleep in. I’d still swap.'] }],
       notes: [[3, ['A cupboard full of jam. Each jar is labeled with a name and a flat number. None of them have been collected.']]],
       roof: ['Pigeon wire, a deck chair, and a view of the Ledger Hall’s roof. When its lights are on, you can read by them up here.'] },
@@ -642,6 +642,8 @@
   }
   var T = OUT.byTag;
   if (T.kesroof && T.kesroof.roof) { var KR = A[T.kesroof.roof]; move('kes', 'commons', T.kesroof.roof, KR.map[0].length - 4, Math.floor(KR.map.length / 2), 'left'); }
+  // she isn't standing about up there waiting: her page brings her in, dropping down off the next roof. After it she's with Vee
+  if (T.kesroof && T.kesroof.roof) (A[T.kesroof.roof].npcs || []).forEach(function (n) { if (n.id === 'kes') n.need = 'kesRoof'; });
   if (T.clinic) { var CL = A[T.clinic.ground]; move('odessa', 'halflight', T.clinic.ground, CL.map[0].length - 4, 3, 'down'); }
   if (T.pelltower) { var PL = A[T.pelltower.ground]; move('crew_pell', 'halflight', T.pelltower.ground, Math.floor(PL.map[0].length / 2) + 3, 4, 'down'); }
 

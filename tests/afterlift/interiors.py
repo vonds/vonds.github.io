@@ -82,7 +82,7 @@ async def main():
         T = I['tags']
         await pg.evaluate(f"(()=>{{const s={Q}.state().save;s.party={{has:{{}},active:[],hp:{{}},lv:{{}},xp:{{}}}};}})()")
         cases = [
-            ('c1-commons', 3, 'commons', {'area': T['kesroof']['r'], 'npc': 'kes'}, 1, 'Kes on the Calloway House roof'),
+            ('c1-commons', 3, 'commons', {'area': T['kesroof']['r']}, 1, 'Kes on the Calloway House roof (plays on arrival)'),
             ('c2-morning', 0, 'halflight', {'area': T['clinic']['g'], 'npc': 'odessa'}, 5, 'Odessa in the Halflight clinic'),
             ('c2-pell', 0, 'halflight', {'area': T['pelltower']['g'], 'npc': 'crew_pell'}, 7, 'Pell in the Linden Heights lobby'),
             ('c4-bakery', 0, 'commons', {'area': T['bakery']['g']}, 8, 'the Commons bakery'),
