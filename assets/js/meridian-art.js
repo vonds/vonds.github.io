@@ -1643,5 +1643,109 @@
     if (k === 'commons') { bgSky(cx, W, hy, '#030305', '#1a1a22', 24); for (var mk = 0; mk < 8; mk++) { var mx2 = mk * 42 + 4; px(mx2, hy - 26, 34, 26, '#14141a'); for (var aw = 0; aw < 34; aw += 6) px(mx2 + aw, hy - 30, 3, 4, aw % 12 ? '#c8c8d2' : '#4a4a56'); if (hs(mk * 3 + Math.floor(t)) > .5) px(mx2 + 14, hy - 16, 6, 3, 'rgba(255,244,220,.5)'); } for (var bn = 0; bn < 6; bn++) px(bn * 60 + 20, hy - 40, 1, 14, '#3a3a46'); bgFloor(cx, W, H, hy, '#1a1a20', '#08080a', .12, t); return; }
     return backdrop7(cx, theme, t, W, H, hy);
   };
+
+  /* =================== INSIDE THE BUILDINGS =================== */
+  // 'flat': rooms (lobbies, flats, shops); 'roof': the tops of buildings, under the city's sky.
+  // Tiles: T wall (or parapet), U stairs up, V stairs down (a hatch on a roof), E the way out.
+  THEMES.flat = { g0: '#221f1c', g1: '#1a1815', dot: '#2e2a26', road: '#1c1a18', edge: '#a8a49c' };
+  THEMES.roof = { g0: '#18181d', g1: '#121216', dot: '#26262d', road: '#18181d', edge: '#b0b0bc' };
+  function stairsUp(px, X, Y) {
+    px(X, Y, TS, TS, '#0e0d0c');
+    for (var s = 0; s < 5; s++) { var y = Y + TS - 3 - s * 3, l = 60 + s * 26; px(X + 1, y, TS - 2, 3, 'rgb(' + l + ',' + (l - 2) + ',' + (l - 6) + ')'); px(X + 1, y, TS - 2, 1, 'rgba(255,255,255,.35)'); }
+    px(X, Y, 1, TS, '#6a6660'); px(X + TS - 1, Y, 1, TS, '#2a2826');
+    px(X + 7, Y + 2, 2, 1, '#ffffff'); px(X + 6, Y + 3, 4, 1, '#ffffff');   // a small arrow: up
+  }
+  function stairsDown(px, X, Y, roof) {
+    px(X, Y, TS, TS, roof ? '#3a3a44' : '#2a2724'); px(X + 2, Y + 2, TS - 4, TS - 4, '#050506');
+    for (var s = 0; s < 4; s++) { var y = Y + 3 + s * 3, l = 70 - s * 16; px(X + 3, y, TS - 6, 2, 'rgb(' + l + ',' + l + ',' + (l + 4) + ')'); }
+    px(X + 2, Y + 2, TS - 4, 1, roof ? '#b0b0bc' : '#8a847c');
+    px(X + 6, Y + TS - 4, 4, 1, '#ffffff'); px(X + 7, Y + TS - 3, 2, 1, '#ffffff');   // a small arrow: down
+  }
+  var floorX9 = floorX, wallX9 = wallX, paintSky9 = paintSky, backdrop9 = backdrop;
+  floorX = function (px, theme, X, Y, x, y, tile) {
+    var t = tile(x, y);
+    if (theme === 'flat') {   // floorboards, a rug here and there
+      px(X, Y, TS, TS, '#24211e');
+      for (var r = 0; r < 4; r++) { px(X, Y + r * 4, TS, 1, '#1a1816'); var j = Math.floor(hs(x * 7 + y * 13 + r) * 14); px(X + j, Y + r * 4 + 1, 1, 3, '#1a1816'); }
+      px(X + 1, Y + 1, 5, 1, 'rgba(255,240,220,.05)');
+      if (t === 'U') stairsUp(px, X, Y); else if (t === 'V') stairsDown(px, X, Y, false);
+      return true;
+    }
+    if (theme === 'roof') {   // tar and gravel, seams, puddles of old rain
+      px(X, Y, TS, TS, '#1a1a1f'); px(X, Y, TS, 1, '#141418'); px(X, Y + 8, TS, 1, '#141418');
+      for (var g2 = 0; g2 < 6; g2++) px(X + Math.floor(hs(x * 5 + y * 3 + g2) * 15), Y + Math.floor(hs(x * 3 + y * 11 + g2 * 7) * 15), 1, 1, g2 % 2 ? '#2c2c34' : '#0e0e12');
+      if (hs(x * 17 + y * 5) > .93) px(X + 3, Y + 5, 9, 5, 'rgba(180,190,210,.08)');
+      if (t === 'V') stairsDown(px, X, Y, true);
+      return true;
+    }
+    if ((theme === 'clinic') && (t === 'U' || t === 'V')) { px(X, Y, TS, TS, '#b4b8c0'); if (t === 'U') stairsUp(px, X, Y); else stairsDown(px, X, Y, false); return true; }
+    return floorX9(px, theme, X, Y, x, y, tile);
+  };
+  wallX = function (px, theme, X, Y, x, y, tile) {
+    if (theme === 'flat') {
+      var below = tile(x, y + 1), face = below !== 'T' && below !== '~';
+      px(X, Y, TS, TS, '#0b0b0d');
+      if (face) {   // the wall you see: paper, a skirting board, a window now and then
+        px(X, Y + 2, TS, TS - 2, '#2a2730'); for (var st = 2; st < TS; st += 4) px(X + st, Y + 3, 1, TS - 5, '#24212a');
+        px(X, Y + TS - 3, TS, 3, '#3c3834'); px(X, Y + TS - 3, TS, 1, '#6a645c'); px(X, Y + 2, TS, 1, '#4a4652');
+        if ((x + y * 3) % 4 === 1 && y > 0 && tile(x - 1, y) === 'T' && tile(x + 1, y) === 'T') { px(X + 3, Y + 3, 10, 8, '#6a6a76'); px(X + 4, Y + 4, 8, 6, '#0c0e16'); px(X + 7, Y + 4, 1, 6, '#6a6a76'); if (hs(x * 9 + y) > .5) px(X + 5, Y + 5, 1, 1, '#e8e8f0'); }
+      } else { px(X, Y, TS, TS, '#141317'); px(X, Y, TS, 1, '#2a2730'); }
+      return true;
+    }
+    if (theme === 'roof') {   // the parapet: a low wall, lit along its top, the street a long way down past it
+      px(X, Y, TS, TS, '#07070a'); px(X + 1, Y + 3, TS - 2, TS - 5, '#2c2c34'); px(X + 1, Y + 3, TS - 2, 1, '#9a9aa6'); px(X + 1, Y + TS - 3, TS - 2, 1, '#18181d');
+      if ((x + y) % 3 === 0) px(X + 7, Y + 5, 2, 6, '#22222a');
+      return true;
+    }
+    return wallX9(px, theme, X, Y, x, y, tile);
+  };
+  paintSky = function (g, theme, w, pad) {
+    if (theme === 'flat') {   // the ceiling: beams and a hanging light or two
+      var px = P(g); px(0, 0, w, pad, '#060607');
+      for (var b = 0; b < w; b += 32) { px(b, 0, 4, pad, '#121114'); px(b, 0, 1, pad, '#2a2730'); }
+      for (var l = 24; l < w; l += 80) { px(l, 0, 1, pad - 10, '#3a3640'); px(l - 3, pad - 10, 7, 3, '#8a8478'); px(l - 1, pad - 7, 3, 1, '#f4ecd8'); }
+      return;
+    }
+    if (theme === 'roof') return paintSky9(g, 'halflight', w, pad);
+    return paintSky9(g, theme, w, pad);
+  };
+  // furniture and roof things (drawn like any building: W wide, Ht tall, the bottom Hf on the floor)
+  function sofa(g, W, Ht, Hf, b) { var px = P(g); px(1, Ht - 13, W - 2, 11, '#3a3640'); px(1, Ht - 13, W - 2, 1, '#8a8496'); px(1, Ht - 13, 3, 11, '#4a4654'); px(W - 4, Ht - 13, 3, 11, '#4a4654'); px(4, Ht - 7, W - 8, 4, '#2e2a34'); px(4, Ht - 7, W - 8, 1, '#5a5664'); px(2, Ht - 2, 2, 2, '#1a1816'); px(W - 4, Ht - 2, 2, 2, '#1a1816'); if (b.seed % 2) px(6, Ht - 11, 5, 4, '#9a9488'); }
+  function table(g, W, Ht, Hf, b) { var px = P(g); px(2, Ht - 11, W - 4, 4, '#4a3e32'); px(2, Ht - 11, W - 4, 1, '#a08c74'); px(3, Ht - 7, 2, 7, '#2a241e'); px(W - 5, Ht - 7, 2, 7, '#2a241e'); px(W / 2 - 3, Ht - 14, 4, 3, '#d8d4cc'); if (b.seed % 3 === 0) { px(W / 2 + 4, Ht - 15, 2, 4, '#8a9a8a'); px(W / 2 + 3, Ht - 16, 4, 2, '#b8c4b0'); } }
+  function cot(g, W, Ht, Hf, b) { var px = P(g); px(1, Ht - 12, W - 2, 10, '#2a2620'); px(1, Ht - 12, W - 2, 1, '#8a8070'); px(3, Ht - 11, W - 6, 7, '#c8c4bc'); px(3, Ht - 11, 6, 7, '#e8e4dc'); px(10, Ht - 9, W - 14, 5, b.seed % 2 ? '#6a6a76' : '#8a7a6a'); px(1, Ht - 2, 2, 2, '#14120f'); px(W - 3, Ht - 2, 2, 2, '#14120f'); }
+  function stove(g, W, Ht, Hf, b) { var px = P(g); px(1, Ht - 15, W - 2, 15, '#3a3a40'); px(1, Ht - 15, W - 2, 1, '#b0b0ba'); px(3, Ht - 13, 4, 2, '#0a0a0c'); px(W - 7, Ht - 13, 4, 2, '#0a0a0c'); px(3, Ht - 9, W - 6, 7, '#18181c'); px(4, Ht - 8, W - 8, 1, '#5a5a66'); if (b.seed % 2) px(W / 2 - 1, Ht - 6, 2, 2, '#e8a878'); }
+  function plant(g, W, Ht, Hf, b) { var px = P(g); px(W / 2 - 3, Ht - 6, 6, 6, '#3a3028'); px(W / 2 - 3, Ht - 6, 6, 1, '#8a7a68'); for (var l = 0; l < 7; l++) px(W / 2 - 5 + Math.floor(hs(b.seed * 3 + l) * 10), Ht - 16 + Math.floor(hs(b.seed + l * 5) * 10), 3, 2, l % 2 ? '#5a6458' : '#8a9684'); }
+  function tv(g, W, Ht, Hf, b, lights) { var px = P(g); px(2, Ht - 8, W - 4, 8, '#2a241e'); px(2, Ht - 8, W - 4, 1, '#8a7a68'); px(3, Ht - 18, W - 6, 10, '#050506'); px(3, Ht - 18, W - 6, 1, '#6a6a76'); lights.push({ x: 4, y: Ht - 17, w: W - 8, h: 8, kind: 'flick', ph: b.seed || 1 }); }
+  function lift(g, W, Ht, Hf, b, lights) { var px = P(g); px(0, 0, W, Ht, '#1a1a20'); px(2, Ht - 22, W - 4, 22, '#4a4a54'); px(W / 2, Ht - 22, 1, 22, '#0a0a0c'); px(2, Ht - 22, W - 4, 1, '#c8c8d2'); px(W / 2 - 6, Ht - 27, 12, 4, '#050506'); text(g, '4', W / 2 - 1, Ht - 26, '#e8e8f0'); px(W - 4, Ht - 14, 2, 4, '#8a8a96'); lights.push({ x: W / 2 - 5, y: Ht - 26, w: 10, h: 3, kind: 'flick', ph: 3 }); }
+  function mailbox(g, W, Ht, Hf, b) { var px = P(g); px(1, Ht - 20, W - 2, 18, '#3a3834'); px(1, Ht - 20, W - 2, 1, '#9a948a'); for (var y = Ht - 18; y < Ht - 4; y += 5) for (var x = 3; x < W - 4; x += 5) { px(x, y, 4, 4, '#2a2826'); px(x, y + 1, 4, 1, hs(x + y * 3 + b.seed) > .7 ? '#e8e4dc' : '#14120f'); } }
+  function oven(g, W, Ht, Hf, b, lights) { var px = P(g); px(1, Ht - 22, W - 2, 22, '#4a4440'); px(1, Ht - 22, W - 2, 1, '#b8b0a4'); px(4, Ht - 16, W - 8, 9, '#0e0a08'); px(5, Ht - 15, W - 10, 7, 'rgba(232,160,96,.55)'); px(4, Ht - 5, W - 8, 1, '#8a8478'); lights.push({ x: 5, y: Ht - 15, w: W - 10, h: 7, kind: 'warm', ph: b.seed || 2 }); }
+  function bread(g, W, Ht, Hf, b) { var px = P(g); px(0, 0, W, Ht, '#2a2218'); px(0, 0, W, 2, '#8a7458'); for (var y = 5; y < Ht - 4; y += 7) { px(1, y + 5, W - 2, 1, '#6a5846'); for (var x = 2; x < W - 4; x += 5) { var on = hs(x * 3 + y + b.seed) > .25; if (on) { px(x, y + 1, 4, 4, '#c89a64'); px(x, y + 1, 4, 1, '#e8c898'); } } } }
+  function bakecounter(g, W, Ht, Hf, b) { var px = P(g); px(0, Ht - 18, W, 18, '#3a3028'); px(0, Ht - 18, W, 2, '#d8ccb8'); px(2, Ht - 30, W - 4, 12, 'rgba(230,220,200,.18)'); px(2, Ht - 30, W - 4, 1, '#ffffff'); for (var x = 4; x < W - 6; x += 7) { px(x, Ht - 24, 5, 4, '#c89a64'); px(x, Ht - 24, 5, 1, '#f0d8a8'); } px(W - 12, Ht - 22, 6, 4, '#c8c0b0'); }
+  function vent(g, W, Ht, Hf, b) { var px = P(g); px(2, Ht - 12, W - 4, 12, '#3a3a44'); px(2, Ht - 12, W - 4, 1, '#a0a0ac'); for (var y = Ht - 10; y < Ht - 2; y += 2) px(4, y, W - 8, 1, '#18181d'); px(W / 2 - 4, Ht - 15, 8, 3, '#2a2a32'); }
+  function wtank(g, W, Ht, Hf, b) { var px = P(g); px(3, Ht - 6, W - 6, 6, '#14141a'); px(4, Ht - 6, 2, 6, '#5a5a66'); px(W - 6, Ht - 6, 2, 6, '#5a5a66'); px(2, 4, W - 4, Ht - 10, '#24242c'); px(2, 4, 1, Ht - 10, '#9a9aa6'); px(W - 3, 4, 1, Ht - 10, '#0a0a0e'); for (var r = 9; r < Ht - 8; r += 6) px(2, r, W - 4, 1, '#16161c'); g.fillStyle = '#2e2e38'; g.beginPath(); g.moveTo(1, 5); g.lineTo(W / 2, 0); g.lineTo(W - 1, 5); g.fill(); }
+  function aerial(g, W, Ht, Hf, b, lights) { var px = P(g); px(W / 2, 0, 1, Ht - 2, '#8a8a96'); px(W / 2 - 4, 4, 9, 1, '#6a6a76'); px(W / 2 - 3, 8, 7, 1, '#6a6a76'); px(W / 2 - 2, Ht - 3, 5, 3, '#2a2a32'); lights.push({ x: W / 2 - 1, y: 0, w: 3, h: 2, kind: 'blink', ph: b.seed || 1 }); }
+  function rubble(g, W, Ht, Hf, b) { var px = P(g); for (var k = 0; k < 9; k++) { var x = Math.floor(hs(b.seed * 5 + k) * (W - 6)), y = Ht - 4 - Math.floor(hs(b.seed * 3 + k * 7) * 8), w = 3 + Math.floor(hs(k + b.seed) * 5); px(x, y, w, 4, k % 2 ? '#3a3a42' : '#26262c'); px(x, y, w, 1, '#8a8a96'); } }
+  PAINT.sofa = sofa; PAINT.table = table; PAINT.cot = cot; PAINT.stove = stove; PAINT.plant = plant; PAINT.tv = tv; PAINT.lift = lift; PAINT.mailbox = mailbox;
+  PAINT.oven = oven; PAINT.bread = bread; PAINT.bakecounter = bakecounter; PAINT.vent = vent; PAINT.wtank = wtank; PAINT.aerial = aerial; PAINT.rubble = rubble;
+  // fights indoors: a room, lit from one lamp; on a roof: the city all round, a long way down
+  backdrop = function (cx, theme, t, W, H, hy) {
+    var px = P(cx);
+    if (theme === 'flat') {
+      bgSky(cx, W, hy, '#08080a', '#1a1816');
+      for (var p = 0; p < W; p += 48) { px(p + 8, 14, 30, hy - 30, '#0c0c10'); px(p + 8, 14, 30, 1, '#4a4652'); px(p + 22, 14, 1, hy - 30, '#2a2730'); if (hs(p) > .4) px(p + 12, 20, 2, 2, '#d8d8e4'); }
+      px(W / 2 - 1, 0, 1, 18, '#3a3640'); px(W / 2 - 6, 18, 12, 4, '#8a8478'); cx.fillStyle = 'rgba(244,236,216,.06)'; cx.beginPath(); cx.moveTo(W / 2 - 6, 22); cx.lineTo(W / 2 - 70, hy); cx.lineTo(W / 2 + 70, hy); cx.lineTo(W / 2 + 6, 22); cx.fill();
+      bgFloor(cx, W, H, hy, '#2a2622', '#0c0b0a', .06, t);
+      return;
+    }
+    if (theme === 'roof') {
+      bgSky(cx, W, hy, '#020203', '#16161e', 40);
+      for (var bb = 0; bb < 16; bb++) { var bw = 14 + hs(bb * 3) * 18, bh = 20 + hs(bb * 7) * 50, bx = bb * 24 - 8; px(bx, hy - bh, bw, bh, '#0c0c12'); for (var wy = hy - bh + 4; wy < hy - 3; wy += 5) for (var wx = bx + 3; wx < bx + bw - 2; wx += 4) if (hs(wx * 3 + wy + bb) > .8) px(wx, wy, 1, 2, 'rgba(230,230,242,.5)'); }
+      px(W * .8, 0, 1, hy, 'rgba(236,236,246,.25)');
+      bgFloor(cx, W, H, hy, '#26262c', '#0a0a0c', .05, t);
+      return;
+    }
+    return backdrop9(cx, theme, t, W, H, hy);
+  };
+
   window.MeridianArt = { TS: TS, paintArea: paintArea, live: live, packet: packet, person: person, wagon: wagon, backdrop: backdrop, text: text, textW: textW, hs: hs };
 })();

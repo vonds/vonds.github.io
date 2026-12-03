@@ -15,6 +15,7 @@ Browser scripts drive the game in headless Chrome through `window.__quest` (a sm
 | `mech.py` / `party.py` | A boss fight with statuses and mechanics; the party menu |
 | `radar.py` / `guide.py` / `news.py` | The objective box, story marks and radar |
 | `title.py` / `music.py` / `bestiary.py` | Title screen, soundtrack, bestiary |
+| `interiors.py` | Every building's door, floors, stairs and roof reachable; every main-story objective reachable (`reach.js`); three buildings climbed on foot; and each indoor story place (Kes on the Calloway House roof, Odessa's clinic, Pell's lobby, the bakery, Hester's flat, a Halflight rooftop) walked to with key presses only (`walker.js`) until its page plays |
 | `validate.js` / `dungeons.js` | Static checks: every area reachable; every dungeon switch, cache and secret reachable |
 
 Run everything: `sh tests/afterlift/run_all.sh`

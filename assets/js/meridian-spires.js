@@ -9,7 +9,7 @@
   // where the spire stands: the nearest open square to the district's entrance, with clear ground all round it
   function spot(id) {
     if (at[id] !== undefined) return at[id];
-    var A = WD.areas[id]; at[id] = null; if (!A || SKIP[id] || !A.map || !A.spawn) return null;
+    var A = WD.areas[id]; at[id] = null; if (!A || SKIP[id] || A.interior || !A.map || !A.spawn) return null;
     var M = A.map, sx = A.spawn[0], sy = A.spawn[1], npc = {};
     (A.npcs || []).forEach(function (n) { npc[n.x + ',' + n.y] = 1; });
     function ok(x, y) {
