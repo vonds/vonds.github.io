@@ -23,6 +23,17 @@ async def walk(pg, goal, limit=600):
         await pg.evaluate(f"{Q}.press('{r['key']}')"); await pg.wait_for_timeout(200 if not r.get('door') else 120); await pg.evaluate(f"{Q}.release('{r['key']}')"); await pg.wait_for_timeout(70)
     return {'err': 'gave up', 'goal': goal}
 
+async def settle(pg):
+    """A fresh visit opens with the prologue (and a tip about the controls); let all of it play out, then clear the book's next page."""
+    quiet = 0
+    for _ in range(600):
+        st = await pg.evaluate(f"(()=>{{const s={Q}.state(),bk=s.save.flags.bk||{{}};return [!!(s.talking||s.sceneOn||s.fade||document.querySelector('.rpg-chap.on')), !!(bk.seen&&bk.seen.prologue)]}})()")
+        quiet = 0 if st[0] else quiet + 1
+        if quiet > 15 and st[1]: break
+        if st[0]: await pg.evaluate(f"{Q}.advance()")
+        await pg.wait_for_timeout(120)
+    await pg.evaluate(f"(()=>{{window.MeridianWorld.controlsHint=null;{Q}.G.f.bk.next=null;}})()")
+
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path='/usr/bin/google-chrome'); errs = []
@@ -51,13 +62,17 @@ async def main():
               if(!ps[out[0]+','+out[1]])out.push(R.name+': the door can’t be reached from the street ('+R.parent+' '+out+')');
               R.all.forEach(id=>{const a=A[id],sp=a.spawn,seen=flood(id,sp[0],sp[1]);Object.keys(a.exits).forEach(k=>{if(!seen[k])out.push(R.name+' '+a.name+': can’t reach the way out at '+k);});
                 Object.keys(a.caches||{}).forEach(k=>{const p=k.split(',').map(Number);if(![[1,0],[-1,0],[0,1],[0,-1]].some(d=>seen[(p[0]+d[0])+','+(p[1]+d[1])]))out.push(a.name+': cache unreachable '+k);});
-                (a.npcs||[]).forEach(n=>{if(![[1,0],[-1,0],[0,1],[0,-1]].some(d=>seen[(n.x+d[0])+','+(n.y+d[1])]))out.push(a.name+': '+n.id+' unreachable');});});
+                (a.npcs||[]).forEach(n=>{if(![[1,0],[-1,0],[0,1],[0,-1]].some(d=>seen[(n.x+d[0])+','+(n.y+d[1])]))out.push(a.name+': '+n.id+' unreachable');});
+                a.map.forEach((row,y)=>row.split('').forEach((c,x)=>{if(c==='s'&&!WD.spots[id+':'+x+','+y])out.push(a.name+': a note with nothing on it at '+x+','+y);if(c==='s'&&![[1,0],[-1,0],[0,1],[0,-1]].some(d=>seen[(x+d[0])+','+(y+d[1])]))out.push(a.name+': note unreachable '+x+','+y);}));
+                (a.blds||[]).forEach(o=>{if(!o.act)return;let ok=false;for(let yy=o.y-1;yy<=o.y+o.h;yy++)for(let xx=o.x-1;xx<=o.x+o.w;xx++)if(seen[xx+','+yy]&&((xx>=o.x&&xx<o.x+o.w)||(yy>=o.y&&yy<o.y+o.h)))ok=true;if(!ok)out.push(a.name+': '+o.kind+' (what the door used to do) unreachable');});});
             });return out;})()""")
           print('every building: door reachable, every floor, stairs, roof and cache reachable:', 'OK' if not bad else bad[:8], flush=True); ok_all &= not bad
+          if os.environ.get('QUICK'): print('QUICK: stopping after the static checks'); await b.close(); return
           # and three of them on foot, all the way up and back down
+          if os.environ.get('SKIP_STORY'): rows_skip = True
           rows = await pg.evaluate("(()=>{const L=window.MeridianWorld.interiors.list;return [L.find(r=>r.floors.length===6),L.find(r=>r.b.kind==='shack'),L.find(r=>r.b.kind==='villa')].map(r=>[r.parent,r.ground,r.roof||r.floors[r.floors.length-1],r.name,r.out])})()")
           await pg.evaluate(f"{Q}.G.f.bk.next=null")
-          for parent, ground, top, name, out in rows:
+          for parent, ground, top, name, out in ([] if os.environ.get('SKIP_STORY') else rows):
               await pg.evaluate(f"{Q}.go('{parent}',{out[0]},{out[1]})"); await pg.wait_for_timeout(700); await qhelp.drain(pg, 30)
               r1 = await walk(pg, {'area': top}, 500); a1 = await pg.evaluate(f"{Q}.state().area")
               r2 = await walk(pg, {'area': parent}, 500); a2 = await pg.evaluate(f"{Q}.state().area")
@@ -74,6 +89,7 @@ async def main():
             ('c7-arlo', 0, 'halflight', {'area': T['hester']['f'][1]}, 36, 'Hester’s flat in Harrow Court'),
             ('c12-day3', 0, 'halflight', {'area': T['pelltower']['r'], 'anyRoof': 'halflight'}, 60, 'a Halflight rooftop (any)'),
         ]
+        if os.environ.get('SKIP_STORY'): cases = []
         for page, seg, start, goal, lv, label in cases:
             pg2 = await qhelp.page(b, {}, errs)   # a fresh visit for each, so nothing from the last page is still playing
             await pg2.evaluate('(() => {' + WALK + '\n})()')
@@ -103,6 +119,76 @@ async def main():
             print('  ', label, ':', 'OK' if good else 'FAIL', '|', where, '|', (obj or '')[:90], '' if good else ('started on the street' if early else r), flush=True)
             ok_all &= bool(good)
             await pg2.close()
+        # 3. the six landmarks: walk in from the street, find the android, ask to go, and get warned before leaving the game
+        if not os.environ.get('STORY_ONLY'):
+          LM = await pg.evaluate("(()=>{const W=window.MeridianWorld;return W.interiors.list.filter(r=>r.landmark).map(r=>({parent:r.parent,out:r.out,ground:r.ground,name:r.name,android:(W.areas[r.ground].npcs||[]).filter(n=>n.look==='android').map(n=>n.id)[0]}))})()")
+          print('landmarks:', len(LM), [l['name'] for l in LM], flush=True)
+          for L in LM:
+              pg3 = await qhelp.page(b, {}, errs)
+              await pg3.evaluate('(() => {' + WALK + '\n})()')
+              await pg3.evaluate(f"(()=>{{const G={Q}.G;G.f.bk.next=null;G.save.lit=Object.assign(G.save.lit||{{}},{{ledger:1,exit0:1,keep:1,wagon:1}});G.f.bk.seen=Object.assign(G.f.bk.seen||{{}},{{'c2-core':1}});}})()")
+              await settle(pg3)
+              await pg3.evaluate(f"{Q}.G.f.bk.next=null")
+              await pg3.evaluate(f"{Q}.go('{L['parent']}',{L['out'][0]},{L['out'][1]})"); await pg3.wait_for_timeout(900)
+              r = await walk(pg3, {'area': L['ground'], 'npc': L['android']}, 300)
+              txt = await pg3.evaluate("(document.querySelector('.rpg-msg p')||{}).textContent||''")
+              opts = await pg3.evaluate("[...document.querySelectorAll('.rpg-opts button')].map(b=>b.textContent)")
+              async def say_all():
+                  out = []
+                  for _ in range(12):
+                      t2 = await pg3.evaluate("(document.querySelector('.rpg-msg p')||{}).textContent||''")
+                      if t2 and (not out or out[-1] != t2): out.append(t2)
+                      if await pg3.evaluate("document.querySelectorAll('.rpg-opts button').length"): break
+                      await pg3.evaluate(f"{Q}.advance()"); await pg3.wait_for_timeout(250)
+                  return out
+              said = await say_all()
+              opts = await pg3.evaluate("[...document.querySelectorAll('.rpg-opts button')].map(b=>b.textContent)")
+              go = [o for o in opts if o.startswith('Take me to')]
+              warned, left = False, None
+              if go:
+                  await pg3.evaluate("t=>[...document.querySelectorAll('.rpg-opts button')].find(b=>b.textContent===t).click()", go[0]); await pg3.wait_for_timeout(300)
+                  w = await say_all(); warned = any('out of the game' in x for x in w)
+                  await pg3.evaluate(f"{Q}.G.leave=u=>{{window.__left=u}}")
+                  o2 = await pg3.evaluate("[...document.querySelectorAll('.rpg-opts button')].map(b=>b.textContent)")
+                  if 'Go to the website (leave the game)' in o2:
+                      await pg3.evaluate("[...document.querySelectorAll('.rpg-opts button')].find(b=>b.textContent.indexOf('Go to the website')===0).click()"); await pg3.wait_for_timeout(300)
+                      left = await pg3.evaluate("window.__left||null")
+              good = bool(r.get('arrived')) and warned and bool(left) and left.startswith('https://')
+              print('  ', L['name'], ':', 'OK' if good else 'FAIL', '|', (said[0] if said else '')[:70], '| ->', left, '' if good else (r, opts), flush=True)
+              ok_all &= good
+              await pg3.close()
+          # 4. a shut door stays shut (the Ledger Hall before Okoye opens it), and a page waiting at a door plays at the door (the Core)
+          pg4 = await qhelp.page(b, {}, errs)
+          await pg4.evaluate('(() => {' + WALK + '\n})()')
+          await pg4.evaluate(f"(()=>{{const G={Q}.G;window.MeridianWorld.controlsHint=null;G.f.bk.next=null;if(G.save.lit){{delete G.save.lit.ledger;delete G.save.lit.exit0;}}}})()")
+          await settle(pg4)
+          led = await pg4.evaluate("(()=>{const r=window.MeridianWorld.interiors.list.find(r=>r.parent==='commons'&&r.b.kind==='ledger');return {out:r.out,door:r.door}})()")
+          await pg4.evaluate(f"(()=>{{const G={Q}.G;G.f.bk.next=null;if(G.save.lit){{delete G.save.lit.ledger;delete G.save.lit.exit0;}}}})()")
+          await pg4.evaluate(f"{Q}.go('commons',{led['out'][0]},{led['out'][1]})"); await pg4.wait_for_timeout(1600)
+          await pg4.evaluate(f"{Q}.press('{'up' if led['door'][1] < led['out'][1] else 'down'}')"); await pg4.wait_for_timeout(500); await pg4.evaluate(f"{Q}.release('up')"); await pg4.evaluate(f"{Q}.release('down')")
+          t4 = ''
+          for _ in range(20):
+              t4 = await pg4.evaluate("(document.querySelector('.rpg-msg p')||{}).textContent||''")
+              if 'seal' in t4.lower(): break
+              await pg4.wait_for_timeout(200)
+          a4 = await pg4.evaluate(f"{Q}.state().area")
+          shut = a4 == 'commons' and 'seal' in t4.lower()
+          print('   the Ledger Hall stays shut before it’s opened:', 'OK' if shut else 'FAIL', '|', a4, '|', t4[:70], flush=True); ok_all &= shut
+          for _ in range(80):
+              if not await pg4.evaluate(f"(()=>{{const s={Q}.state();return s.talking||s.sceneOn||s.fade}})()"): break
+              await pg4.evaluate(f"{Q}.advance()"); await pg4.wait_for_timeout(200)
+          await pg4.wait_for_timeout(2500)
+          core = await pg4.evaluate("(()=>{const r=window.MeridianWorld.interiors.list.find(r=>r.parent==='undercroft'&&r.b.kind==='core');return {out:r.out,door:r.door}})()")
+          await pg4.evaluate(f"(()=>{{const G={Q}.G;G.f.bk.next='c2-core';G.f.bk.seg=0;G.f.bk.chap=2;G.f.labA=G.f.labB=G.f.labC=1;G.save.lvl=Math.max(G.save.lvl,9);}})()")
+          await pg4.evaluate(f"{Q}.go('undercroft',{core['out'][0]},{core['out'][1]})"); await pg4.wait_for_timeout(1600)
+          await pg4.evaluate(f"{Q}.press('up')"); await pg4.wait_for_timeout(500); await pg4.evaluate(f"{Q}.release('up')")
+          started = False
+          for _ in range(40):
+              if await pg4.evaluate(f"(()=>{{const s={Q}.state();return s.talking||s.sceneOn||s.mode==='battle'}})()"): started = True; break
+              await pg4.wait_for_timeout(200)
+          a5 = await pg4.evaluate(f"{Q}.state().area")
+          print('   the Core’s page plays at its door:', 'OK' if started and a5 == 'undercroft' else 'FAIL', '|', a5, flush=True); ok_all &= started and a5 == 'undercroft'
+          await pg4.close()
         e2 = [e for e in errs if 'net::' not in e and 'willReadFrequently' not in e][:6]
         print('errors:', e2 if e2 else 'none'); ok_all &= not e2
         print(('PASS' if ok_all else 'FAIL') + ' interiors')

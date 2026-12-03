@@ -198,7 +198,7 @@
   var IN = (WD.interiors && WD.interiors.byTag) || {};
   function inside(tag, part, fallback) { var r = IN[tag]; if (!r) return fallback; if (part === 'roof') return r.roof || r.ground; if (typeof part === 'number' && part > 0) return r.floors[Math.min(part, r.floors.length) - 1]; return r.ground; }
   function outside(tag, fallback) { var r = IN[tag]; return r ? [r.out[0], r.out[1], 3] : fallback; }
-  var shackFor7 = (WD.interiors && WD.interiors.list || []).filter(function (r) { return r.parent === 'patchwork' && r.b.kind === 'shack' && !r.b.sign; })[2];
+  var shackFor7 = IN.voidhouse || (WD.interiors && WD.interiors.list || []).filter(function (r) { return r.parent === 'patchwork' && r.b.kind === 'shack' && !r.b.sign; })[2];
   var TRIG = {
     'prologue': { a: 'plaza', go: 'Wake up in the Plaza.' },
     'c1-commons': { a: 'commons', go: 'Walk west, into the Commons.' },
@@ -250,7 +250,7 @@
     'c7-westroom': { a: 'deep', zone: Z(function (x, y) { return x <= 12 && y <= 7; }), go: 'Go to the west room of the Deep.' },
     'c7-wren': { a: 'plaza', npc: 'wren', go: 'Go back up to the Plaza.' },
     'c7-logs': { a: 'plaza', npc: 'wren', go: 'Go back to the fountain that evening.' },
-    'c7-cold': { a: 'cold', door: 'vault', go: 'There is a vault in Cold Storage with Mara’s name on it.' },
+    'c7-cold': { a: 'cold', door: 'vault', sign: 'M QUELL', go: 'There is a vault in Cold Storage with Mara’s name on it.' },
     'c7-arlo': { a: inside('hester', 2, 'halflight'), lv: 36, go: IN.hester ? 'Go to Hester’s flat in Halflight, on the second floor of Harrow Court.' : 'Go to Hester’s flat in Halflight.' },
     'c7-house': { a: 'patchwork', at: shackFor7 ? [shackFor7.out[0], shackFor7.out[1], 2] : undefined, lv: 38, go: 'Void is standing in a Patchwork doorway.' },
     'c8-gate': { a: 'plaza', lv: 40, go: 'Act Three. Go back to the Plaza.' },
@@ -630,7 +630,7 @@
     if (t.lv && G.save.lvl < t.lv) return false;
     if (t.need && !t.need(G)) return false;
     if (t.npc) return how.npc === t.npc;
-    if (t.door) return how.door === t.door;
+    if (t.door) return how.door === t.door && (!t.sign || how.sign === t.sign);
     if (t.spot) return how.spot === t.spot;
     if (t.wagon) return !!how.wagon;
     if (t.at) return !!(how.step && Math.abs(how.step[0] - t.at[0]) + Math.abs(how.step[1] - t.at[1]) <= (t.at[2] || 2));
@@ -687,18 +687,23 @@
   });
   // doors and spots the book uses
   // the doors the book walks through: before their page they stay shut; after it, they work as they always did
-  function wrapDoor(key, kind, page, shut) {
+  WD.doorLocks = WD.doorLocks || {};   // door → the page that opens it (the buildings ask, so they stay shut until then)
+  function wrapDoor(key, kind, page, shut, sign) {
     var prev = WD.doors[key];
+    WD.doorLocks[key + (sign ? ':' + sign : '')] = page;
     WD.doors[key] = function (G, b) {
-      if (check(G, { door: kind })) return;
+      if (sign && !(b && b.sign === sign)) return prev ? prev(G, b) : null;
+      if (check(G, { door: kind, sign: b && b.sign })) return;
       var St = S(G), t = trigOf(St.next || '', St.seg);
       if (t && t.door === kind && areaOf(t, G) === G.area() && t.lv && G.save.lvl < t.lv) return G.say('', ['Not yet. (Vee needs to be level ' + t.lv + '.)']);
       if (page && !St.seen[page]) return G.say('', shut);
       return prev ? prev(G, b) : null;
     };
   }
+  WD.bookDoorWaiting = function (G, area, b) { var St = S(G); if (!St.next || !b) return false; var t = trigOf(St.next, St.seg); return !!(t && t.door === b.kind && (!t.sign || t.sign === b.sign) && areaOf(t, G) === area); };
+  WD.bookSeen = function (G, page) { return !!S(G).seen[page]; };
   wrapDoor('undercroft:core', 'core', 'c2-core', ['Sealed. Kade has the override.']);
-  wrapDoor('cold:vault', 'vault', 'c7-cold', ['A vault door with a name stencilled on it: M. QUELL. It doesn’t open. Not yet.']);
+  wrapDoor('cold:vault', 'vault', 'c7-cold', ['A vault door with a name stencilled on it: M. QUELL. It doesn’t open. Not yet.'], 'M QUELL');
   wrapDoor('upstream:hall', 'hall', 'c9-annex', ['The Annex. A sign: APPOINTMENTS BY VOUCHER ONLY.']);
   wrapDoor('successor:core', 'core', 'c10-sorter', ['The core hums behind the door. It isn’t ready for Vee.']);
   wrapDoor('rack:pump', 'pump', 'c11-eol', ['The power unit. Too loud to think near. Later.']);
@@ -780,7 +785,7 @@
     var n = curChap(G), list = MISSIONS.filter(function (m) { return m.ch === n; }), done = list.filter(function (m) { return missionDone(G, m); }).length;
     var prog = list.length ? Math.min(list.length, done + 1) + ' of ' + list.length : '';
     if (t.lv && G.save.lvl < t.lv) return { text: 'Grow stronger: reach level ' + t.lv + '. Next: ' + goText(t, G), area: areaOf(t, G), prog: prog };
-    var d = { area: areaOf(t, G), npc: t.npc, door: t.door, at: t.at ? [t.at[0], t.at[1]] : t.spot ? t.spot.split(',').map(Number) : null, zone: t.zone || null, wagon: t.wagon, text: goText(t, G) };
+    var d = { area: areaOf(t, G), npc: t.npc, door: t.door, sign: t.sign, at: t.at ? [t.at[0], t.at[1]] : t.spot ? t.spot.split(',').map(Number) : null, zone: t.zone || null, wagon: t.wagon, text: goText(t, G) };
     return { text: goText(t, G), area: areaOf(t, G), prog: prog, detail: d, mission: St.next };
   };
   WD.objectiveDetail = function (G) { var o = WD.objective(G); return o && o.detail; };

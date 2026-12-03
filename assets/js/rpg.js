@@ -364,7 +364,12 @@
       light: function (id) { save.lit[id] = 1; store(); repaint(); FX.flash = 1; FX.shake = .6; sfx('enc'); },
       lit: isLit, lights: lights,
       atlas: function () { mode = 'atlas'; areaEl.classList.remove('on'); },
-      link: function (url) { window.open(url, '_blank', 'noopener'); },
+      // a real website, outside the game: say so first, and only go if Vee says yes
+      link: function (url) {
+        say('', ['This goes out of Meridian, to a real website, and out of the game.', 'Your progress is saved. Come back to this page any time and Vee will be right where you left him.'],
+          [{ label: 'Go to the website (leave the game)', fn: function () { G.leave(url); } }, { label: 'Stay in Meridian', fn: null }]);
+      },
+      leave: function (url) { store(); try { window.location.assign(url); } catch (e) { window.location.href = url; } },
       note: function (t) { log(t); },
       xp: function (n) { var l = gainXp(n); if (l.length) afterTalk.push.apply(afterTalk, l); },
       ending: function (kind) { runEnding(kind); },
@@ -879,7 +884,7 @@
         return r0;
       }
       if (w && y === w[1] && (x === w[0] || x === w[0] + 1)) return WD.wagon(G);
-      if (t === 'd' && AREA.exits && AREA.exits[k]) return travel(AREA.exits[k]);   // a building with rooms inside
+      if (t === 'd' && AREA.exits && AREA.exits[k] && (!WD.doorGate || WD.doorGate(G, AREA.id, x, y))) return travel(AREA.exits[k]);   // a building with rooms inside (unless the story still keeps it shut)
       if (t === 'd') {
         var b = (AREA.blds || []).filter(function (b2) { return b2.door != null && b2.x + b2.door === x && (b2.doorTop ? b2.y : b2.y + b2.h - 1) === y; })[0];
         var h = b && (WD.doors[AREA.id + ':' + b.kind] || WD.doors[AREA.id + ':' + k]);
@@ -2275,9 +2280,17 @@
       }
       if (!me.moving && held && !SCENE) tryMove(held);
     }
+    var bump = { k: null, t: 0 };
     function tryMove(d) {
       me.dir = d; var v = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[d], nx = me.x + v[0], ny = me.y + v[1];
-      if (blocked(nx, ny)) { var dex = !SCENE && tile(nx, ny) === 'd' && AREA.exits && AREA.exits[key(nx, ny)]; if (dex && !npcAt(nx, ny)) { held = null; sfx && sfx('ok'); travel(dex); } return; }   // a door Vee can go through: walking into it is enough
+      if (blocked(nx, ny)) {   // a door Vee can go through: walking into it is enough (a door the story still keeps shut says so, once)
+        var dex = !SCENE && tile(nx, ny) === 'd' && AREA.exits && AREA.exits[key(nx, ny)];
+        if (dex && !npcAt(nx, ny)) {
+          if (!WD.doorGate || WD.doorGate(G, AREA.id, nx, ny)) { held = null; sfx && sfx('ok'); travel(dex); }
+          else { var bk = AREA.id + ':' + nx + ',' + ny, nowB = performance.now(); if (bump.k !== bk || nowB - bump.t > 2200) { held = null; interact(); } bump.k = bk; bump.t = nowB; }
+        }
+        return;
+      }
       me.x = nx; me.y = ny; me.moving = true;
     }
     function loop(ts) {
