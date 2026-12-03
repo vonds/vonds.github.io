@@ -10,7 +10,7 @@
 (function () {
   // who's who: display name, gender, and what to call them on screen
   var CAST = {
-    Vee: 'm', Wren: 'f', Okoye: 'f', Lio: 'f', Kes: 'f', Bram: 'm', Tamsin: 'f', Odile: 'f', Moth: 'f', Kade: 'm', Odessa: 'f', Piper: 'f', Pell: 'm', Corvin: 'm',
+    Vee: 'm', Wren: 'f', Okoye: 'f', Lio: 'f', Key: 'f', Bram: 'm', Tamsin: 'f', Odile: 'f', Moth: 'f', Kade: 'm', Odessa: 'f', Piper: 'f', Pell: 'm', Corvin: 'm',
     Ash: 'm', Rook: 'm', Teodor: 'm', Gus: 'm', Void: 'm', Marrow: 'm', Arlo: 'm', Nadia: 'f', Lux: 'f', Juni: 'f', Tally: 'm', Hale: 'm', Sable: 'f', Ines: 'f', Teo: 'm',
     Gauge: 'm', Osei: 'm', Marguerite: 'f', Ostrava: 'f', Orrin: 'm', Morrow: 'm', Tobin: 'm', Mara: 'f', Hester: 'f', Ansel: 'm', Ilse: 'f', Vale: 'm', Halcyon: 'f',
     Dray: 'm', Halden: 'm', Juno: 'f', Ack: 'm', Nak: 'm', Bette: 'f', Dez: 'm', Kemi: 'f', Jonah: 'm', Odalys: 'f', Bertrand: 'm', Ada: 'f', Amelie: 'f', Null: 'f',

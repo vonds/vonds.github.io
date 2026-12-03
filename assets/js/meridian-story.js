@@ -111,7 +111,7 @@
 
   /* ---------- prose into text boxes ---------- */
   var NAMES = ['Sister Amelie', 'Sister Null', 'Captain Ostrava', 'Marshal Dray', 'Auditor Pell', 'Dean Morrow', 'Dr. Hale', 'Corvin Vane', 'H. Vale', 'Fan 3', 'Sector Seven', 'End of Life', 'PID 1', 'Mara Quell',
-    'Wren', 'Vee', 'Okoye', 'Lio', 'Kes', 'Bram', 'Tamsin', 'Odile', 'Moth', 'Kade', 'Odessa', 'Piper', 'Pell', 'Corvin', 'Ash', 'Rook', 'Teodor', 'Gus', 'Void', 'Marrow', 'Arlo', 'Nadia', 'Lux', 'Juni',
+    'Wren', 'Vee', 'Okoye', 'Lio', 'Key', 'Bram', 'Tamsin', 'Odile', 'Moth', 'Kade', 'Odessa', 'Piper', 'Pell', 'Corvin', 'Ash', 'Rook', 'Teodor', 'Gus', 'Void', 'Marrow', 'Arlo', 'Nadia', 'Lux', 'Juni',
     'Tally', 'Hale', 'Sable', 'Ines', 'Gauge', 'Osei', 'Marguerite', 'Ostrava', 'Orrin', 'Morrow', 'Tobin', 'Mara', 'Hester', 'Ansel', 'Ilse', 'Vale', 'Halcyon', 'Sorter', 'Dray', 'Halden', 'Juno', 'Ack', 'Nak',
     'Bette', 'Dez', 'Kemi', 'Jonah', 'Odalys', 'Bertrand', 'Ada', 'Amelie', 'Null', 'LARK-1', 'Watchdog', 'Reclaimer'];
   var SHOWN = { 'Dr. Hale': 'Dr. Hale', Hale: 'Dr. Hale', Odessa: 'Dr. Odessa', Pell: 'Auditor Pell', Corvin: 'Corvin Vane', Vale: 'H. Vale', Amelie: 'Sister Amelie', Null: 'Sister Null', Ostrava: 'Captain Ostrava',
@@ -180,7 +180,9 @@
   var P = ST.pages;
   WD.bookMode = true;
 
-  function S(G) { var f = G.f; f.climbSeen = f.upSeen = f.cv1 = f.ves4 = 1; if (!f.bk) { f.bk = ST.fresh(); f.bk.next = 'prologue'; f.bk.seg = 0; try { if (localStorage.getItem('afterlift-loop') === '1') f.bk.v.loop = '1'; } catch (e) {} } return f.bk; }
+  function S(G) { var f = G.f; f.climbSeen = f.upSeen = f.cv1 = f.ves4 = 1; if (!f.bk) { f.bk = ST.fresh(); f.bk.next = 'prologue'; f.bk.seg = 0; try { if (localStorage.getItem('afterlift-loop') === '1') f.bk.v.loop = '1'; } catch (e) {} }
+    var v0 = f.bk.v || {}; for (var vk in v0) if (typeof v0[vk] === 'string' && /\bKes\b/.test(v0[vk])) v0[vk] = v0[vk].replace(/\bKes\b/g, 'Key');   // saves from before Kes was renamed Key
+    return f.bk; }
   WD.bookState = S;
   // the old staged scenes the book now tells: the climb, arriving Upstream, and the companion stories it covers
   ['odessa', 'moth', 'piper', 'ves'].forEach(function (id) { if (WD.arcs && WD.arcs[id]) WD.arcs[id].lv = 999; });
@@ -204,7 +206,7 @@
     'c1-commons': { a: 'commons', go: 'Walk west, into the Commons.' },
     'c1-commons#1': { a: 'commons', npc: 'okoye', go: 'Okoye is sitting on the Ledger Hall steps. Go and talk to her.' },
     'c1-commons#2': { a: 'commons', npc: 'bram', need: function (G) { return (G.f.commonsWins || 0) >= 3; }, go: function (G) { var w = G.f.commonsWins || 0; return w < 3 ? 'Clear the rot off the fairground: win ' + (3 - w) + ' more fight' + (3 - w === 1 ? '' : 's') + ' in the Commons. Then find Bram at his stall.' : 'Find Bram at his stall in the market.'; } },
-    'c1-commons#3': { a: inside('kesroof', 'roof', 'commons'), npc: 'kes', go: IN.kesroof ? 'Someone on the Commons rooftops has been watching you. Climb Calloway House, the tower in the north-east corner, to its roof.' : 'Someone on the Commons rooftops has been watching you.' },
+    'c1-commons#3': { a: inside('kesroof', 'roof', 'commons'), npc: IN.kesroof ? null : 'kes', go: IN.kesroof ? 'Someone on the Commons rooftops has been watching you. Climb Calloway House, the tower in the north-east corner, to its roof.' : 'Someone on the Commons rooftops has been watching you.' },
     'c1-lio': { a: 'plaza', npc: 'lio', go: 'Go and sit with Lio on the bench in the Plaza.' },
     'c1-ledger': { a: 'commons', npc: 'okoye', go: 'Go back to Okoye at the Ledger Hall.' },
     'c1-promise': { a: 'plaza', npc: 'wren', go: 'Go back to Wren at the fountain for the night.' },
@@ -314,12 +316,12 @@
   ];
 
   /* who joins, what lights, and the old world's flags kept in step with the book (so gates, doors and districts open as before) */
-  var CLIMB = { 'Kes, Rook and Odessa': ['kes', 'rook', 'odessa'], 'Kes, Piper and Juni': ['kes', 'piper', 'juni'], 'Odessa, Sable and Moth': ['odessa', 'sable', 'moth'], 'Rook, Piper and Sable': ['rook', 'piper', 'sable'], nobody: [] };
+  var CLIMB = { 'Key, Rook and Odessa': ['kes', 'rook', 'odessa'], 'Key, Piper and Juni': ['kes', 'piper', 'juni'], 'Odessa, Sable and Moth': ['odessa', 'sable', 'moth'], 'Rook, Piper and Sable': ['rook', 'piper', 'sable'], nobody: [] };
   var AFTER = {   // page (or page#n) finished: [old flags to set, companion to recruit, landmark to light]
     'prologue': function (G) { G.f.metWren = 1; if (WD.controlsHint) { var h = WD.controlsHint; WD.controlsHint = null; setTimeout(function () { G.say('', h); }, 400); } },
     'c1-commons#1': function (G) { G.f.deeds = 1; },
     'c1-commons#2': function (G) { G.f.bramDone = 1; G.f.commonsWins = Math.max(3, G.f.commonsWins || 0); },
-    'c1-commons#3': function (G) { return 'kes'; },
+    'c1-commons#3': function (G) { G.f.kesRoof = 1; return 'kes'; },
     'c1-lio': function (G) { G.f.lioDone = 1; },
     'c1-ledger': function (G) { G.f.passport = 1; G.light('ledger'); },
     'c2-glasshouse#1': function (G) { G.light('wagon'); },
@@ -391,7 +393,7 @@
     }); });
     return LOOKS;
   }
-  var COMP_OF = { Kes: 'kes', Odessa: 'odessa', Piper: 'piper', Moth: 'moth', Rook: 'rook', Sable: 'sable', Juni: 'juni', Void: 'ves' };
+  var COMP_OF = { Key: 'kes', Odessa: 'odessa', Piper: 'piper', Moth: 'moth', Rook: 'rook', Sable: 'sable', Juni: 'juni', Void: 'ves' };
   var HERO_OF = { Corvin: 'corvin', Pell: 'pell', Dray: 'dray', Null: 'null', Lux: 'lux', Gauge: 'gauge', Morrow: 'morrow', Halcyon: 'halcyon', Hale: 'hale', Ostrava: 'ostrava', Ack: 'acknak', Nak: 'acknak' };
   var GENERIC = {
     f: { hair: 'long', body: 'dress', skin: '#a87858', top: '#8a8a94' }, m: { hair: 'short', body: 'coat', skin: '#8a5a3c', top: '#5a5a62' },
@@ -746,7 +748,7 @@
   WD.bookChapters = CHAPTERS;
   WD.bookChapterCard = function (G, n, cb) { var c = CHAPTERS[n]; if (!c) return cb(); G.chapter(c[0], c[1], c[2], cb); };
   var SO = ['Vee woke on a bench in the Plaza with a maintenance badge and no memory of the last year. Wren, the hologram at the fountain, told him most of the city left on the Lift.',
-    'The Ledger Hall woke after Vee helped the Commons: Okoye, Bram, Kes on the rooftops, and Lio on her bench, saving the seat beside her for her mother.',
+    'The Ledger Hall woke after Vee helped the Commons: Okoye, Bram, Key on the rooftops, and Lio on her bench, saving the seat beside her for her mother.',
     'Three landmarks came back: the music wagon, the Undercroft Core and the clinic in Halflight. Moth, Odessa and Piper walked with Vee now. The white knights were checking names.',
     'Corvin Vane spoke from every kiosk. Past the Bastion and the Quiet, the Reclaimer guarded the Lift Terminal, and the tether console waited for Vee’s answer.',
     'Someone with Vee’s face was switching off empty houses. The knights kept coming, and the city kept counting.',

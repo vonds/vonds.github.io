@@ -81,7 +81,7 @@ The timings in this file are targets. These are the shots most likely to fail in
 
 | shot | risk | how to measure | if it fails |
 | --- | --- | --- | --- |
-| CS-14 shot 1a (45 s reading time-lapse) | Players skip or tune out | Skip-button presses; ask "what did Vee do on the platform?" | Cut to 30 s; keep Kes falling asleep and Piper's mic |
+| CS-14 shot 1a (45 s reading time-lapse) | Players skip or tune out | Skip-button presses; ask "what did Vee do on the platform?" | Cut to 30 s; keep Key falling asleep and Piper's mic |
 | CS-19 shot 6a, CS-23 shot 4 (uncut monologues) | Too long without a cut | Over 30% of players press advance during the shot | Shorten the line, never add a cut |
 | CS-22 shots 4–8 (the Crash Frame) | Players don't realize the frozen figure is Vee | Ask after the scene: "who was by the gate?" | Push in closer on shot 7; add 1 s on Vee's matching face |
 | Going-grey effect (1.2 s) | Reads as a glitch, not a loss | Ask what happened to the stall or house | Slow it to 1.8 s; add a soft exhale in the sound |
@@ -321,7 +321,7 @@ The timings in this file are targets. These are the shots most likely to fail in
 | 4 | INSERT, the wall | Under the hum, a faint uneven knock. Make it visible: the wall sprite shivers one pixel on each knock. | The rattle, three times. *beat* | 6 |
 | 5 | TWO | | "It's rattling…" through "Let them have them a while." Choice. | 18 + choice |
 | 6a | [if kept] MED | He pats the wall like a dog that has done its best. | "Exit zero. The clean way out… Funny name for something that isn't one." | 8 |
-| 6b | [if told] montage, 3 quick MEDs | Vee tells Moth. Moth tells LARK-1, seriously. Kes runs past windows telling people. | "They should know." | 8 |
+| 6b | [if told] montage, 3 quick MEDs | Vee tells Moth. Moth tells LARK-1, seriously. Key runs past windows telling people. | "They should know." | 8 |
 
 ## CS-09 · Forty-One
 - id: CS-09
@@ -411,12 +411,12 @@ The timings in this file are targets. These are the shots most likely to fail in
 | shot | camera | picture | sound and lines | sec |
 | --- | --- | --- | --- | --- |
 | 1 | T3, TILT up | Something unfolds at the foot of the tether, tall as a tower, made of tally marks. Every mark is a name with a line through it. | A form being stamped, slowed down. | 8 |
-| 2 | MED, Kes | | "…That's it. That's what's been taking the streets." | 5 |
+| 2 | MED, Key | | "…That's it. That's what's been taking the streets." | 5 |
 | 3 | WIDE, from above (Board framing) | The Reclaimer speaks in text boxes styled as a form. | "Maintenance process. You were scheduled for removal… You are unused." | 10 |
 | 4 | CLOSE, Vee | | "I'm being used now…" / "Favors are not tickets." / Odessa: "Don't explain yourself to it." / "I'm telling it why it isn't taking anyone else." | 16 |
 | 5 | finisher (SC-2), WIDE then INSERTS | At low health: in the Ledger Hall, Okoye's ledger lines turn into ticket stubs and fly out of the window, one per favor. Hundreds cross the sky and hit the Reclaimer, each stamped OPEN. It tries to process them; the tally marks start un-crossing. It jams, the way a printer jams. | Pen scratches → a rising flutter of paper → one long jammed-machine buzz. | 6 |
 | 6 | WIDE | It folds down. Its list falls open across the platform: two million names, every one marked UNUSED. | Music out. Paper settling. | 6 |
-| 7 | CLOSE, Kes | She crouches, runs a finger down it, and stops. | "…I'm on here." / Vee: "So am I." | 6 |
+| 7 | CLOSE, Key | She crouches, runs a finger down it, and stops. | "…I'm on here." / Vee: "So am I." | 6 |
 | 8 | INSERT, the paper | Still warm: a faint heat shimmer above it. Choice. | | choice |
 
 ## CS-14 · Some of Them
@@ -430,10 +430,10 @@ The timings in this file are targets. These are the shots most likely to fail in
 
 | shot | camera | picture | sound and lines | sec |
 | --- | --- | --- | --- | --- |
-| 1a | [if read] WIDE, LOCK, single shot | Vee sits on the platform reading aloud. The sky behind changes from night to dawn across the shot (time-lapse). Kes falls asleep on his shoulder about a third of the way in. Rook stands behind them and never sits. Piper sets the mic down next to him without a word. Do not cut. | Vee's voice reading names, low and continuous, under everything. Name text boxes stack and scroll off the top. | 45 |
+| 1a | [if read] WIDE, LOCK, single shot | Vee sits on the platform reading aloud. The sky behind changes from night to dawn across the shot (time-lapse). Key falls asleep on his shoulder about a third of the way in. Rook stands behind them and never sits. Piper sets the mic down next to him without a word. Do not cut. | Vee's voice reading names, low and continuous, under everything. Name text boxes stack and scroll off the top. | 45 |
 | 2a | [if read] CLOSE | Dawn. His voice is mostly gone. | "I'll remember some of them. Not all. Some." | 6 |
 | 1b | [if burn] MED | He drags it to the edge and lights it. It burns slowly. | | 8 |
-| 2b | [if burn] CLOSE, Kes | She watches her own name go. | "Good." (She doesn't sound sure.) Vee: "…they can come down and ask." | 8 |
+| 2b | [if burn] CLOSE, Key | She watches her own name go. | "Good." (She doesn't sound sure.) Vee: "…they can come down and ask." | 8 |
 | 3 | INSERT | The tether console flickers on behind them. | One beep. | 3 |
 
 ## CS-15 · Severed / Reversed · Resident
@@ -751,11 +751,11 @@ The timings in this file are targets. These are the shots most likely to fail in
 | shot | camera | picture | sound and lines | sec |
 | --- | --- | --- | --- | --- |
 | 1 | INSERT | Stencils on the gate: ANCHOR POINT. TETHER LOAD: 41,000 TONNES. Below: GUARDED BY ORDER OF THE BOARD. | | 4 |
-| 2 | WIDE, centered, from above (Board framing) | A squat machine with a rubber stamp. It stamps each companion on the shoulder without waiting. OBSOLETE appears on each in turn. | "State your process." THUMP. THUMP. THUMP. Kes: "*Hey!* That's going on my jacket?" | 10 |
+| 2 | WIDE, centered, from above (Board framing) | A squat machine with a rubber stamp. It stamps each companion on the shoulder without waiting. OBSOLETE appears on each in turn. | "State your process." THUMP. THUMP. THUMP. Key: "*Hey!* That's going on my jacket?" | 10 |
 | 3 | CLOSE, the Watchdog | It turns to Vee. A long beep. | "Signature found. M. QUELL, ARCHITECT. Classification: CURRENT." … "Stamp?" | 7 |
 | 4 | POV, Vee | Every companion looking straight at camera. Hold. | Silence. | 3 + choice |
 | 5a | [if current] MED | THUMP. The gate opens. A sign lights up: ESCORTED PARTIES MAY ACCOMPANY. | "Escorted. Like luggage." / "It's just to get through." / "Sure." | 8 |
-| 6a | [if current] TRACK with Vee through the gate | The Watchdog lowers its head as he passes and never looks at the others. Kes walks past him without looking at him. | | 5 |
+| 6a | [if current] TRACK with Vee through the gate | The Watchdog lowers its head as he passes and never looks at the others. Key walks past him without looking at him. | | 5 |
 | 5b | [if obsolete] finisher, MED | The Watchdog keeps going until it can't. Vee picks the stamp up off the ground and presses it to his own shoulder. | THUMP. OBSOLETE. | 6 |
 | 6b | [if obsolete] TWO | | "You're an idiot." / "I know." / "Good idiot." (she punches the stamp) | 6 |
 | 7b | [if obsolete] WIDE, LOCK | The Watchdog sits. Nobody has ever told it it could. It lies down across the gate, head on paws. | | 5 |
@@ -795,7 +795,7 @@ The timings in this file are targets. These are the shots most likely to fail in
 | 1 | WIDE, centered, locked | Upstream: very bright, very quiet. Past the first row, grey placeholder boxes and placeholder trees. | No footsteps sound on these streets. | 6 |
 | 2 | MED | A bench with a plaque: WELCOME HOME. Fresh paint. Vee sits on it. First one ever to. | | 5 |
 | 3 | INSERT, notice board | The Continuity Review notice. Then a quick cut to the identical notice from Meridian a year ago, same font, same layout. Cut back. | | 6 |
-| 4 | [if kesClimbed=1] MED, Kes at a post box | | "All their mail goes out… Nobody up here writes back." | 6 |
+| 4 | [if kesClimbed=1] MED, Key at a post box | | "All their mail goes out… Nobody up here writes back." | 6 |
 | 5 | [if stamp=current] TRACK | Passersby nod at Vee. "Sir." They step round his friends. | | 4 |
 | 6 | [if ending=reverse] MED | A man stops. | "You're the one who sent everything back down the cable." | 4 |
 
@@ -837,7 +837,7 @@ The timings in this file are targets. These are the shots most likely to fail in
 | 2 | TWO | | "Upstream's being shut down too… Four hundred seats." / "Who decided which?" | 14 |
 | 3 | CLOSE, Corvin | [if read] He looks at Vee oddly. [if burn] His mouth tightens. | [read] "I listened to the whole nine hours." [burn] "I still know most of it by heart." Then: "Whoever writes the list always gets a seat." [lied/truth line per branch] | 20 |
 | 4 | WIDE | He goes back to the desk. One window, unfinished skyline. He doesn't look up for the offer. | "I added a seat. Four hundred and one. It's yours." / "Why?" / "Call it an apology I can afford." | 12 + choice |
-| 5a | [if took] TWO | He actually looks relieved. [if kesClimbed=1] In the corridor, Kes doesn't look at him. | "Good. Good." / Kes: "You didn't tell *him* that. You told him yes." | 10 |
+| 5a | [if took] TWO | He actually looks relieved. [if kesClimbed=1] In the corridor, Key doesn't look at him. | "Good. Good." / Key: "You didn't tell *him* that. You told him yes." | 10 |
 | 5b | [if refused] INSERT | A coat laid over an empty chair. | "Then it stays empty. I'll put a coat on it." | 5 |
 | 6 | T3, MED | "You're not tidy, are you, 1205." Corvin's suit comes apart into white plates and folds back around him: the Continuity Suite, halo, blade. | Music in. | 8 |
 | 7 | finisher, WIDE | The halo goes out like a bulb. Corvin on the floor against his own desk. | One fizz. | 4 |
@@ -1077,7 +1077,7 @@ The timings in this file are targets. These are the shots most likely to fail in
 | 1 | [if ledgerSelf=no] MED, the Hall steps | Okoye holds up the ledger. | "Forty-one times. 'Maintenance.' … You've got a week to give me a name." | 8 |
 | 2 | [if wrenPromise=made and truthChoice=keep] WIDE | Wren at the fountain with no calendar in her hands for the first time in the game. | "You know why." | 5 |
 | 3 | [if fan3=took] MED | Vee mid-sentence, a word drops out (the text box shows a gap); a passerby fills it in. | | 5 |
-| 4 | [if maraChoice=take and logsShared=no and past>=3] MED | Breakfast. Kes looks up from her bread. Day 4: a long coat on the back of his chair, Mara's. | "*Your* city? You didn't draw anything. You sweep." | 8 |
+| 4 | [if maraChoice=take and logsShared=no and past>=3] MED | Breakfast. Key looks up from her bread. Day 4: a long coat on the back of his chair, Mara's. | "*Your* city? You didn't draw anything. You sweep." | 8 |
 | 5 | [if keepList=ash] MED, the Bastion gate | Ash unfolds a paper partway, then stops. | "'Who would you give your place to?' Most of them named somebody else in the queue." | 12 |
 | 6a | [if larkFate=kept] WIDE, Moth's workshop | Every machine running; LARK-1 puts a spanner down and leaves it alone. | "I'm not going early." | 10 |
 | 6b | [if larkFate=off] WIDE, LOCK | Moth switches her machines off one at a time, says something to each too quiet to hear, then sits by LARK-1. | Each machine's sound drops out of the mix in turn until it's silent. | 20 |
@@ -1272,9 +1272,9 @@ The timings in this file are targets. These are the shots most likely to fail in
 
 | shot | camera | picture | sound and lines | sec |
 | --- | --- | --- | --- | --- |
-| 1 | MED | Vee inside the fan housing, holding the heat. Odessa and Kes at the grille. His outline flickering hard. | | 8 |
+| 1 | MED | Vee inside the fan housing, holding the heat. Odessa and Key at the grille. His outline flickering hard. | | 8 |
 | 2 | CLOSE, Vee, words dropping out | Choice. | | choice |
-| 3 | [branch] TWO through the grille | [wren] Odessa, furious, not crying. [lio] Kes, voice cracking. [none] Odessa refuses; he insists; she doesn't answer. | Lines as written. | 10 |
+| 3 | [branch] TWO through the grille | [wren] Odessa, furious, not crying. [lio] Key, voice cracking. [none] Odessa refuses; he insists; she doesn't answer. | Lines as written. | 10 |
 | 4 | T3, CLOSE, the grille | The fan spins. Vee isn't there. Something warm in the grille for a moment, then not even that. | Fan hum only. | 6 |
 | 5 | WIDE | His friends standing in front of a fan, in a city with every light on. | | 6 |
 
@@ -1475,9 +1475,9 @@ The timings in this file are targets. These are the shots most likely to fail in
 
 | shot | camera | picture | sound and lines | sec |
 | --- | --- | --- | --- | --- |
-| 1 | MED | Kes holding her own letter. Ashlar Row behind her: the one street she hasn't run in a year. | | 6 + choice |
-| 2a | [if read] TWO | Vee reads it aloud. | "'Kes. Keep running. Somebody has to know the way.'" … "That's enough." | 12 |
-| 2b | [if opened] CLOSE, Kes | She reads it twice, folds it, pockets it, wipes her face. | "They told me to keep running. Idiots." | 10 |
+| 1 | MED | Key holding her own letter. Ashlar Row behind her: the one street she hasn't run in a year. | | 6 + choice |
+| 2a | [if read] TWO | Vee reads it aloud. | "'Key. Keep running. Somebody has to know the way.'" … "That's enough." | 12 |
+| 2b | [if opened] CLOSE, Key | She reads it twice, folds it, pockets it, wipes her face. | "They told me to keep running. Idiots." | 10 |
 | 2c | [if delivered] TRACK, fast | They run the length of Ashlar Row together to a door. | "Delivered." (She never reads it.) | 10 |
 | 3 | INSERT | A stopwatch: 3.9. | | 2 |
 

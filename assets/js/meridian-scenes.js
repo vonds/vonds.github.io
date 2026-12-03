@@ -41,7 +41,7 @@
 
   // companions speak up when Vee brings them somewhere that matters to them, so their stories are easy to find
   var NUDGE = {
-    kes: ['concourse', 'Kes: This was my route, you know. …Not now. Ask me when we’re both a bit stronger.'],
+    kes: ['concourse', 'Key: This was my route, you know. …Not now. Ask me when we’re both a bit stronger.'],
     odessa: ['halflight', 'Dr. Odessa: There’s someone in this district I keep meaning to check on. When you’re stronger. I don’t want to drag you into it yet.'],
     piper: ['upper', 'Piper: The big transmitter’s up here. One day I’m going to use it for something real. Not today.'],
     moth: ['undercroft', 'Moth: …this is where my sister worked. There’s something down here I have to deal with. Later. When we can.'],

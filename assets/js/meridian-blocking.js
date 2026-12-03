@@ -81,14 +81,14 @@ window.AfterliftBlocking = {
     '4a': ['vee > +6,0', 'vee > +-6,0'],
     5: ['Rook @+4,-3 up', 'Rook emote ...']
   },
-  'CS-13': {   // the platform under the tether: Kes with the list
-    6: ['Kes @+2,-2 down'],
-    7: ['Kes pose kneel', 'Kes face down']
+  'CS-13': {   // the platform under the tether: Key with the list
+    6: ['Key @+2,-2 down'],
+    7: ['Key pose kneel', 'Key face down']
   },
-  'CS-14': {   // reading the list till dawn on the platform, Kes asleep on his shoulder
-    '1a': ['vee pose sit', 'Kes @+2,0 left', 'Kes pose sit', 'wait 1500', 'Kes emote ...'],
+  'CS-14': {   // reading the list till dawn on the platform, Key asleep on his shoulder
+    '1a': ['vee pose sit', 'Key @+2,0 left', 'Key pose sit', 'wait 1500', 'Key emote ...'],
     '1b': ['vee > +0,-2', 'vee face up'],
-    '2b': ['Kes face up']
+    '2b': ['Key face up']
   },
   'CS-15': {   // the Plaza, brighter; Lio on the bench; then Vee's room
     '2b': ['Wren @17,11 up', 'Wren emote !'],
@@ -247,7 +247,7 @@ window.AfterliftBlocking = {
   'CS-44': {
     1: ['Okoye @+2,-2 down'],
     2: ['Wren @15,11 down'],
-    4: ['Kes @+2,-1 left', 'Kes pose sit', 'vee pose sit'],
+    4: ['Key @+2,-1 left', 'Key pose sit', 'vee pose sit'],
     5: ['Ash @+2,-2 down'],
     '6b': ['Moth @+2,-2 down', 'Moth pose sit']
   },
