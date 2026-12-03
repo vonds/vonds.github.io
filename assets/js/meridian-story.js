@@ -194,12 +194,17 @@
      lv: Vee's level needed; need(G): anything else that has to be true first; go: what the objective box says.
      Anything not listed plays straight on from the page before. */
   function Z(fn) { return fn; }
+  // the indoor places the book waits in (built by meridian-interiors.js); if a building is missing, the page waits in its district as before
+  var IN = (WD.interiors && WD.interiors.byTag) || {};
+  function inside(tag, part, fallback) { var r = IN[tag]; if (!r) return fallback; if (part === 'roof') return r.roof || r.ground; if (typeof part === 'number' && part > 0) return r.floors[Math.min(part, r.floors.length) - 1]; return r.ground; }
+  function outside(tag, fallback) { var r = IN[tag]; return r ? [r.out[0], r.out[1], 3] : fallback; }
+  var shackFor7 = IN.voidhouse || (WD.interiors && WD.interiors.list || []).filter(function (r) { return r.parent === 'patchwork' && r.b.kind === 'shack' && !r.b.sign; })[2];
   var TRIG = {
     'prologue': { a: 'plaza', go: 'Wake up in the Plaza.' },
     'c1-commons': { a: 'commons', go: 'Walk west, into the Commons.' },
     'c1-commons#1': { a: 'commons', npc: 'okoye', go: 'Okoye is sitting on the Ledger Hall steps. Go and talk to her.' },
     'c1-commons#2': { a: 'commons', npc: 'bram', need: function (G) { return (G.f.commonsWins || 0) >= 3; }, go: function (G) { var w = G.f.commonsWins || 0; return w < 3 ? 'Clear the rot off the fairground: win ' + (3 - w) + ' more fight' + (3 - w === 1 ? '' : 's') + ' in the Commons. Then find Bram at his stall.' : 'Find Bram at his stall in the market.'; } },
-    'c1-commons#3': { a: 'commons', npc: 'kes', go: 'Someone on the Commons rooftops has been watching you.' },
+    'c1-commons#3': { a: inside('kesroof', 'roof', 'commons'), npc: 'kes', go: IN.kesroof ? 'Someone on the Commons rooftops has been watching you. Climb Calloway House, the tower in the north-east corner, to its roof.' : 'Someone on the Commons rooftops has been watching you.' },
     'c1-lio': { a: 'plaza', npc: 'lio', go: 'Go and sit with Lio on the bench in the Plaza.' },
     'c1-ledger': { a: 'commons', npc: 'okoye', go: 'Go back to Okoye at the Ledger Hall.' },
     'c1-promise': { a: 'plaza', npc: 'wren', go: 'Go back to Wren at the fountain for the night.' },
@@ -208,8 +213,8 @@
     'c2-undercroft': { a: 'undercroft', npc: 'moth', lv: 7, go: 'Go down into the Undercroft, south of the Plaza. Someone is working under a pipe.' },
     'c2-undercroft#1': { a: 'undercroft', npc: 'kade', go: 'Find Kade, who runs the Undercroft.' },
     'c2-core': { a: 'undercroft', door: 'core', go: 'Open the Core.' },
-    'c2-morning': { a: 'halflight', npc: 'odessa', lv: 5, go: 'Go up to Halflight in the morning, to the clinic.' },
-    'c2-pell': { a: 'halflight', npc: 'crew_pell', lv: 7, go: 'Follow the white armor into the Halflight tower.' },
+    'c2-morning': { a: inside('clinic', 0, 'halflight'), npc: 'odessa', lv: 5, go: IN.clinic ? 'Go up to Halflight in the morning, to the clinic in the south-west corner.' : 'Go up to Halflight in the morning, to the clinic.' },
+    'c2-pell': { a: inside('pelltower', 0, 'halflight'), npc: 'crew_pell', lv: 7, go: IN.pelltower ? 'Follow the white armor into Linden Heights, the tall tower in north Halflight.' : 'Follow the white armor into the Halflight tower.' },
     'c3-broadcast': { a: 'plaza', go: 'Go back to the Plaza.' },
     'c3-bastion': { a: 'bastion', lv: 12, go: 'Go east, through the Plaza gate, to the Bastion.' },
     'c3-bastion#1': { a: 'bastion', npc: 'ash', go: 'Ash keeps the Bastion. Go and be audited.' },
@@ -220,12 +225,12 @@
     'c4-morning': { a: 'plaza', go: 'The next morning, in the Plaza.' },
     'c4-morning#1': { a: 'patchwork', lv: 8, go: 'Go to the Patchwork, west along the Line.' },
     'c4-null': { a: 'registry', lv: 14, go: 'Go to the Registry.' },
-    'c4-null#1': { a: 'registry', npc: 'crew_null', go: 'There is a woman in white in the Registry’s back office.' },
+    'c4-null#1': { a: 'registry', npc: 'crew_null', go: 'A woman in white is waiting past the queue, at the back of the Registry.' },
     'c4-lux': { a: 'upper', lv: 15, go: 'Go up to the Upper Ring.' },
     'c4-juni': { a: 'observatory', npc: 'juni', lv: 14, go: 'Go to the Observatory.' },
     'c4-platform': { a: 'terminal', go: 'Go back down to the Lift Terminal.' },
-    'c4-bakery': { a: 'commons', go: 'Go to the bakery in the Commons.' },
-    'c4-hale': { a: 'halflight', lv: 16, go: 'Go to Odessa’s clinic in Halflight.' },
+    'c4-bakery': { a: inside('bakery', 0, 'commons'), go: 'Go to the bakery in the Commons.' },
+    'c4-hale': { a: 'halflight', at: outside('clinic', undefined), lv: 16, go: 'Go to Odessa’s clinic in Halflight.' },
     'c4-three': { a: 'plaza', go: 'That night, at the fountain.' },
     'c5-radio': { a: 'plaza', lv: 18, go: 'Chapter Five. Piper is broadcasting from the Plaza.' },
     'c5-stacks': { a: 'stacks', lv: 20, go: 'Go to the Stacks, below Cold Storage.' },
@@ -245,9 +250,9 @@
     'c7-westroom': { a: 'deep', zone: Z(function (x, y) { return x <= 12 && y <= 7; }), go: 'Go to the west room of the Deep.' },
     'c7-wren': { a: 'plaza', npc: 'wren', go: 'Go back up to the Plaza.' },
     'c7-logs': { a: 'plaza', npc: 'wren', go: 'Go back to the fountain that evening.' },
-    'c7-cold': { a: 'cold', door: 'vault', go: 'There is a vault in Cold Storage with Mara’s name on it.' },
-    'c7-arlo': { a: 'halflight', lv: 36, go: 'Go to Hester’s flat in Halflight.' },
-    'c7-house': { a: 'patchwork', lv: 38, go: 'Void is standing in a Patchwork doorway.' },
+    'c7-cold': { a: 'cold', door: 'vault', sign: 'M QUELL', go: 'There is a vault in Cold Storage with Mara’s name on it.' },
+    'c7-arlo': { a: inside('hester', 2, 'halflight'), lv: 36, go: IN.hester ? 'Go to Hester’s flat in Halflight, on the second floor of Harrow Court.' : 'Go to Hester’s flat in Halflight.' },
+    'c7-house': { a: 'patchwork', at: shackFor7 ? [shackFor7.out[0], shackFor7.out[1], 2] : undefined, lv: 38, go: 'Void is standing in a Patchwork doorway.' },
     'c8-gate': { a: 'plaza', lv: 40, go: 'Act Three. Go back to the Plaza.' },
     'c8-gate#1': { a: 'bastion', go: 'The night before the climb: the Bastion gate.' },
     'c8-anchor': { a: 'anchor', lv: 40, go: 'Go to the Anchor, past the Terminal.' },
@@ -269,7 +274,7 @@
     'c11-eol': { a: 'rack', door: 'pump', go: 'The power unit, at the end of the Rack.' },
     'c11-console': { a: 'console', door: 'control', lv: 88, go: 'Go down to the Console.' },
     'c12-morning': { a: 'plaza', npc: 'wren', go: 'Chapter Twelve. Go back to Wren.' },
-    'c12-day3': { a: 'halflight', go: 'The third sunset. Go up onto a Halflight rooftop.' },
+    'c12-day3': { a: inside('hester', 'roof', 'halflight'), anyRoof: IN.hester ? 'halflight' : null, go: IN.hester ? 'The third sunset. Go up onto a Halflight rooftop: climb any of the towers.' : 'The third sunset. Go up onto a Halflight rooftop.' },
     'c12-farewells': { a: 'plaza', npc: 'wren', go: 'Four days left. Talk to Wren at the fountain about who to spend them with.' }
   };
   WD.bookTrig = TRIG;
@@ -365,6 +370,7 @@
   function busy() { try { var q = window.__quest && window.__quest.state(); return !!(q && (q.sceneOn || q.talking || q.mode !== 'map' || q.fade)) || titling(); } catch (e) { return false; } }
   function trigOf(pid, seg) { return TRIG[seg ? pid + '#' + seg : pid] || null; }
   function areaOf(t, G) { return typeof t.a === 'function' ? t.a(G) : t.a; }
+  function areaMatch(t, G) { var here = G.area(), A2 = WD.areas[here]; if (areaOf(t, G) === here) return true; return !!(t.anyRoof && A2 && A2.roof && A2.parent === t.anyRoof); }
   function goText(t, G) { return typeof t.go === 'function' ? t.go(G) : t.go; }
   function talkingNow() { try { return !!(window.__quest && window.__quest.state().talking); } catch (e) { return false; } }
   function whenFree(fn) { (function wait() { if (talkingNow()) return setTimeout(wait, 120); fn(); })(); }
@@ -620,11 +626,11 @@
   function due(G, how) {   // how: {npc} | {door} | {spot} | {step:[x,y]}
     var St = S(G); if (!St.next || busy() || inCard || (playing && Date.now() - playT < 2000) || G.f.theEnd) return false;
     var t = trigOf(St.next, St.seg); if (!t) return false;
-    if (areaOf(t, G) !== G.area()) return false;
+    if (!areaMatch(t, G)) return false;
     if (t.lv && G.save.lvl < t.lv) return false;
     if (t.need && !t.need(G)) return false;
     if (t.npc) return how.npc === t.npc;
-    if (t.door) return how.door === t.door;
+    if (t.door) return how.door === t.door && (!t.sign || how.sign === t.sign);
     if (t.spot) return how.spot === t.spot;
     if (t.wagon) return !!how.wagon;
     if (t.at) return !!(how.step && Math.abs(how.step[0] - t.at[0]) + Math.abs(how.step[1] - t.at[1]) <= (t.at[2] || 2));
@@ -681,18 +687,23 @@
   });
   // doors and spots the book uses
   // the doors the book walks through: before their page they stay shut; after it, they work as they always did
-  function wrapDoor(key, kind, page, shut) {
+  WD.doorLocks = WD.doorLocks || {};   // door → the page that opens it (the buildings ask, so they stay shut until then)
+  function wrapDoor(key, kind, page, shut, sign) {
     var prev = WD.doors[key];
+    WD.doorLocks[key + (sign ? ':' + sign : '')] = page;
     WD.doors[key] = function (G, b) {
-      if (check(G, { door: kind })) return;
+      if (sign && !(b && b.sign === sign)) return prev ? prev(G, b) : null;
+      if (check(G, { door: kind, sign: b && b.sign })) return;
       var St = S(G), t = trigOf(St.next || '', St.seg);
       if (t && t.door === kind && areaOf(t, G) === G.area() && t.lv && G.save.lvl < t.lv) return G.say('', ['Not yet. (Vee needs to be level ' + t.lv + '.)']);
       if (page && !St.seen[page]) return G.say('', shut);
       return prev ? prev(G, b) : null;
     };
   }
+  WD.bookDoorWaiting = function (G, area, b) { var St = S(G); if (!St.next || !b) return false; var t = trigOf(St.next, St.seg); return !!(t && t.door === b.kind && (!t.sign || t.sign === b.sign) && areaOf(t, G) === area); };
+  WD.bookSeen = function (G, page) { return !!S(G).seen[page]; };
   wrapDoor('undercroft:core', 'core', 'c2-core', ['Sealed. Kade has the override.']);
-  wrapDoor('cold:vault', 'vault', 'c7-cold', ['A vault door with a name stencilled on it: M. QUELL. It doesn’t open. Not yet.']);
+  wrapDoor('cold:vault', 'vault', 'c7-cold', ['A vault door with a name stencilled on it: M. QUELL. It doesn’t open. Not yet.'], 'M QUELL');
   wrapDoor('upstream:hall', 'hall', 'c9-annex', ['The Annex. A sign: APPOINTMENTS BY VOUCHER ONLY.']);
   wrapDoor('successor:core', 'core', 'c10-sorter', ['The core hums behind the door. It isn’t ready for Vee.']);
   wrapDoor('rack:pump', 'pump', 'c11-eol', ['The power unit. Too loud to think near. Later.']);
@@ -774,7 +785,7 @@
     var n = curChap(G), list = MISSIONS.filter(function (m) { return m.ch === n; }), done = list.filter(function (m) { return missionDone(G, m); }).length;
     var prog = list.length ? Math.min(list.length, done + 1) + ' of ' + list.length : '';
     if (t.lv && G.save.lvl < t.lv) return { text: 'Grow stronger: reach level ' + t.lv + '. Next: ' + goText(t, G), area: areaOf(t, G), prog: prog };
-    var d = { area: areaOf(t, G), npc: t.npc, door: t.door, at: t.at ? [t.at[0], t.at[1]] : t.spot ? t.spot.split(',').map(Number) : null, zone: t.zone || null, wagon: t.wagon, text: goText(t, G) };
+    var d = { area: areaOf(t, G), npc: t.npc, door: t.door, sign: t.sign, at: t.at ? [t.at[0], t.at[1]] : t.spot ? t.spot.split(',').map(Number) : null, zone: t.zone || null, wagon: t.wagon, text: goText(t, G) };
     return { text: goText(t, G), area: areaOf(t, G), prog: prog, detail: d, mission: St.next };
   };
   WD.objectiveDetail = function (G) { var o = WD.objective(G); return o && o.detail; };

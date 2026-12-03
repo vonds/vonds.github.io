@@ -260,7 +260,7 @@
         return 'sprawl:' + (tt2 === 'f' ? 'forest' : tt2 === 'x' ? 'wastes' : near('~') || near('r') ? 'shore' : near('M') ? 'ridge' : tt2 === '=' ? 'road' : 'plains'); }
       return BG_AREA[AREA.id] ? AREA.id : AREA.theme;
     }
-    function trackFor(a) { var M = window.MeridianMusic; if (!a) return 'plaza'; if (F.lastweek && (a.id === 'plaza' || a.id === 'commons')) return 'lastweek'; return M && M.forArea ? M.forArea(a.id) : 'plaza'; }   // every district has its own piece
+    function trackFor(a) { var M = window.MeridianMusic; if (!a) return 'plaza'; if (F.lastweek && (a.id === 'plaza' || a.id === 'commons')) return 'lastweek'; return M && M.forArea ? M.forArea(a.parent || a.id) : 'plaza'; }   // every district has its own piece
     function battleSong(force) {
       var bd = force && force.boss && WD.bosses[force.boss], k = bd && bd.kind;
       if (bd) { if (k === 'vesfork' || k === 'ves_lost') return 'void'; if (k === 'eol') return 'eol'; if (k === 'corvin' || (WD.heroes && WD.heroes[k])) return 'corvin'; return 'boss'; }
@@ -364,7 +364,12 @@
       light: function (id) { save.lit[id] = 1; store(); repaint(); FX.flash = 1; FX.shake = .6; sfx('enc'); },
       lit: isLit, lights: lights,
       atlas: function () { mode = 'atlas'; areaEl.classList.remove('on'); },
-      link: function (url) { window.open(url, '_blank', 'noopener'); },
+      // a real website, outside the game: say so first, and only go if Vee says yes
+      link: function (url) {
+        say('', ['This goes out of Meridian, to a real website, and out of the game.', 'Your progress is saved. Come back to this page any time and Vee will be right where you left him.'],
+          [{ label: 'Go to the website (leave the game)', fn: function () { G.leave(url); } }, { label: 'Stay in Meridian', fn: null }]);
+      },
+      leave: function (url) { store(); try { window.location.assign(url); } catch (e) { window.location.href = url; } },
       note: function (t) { log(t); },
       xp: function (n) { var l = gainXp(n); if (l.length) afterTalk.push.apply(afterTalk, l); },
       ending: function (kind) { runEnding(kind); },
@@ -879,6 +884,7 @@
         return r0;
       }
       if (w && y === w[1] && (x === w[0] || x === w[0] + 1)) return WD.wagon(G);
+      if (t === 'd' && AREA.exits && AREA.exits[k] && (!WD.doorGate || WD.doorGate(G, AREA.id, x, y))) return travel(AREA.exits[k]);   // a building with rooms inside (unless the story still keeps it shut)
       if (t === 'd') {
         var b = (AREA.blds || []).filter(function (b2) { return b2.door != null && b2.x + b2.door === x && (b2.doorTop ? b2.y : b2.y + b2.h - 1) === y; })[0];
         var h = b && (WD.doors[AREA.id + ':' + b.kind] || WD.doors[AREA.id + ':' + k]);
@@ -2006,7 +2012,7 @@
         var e = k.split(',').map(Number), p = P(e[0], e[1]), to = AREA.exits[k][0], goal = OBJ.hop === to, A2 = WD.areas[to];
         cx.fillStyle = goal ? (blink ? '#ffffff' : '#c8c8d4') : '#8a8a96'; cx.fillRect(p[0] - 1, p[1] - 1, 3, 3);
         if (goal) { cx.strokeStyle = '#ffffff'; cx.beginPath(); cx.arc(p[0] + .5, p[1] + .5, 4 + (t * 4 % 2), 0, 7); cx.stroke(); }
-        if (AREA.id !== 'sprawl' && A2 && (goal || save.seen[to])) { var L = lab[to] = lab[to] || { x: 0, y: 0, n: 0, goal: goal, ex: e }; L.x += p[0]; L.y += p[1]; L.n++; }
+        if (AREA.id !== 'sprawl' && A2 && (goal || (save.seen[to] && !(AREA.exits[k][3] && AREA.exits[k][3].inside)))) { var L = lab[to] = lab[to] || { x: 0, y: 0, n: 0, goal: goal, ex: e }; L.x += p[0]; L.y += p[1]; L.n++; }
       });
       Object.keys(lab).forEach(function (to) {   // one name per way out, however many tiles wide the exit is
         var L = lab[to], px = L.x / L.n, py = L.y / L.n, nm = (WD.areas[to].name || to).replace(/^The /, '').toUpperCase().slice(0, 16), w = ART.textW(nm);
@@ -2150,7 +2156,7 @@
       cx.strokeStyle = 'rgba(220,220,236,.45)'; WD.links.forEach(function (l) { var a = pos(l[0]), b = pos(l[1]); cx.beginPath(); cx.moveTo(a[0] + .5, a[1] + .5); cx.lineTo(b[0] + .5, b[1] + .5); cx.stroke(); });
       var anchorAt = { plaza: ['spire', 'archive'], commons: ['ledger'], gardens: ['wagon'], undercroft: ['exit0'], bastion: ['keep'] };
       Object.keys(WD.atlas).forEach(function (id) {
-        var p = pos(id), seen = save.seen[id], here = id === AREA.id, A2 = WD.areas[id];
+        var p = pos(id), seen = save.seen[id], here = id === AREA.id || id === AREA.parent, A2 = WD.areas[id];
         cx.fillStyle = seen ? '#16161d' : '#0a0a0d'; cx.fillRect(p[0] - 22, p[1] - 9, 44, 18); cx.fillStyle = seen ? '#c0c0cc' : '#3a3a46'; cx.fillRect(p[0] - 22, p[1] - 9, 44, 1);
         if (here && Math.floor(tnow * 3) % 2) { cx.strokeStyle = '#ffffff'; cx.strokeRect(p[0] - 23.5, p[1] - 10.5, 47, 21); }
         var nm = seen ? LABEL[id] || id.toUpperCase() : '???';
@@ -2274,9 +2280,17 @@
       }
       if (!me.moving && held && !SCENE) tryMove(held);
     }
+    var bump = { k: null, t: 0 };
     function tryMove(d) {
       me.dir = d; var v = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[d], nx = me.x + v[0], ny = me.y + v[1];
-      if (blocked(nx, ny)) return;
+      if (blocked(nx, ny)) {   // a door Vee can go through: walking into it is enough (a door the story still keeps shut says so, once)
+        var dex = !SCENE && tile(nx, ny) === 'd' && AREA.exits && AREA.exits[key(nx, ny)];
+        if (dex && !npcAt(nx, ny)) {
+          if (!WD.doorGate || WD.doorGate(G, AREA.id, nx, ny)) { held = null; sfx && sfx('ok'); travel(dex); }
+          else { var bk = AREA.id + ':' + nx + ',' + ny, nowB = performance.now(); if (bump.k !== bk || nowB - bump.t > 2200) { held = null; interact(); } bump.k = bk; bump.t = nowB; }
+        }
+        return;
+      }
       me.x = nx; me.y = ny; me.moving = true;
     }
     function loop(ts) {

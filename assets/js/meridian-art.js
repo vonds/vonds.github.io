@@ -1643,5 +1643,239 @@
     if (k === 'commons') { bgSky(cx, W, hy, '#030305', '#1a1a22', 24); for (var mk = 0; mk < 8; mk++) { var mx2 = mk * 42 + 4; px(mx2, hy - 26, 34, 26, '#14141a'); for (var aw = 0; aw < 34; aw += 6) px(mx2 + aw, hy - 30, 3, 4, aw % 12 ? '#c8c8d2' : '#4a4a56'); if (hs(mk * 3 + Math.floor(t)) > .5) px(mx2 + 14, hy - 16, 6, 3, 'rgba(255,244,220,.5)'); } for (var bn = 0; bn < 6; bn++) px(bn * 60 + 20, hy - 40, 1, 14, '#3a3a46'); bgFloor(cx, W, H, hy, '#1a1a20', '#08080a', .12, t); return; }
     return backdrop7(cx, theme, t, W, H, hy);
   };
+
+  /* =================== INSIDE THE BUILDINGS =================== */
+  // 'flat': rooms (lobbies, flats, shops); 'roof': the tops of buildings, under the city's sky.
+  // Tiles: T wall (or parapet), U stairs up, V stairs down (a hatch on a roof), E the way out.
+  THEMES.flat = { g0: '#221f1c', g1: '#1a1815', dot: '#2e2a26', road: '#1c1a18', edge: '#a8a49c' };
+  THEMES.roof = { g0: '#18181d', g1: '#121216', dot: '#26262d', road: '#18181d', edge: '#b0b0bc' };
+  function stairsUp(px, X, Y) {
+    px(X, Y, TS, TS, '#0e0d0c');
+    for (var s = 0; s < 5; s++) { var y = Y + TS - 3 - s * 3, l = 60 + s * 26; px(X + 1, y, TS - 2, 3, 'rgb(' + l + ',' + (l - 2) + ',' + (l - 6) + ')'); px(X + 1, y, TS - 2, 1, 'rgba(255,255,255,.35)'); }
+    px(X, Y, 1, TS, '#6a6660'); px(X + TS - 1, Y, 1, TS, '#2a2826');
+    px(X + 7, Y + 2, 2, 1, '#ffffff'); px(X + 6, Y + 3, 4, 1, '#ffffff');   // a small arrow: up
+  }
+  function stairsDown(px, X, Y, roof) {
+    px(X, Y, TS, TS, roof ? '#3a3a44' : '#2a2724'); px(X + 2, Y + 2, TS - 4, TS - 4, '#050506');
+    for (var s = 0; s < 4; s++) { var y = Y + 3 + s * 3, l = 70 - s * 16; px(X + 3, y, TS - 6, 2, 'rgb(' + l + ',' + l + ',' + (l + 4) + ')'); }
+    px(X + 2, Y + 2, TS - 4, 1, roof ? '#b0b0bc' : '#8a847c');
+    px(X + 6, Y + TS - 4, 4, 1, '#ffffff'); px(X + 7, Y + TS - 3, 2, 1, '#ffffff');   // a small arrow: down
+  }
+  var floorX9 = floorX, wallX9 = wallX, paintSky9 = paintSky, backdrop9 = backdrop;
+  floorX = function (px, theme, X, Y, x, y, tile) {
+    var t = tile(x, y);
+    if (theme === 'flat') {   // floorboards, a rug here and there
+      px(X, Y, TS, TS, '#24211e');
+      for (var r = 0; r < 4; r++) { px(X, Y + r * 4, TS, 1, '#1a1816'); var j = Math.floor(hs(x * 7 + y * 13 + r) * 14); px(X + j, Y + r * 4 + 1, 1, 3, '#1a1816'); }
+      px(X + 1, Y + 1, 5, 1, 'rgba(255,240,220,.05)');
+      if (t === 'U') stairsUp(px, X, Y); else if (t === 'V') stairsDown(px, X, Y, false);
+      return true;
+    }
+    if (theme === 'roof') {   // tar and gravel, seams, puddles of old rain
+      px(X, Y, TS, TS, '#1a1a1f'); px(X, Y, TS, 1, '#141418'); px(X, Y + 8, TS, 1, '#141418');
+      for (var g2 = 0; g2 < 6; g2++) px(X + Math.floor(hs(x * 5 + y * 3 + g2) * 15), Y + Math.floor(hs(x * 3 + y * 11 + g2 * 7) * 15), 1, 1, g2 % 2 ? '#2c2c34' : '#0e0e12');
+      if (hs(x * 17 + y * 5) > .93) px(X + 3, Y + 5, 9, 5, 'rgba(180,190,210,.08)');
+      if (t === 'V') stairsDown(px, X, Y, true);
+      return true;
+    }
+    if ((theme === 'clinic') && (t === 'U' || t === 'V')) { px(X, Y, TS, TS, '#b4b8c0'); if (t === 'U') stairsUp(px, X, Y); else stairsDown(px, X, Y, false); return true; }
+    return floorX9(px, theme, X, Y, x, y, tile);
+  };
+  wallX = function (px, theme, X, Y, x, y, tile) {
+    if (theme === 'flat') {
+      var below = tile(x, y + 1), face = below !== 'T' && below !== '~';
+      px(X, Y, TS, TS, '#0b0b0d');
+      if (face) {   // the wall you see: paper, a skirting board, a window now and then
+        px(X, Y + 2, TS, TS - 2, '#2a2730'); for (var st = 2; st < TS; st += 4) px(X + st, Y + 3, 1, TS - 5, '#24212a');
+        px(X, Y + TS - 3, TS, 3, '#3c3834'); px(X, Y + TS - 3, TS, 1, '#6a645c'); px(X, Y + 2, TS, 1, '#4a4652');
+        if ((x + y * 3) % 4 === 1 && y > 0 && tile(x - 1, y) === 'T' && tile(x + 1, y) === 'T') { px(X + 3, Y + 3, 10, 8, '#6a6a76'); px(X + 4, Y + 4, 8, 6, '#0c0e16'); px(X + 7, Y + 4, 1, 6, '#6a6a76'); if (hs(x * 9 + y) > .5) px(X + 5, Y + 5, 1, 1, '#e8e8f0'); }
+        else if ((x * 7 + y) % 6 === 3 && tile(x - 1, y) === 'T' && tile(x + 1, y) === 'T') {   // a picture somebody left on the wall
+          var pk = Math.floor(hs(x * 3 + y * 11) * 3); px(X + 4, Y + 4, 8, 7, '#8a7a64'); px(X + 5, Y + 5, 6, 5, ['#4a5a6a', '#6a5a4a', '#3a4a3a'][pk]);
+          if (pk === 0) { px(X + 5, Y + 8, 6, 2, '#2a3a2a'); px(X + 8, Y + 6, 1, 1, '#e8e8f0'); } else if (pk === 1) { px(X + 7, Y + 6, 2, 2, '#c8b898'); px(X + 6, Y + 8, 4, 2, '#8a7a68'); } else { px(X + 6, Y + 7, 1, 3, '#8a9a84'); px(X + 9, Y + 6, 1, 4, '#8a9a84'); }
+        }
+      } else { px(X, Y, TS, TS, '#141317'); px(X, Y, TS, 1, '#2a2730'); }
+      return true;
+    }
+    if (theme === 'roof') {   // the parapet: a low wall, lit along its top, the street a long way down past it
+      px(X, Y, TS, TS, '#07070a'); px(X + 1, Y + 3, TS - 2, TS - 5, '#2c2c34'); px(X + 1, Y + 3, TS - 2, 1, '#9a9aa6'); px(X + 1, Y + TS - 3, TS - 2, 1, '#18181d');
+      if ((x + y) % 3 === 0) px(X + 7, Y + 5, 2, 6, '#22222a');
+      return true;
+    }
+    return wallX9(px, theme, X, Y, x, y, tile);
+  };
+  paintSky = function (g, theme, w, pad) {
+    if (theme === 'flat') {   // the ceiling: beams and a hanging light or two
+      var px = P(g); px(0, 0, w, pad, '#060607');
+      for (var b = 0; b < w; b += 32) { px(b, 0, 4, pad, '#121114'); px(b, 0, 1, pad, '#2a2730'); }
+      for (var l = 24; l < w; l += 80) { px(l, 0, 1, pad - 10, '#3a3640'); px(l - 3, pad - 10, 7, 3, '#8a8478'); px(l - 1, pad - 7, 3, 1, '#f4ecd8'); }
+      return;
+    }
+    if (theme === 'roof') return paintSky9(g, 'halflight', w, pad);
+    return paintSky9(g, theme, w, pad);
+  };
+  // furniture and roof things (drawn like any building: W wide, Ht tall, the bottom Hf on the floor)
+  function sofa(g, W, Ht, Hf, b) { var px = P(g); px(1, Ht - 13, W - 2, 11, '#3a3640'); px(1, Ht - 13, W - 2, 1, '#8a8496'); px(1, Ht - 13, 3, 11, '#4a4654'); px(W - 4, Ht - 13, 3, 11, '#4a4654'); px(4, Ht - 7, W - 8, 4, '#2e2a34'); px(4, Ht - 7, W - 8, 1, '#5a5664'); px(2, Ht - 2, 2, 2, '#1a1816'); px(W - 4, Ht - 2, 2, 2, '#1a1816'); if (b.seed % 2) px(6, Ht - 11, 5, 4, '#9a9488'); }
+  function table(g, W, Ht, Hf, b) { var px = P(g); px(2, Ht - 11, W - 4, 4, '#4a3e32'); px(2, Ht - 11, W - 4, 1, '#a08c74'); px(3, Ht - 7, 2, 7, '#2a241e'); px(W - 5, Ht - 7, 2, 7, '#2a241e'); px(W / 2 - 3, Ht - 14, 4, 3, '#d8d4cc'); if (b.seed % 3 === 0) { px(W / 2 + 4, Ht - 15, 2, 4, '#8a9a8a'); px(W / 2 + 3, Ht - 16, 4, 2, '#b8c4b0'); } }
+  function cot(g, W, Ht, Hf, b) { var px = P(g); px(1, Ht - 12, W - 2, 10, '#2a2620'); px(1, Ht - 12, W - 2, 1, '#8a8070'); px(3, Ht - 11, W - 6, 7, '#c8c4bc'); px(3, Ht - 11, 6, 7, '#e8e4dc'); px(10, Ht - 9, W - 14, 5, b.seed % 2 ? '#6a6a76' : '#8a7a6a'); px(1, Ht - 2, 2, 2, '#14120f'); px(W - 3, Ht - 2, 2, 2, '#14120f'); }
+  function stove(g, W, Ht, Hf, b) { var px = P(g); px(1, Ht - 15, W - 2, 15, '#3a3a40'); px(1, Ht - 15, W - 2, 1, '#b0b0ba'); px(3, Ht - 13, 4, 2, '#0a0a0c'); px(W - 7, Ht - 13, 4, 2, '#0a0a0c'); px(3, Ht - 9, W - 6, 7, '#18181c'); px(4, Ht - 8, W - 8, 1, '#5a5a66'); if (b.seed % 2) px(W / 2 - 1, Ht - 6, 2, 2, '#e8a878'); }
+  function plant(g, W, Ht, Hf, b) { var px = P(g); px(W / 2 - 3, Ht - 6, 6, 6, '#3a3028'); px(W / 2 - 3, Ht - 6, 6, 1, '#8a7a68'); for (var l = 0; l < 7; l++) px(W / 2 - 5 + Math.floor(hs(b.seed * 3 + l) * 10), Ht - 16 + Math.floor(hs(b.seed + l * 5) * 10), 3, 2, l % 2 ? '#5a6458' : '#8a9684'); }
+  function tv(g, W, Ht, Hf, b, lights) { var px = P(g); px(2, Ht - 8, W - 4, 8, '#2a241e'); px(2, Ht - 8, W - 4, 1, '#8a7a68'); px(3, Ht - 18, W - 6, 10, '#050506'); px(3, Ht - 18, W - 6, 1, '#6a6a76'); lights.push({ x: 4, y: Ht - 17, w: W - 8, h: 8, kind: 'flick', ph: b.seed || 1 }); }
+  function lift(g, W, Ht, Hf, b, lights) { var px = P(g); px(0, 0, W, Ht, '#1a1a20'); px(2, Ht - 22, W - 4, 22, '#4a4a54'); px(W / 2, Ht - 22, 1, 22, '#0a0a0c'); px(2, Ht - 22, W - 4, 1, '#c8c8d2'); px(W / 2 - 6, Ht - 27, 12, 4, '#050506'); text(g, '4', W / 2 - 1, Ht - 26, '#e8e8f0'); px(W - 4, Ht - 14, 2, 4, '#8a8a96'); lights.push({ x: W / 2 - 5, y: Ht - 26, w: 10, h: 3, kind: 'flick', ph: 3 }); }
+  function mailbox(g, W, Ht, Hf, b) { var px = P(g); px(1, Ht - 20, W - 2, 18, '#3a3834'); px(1, Ht - 20, W - 2, 1, '#9a948a'); for (var y = Ht - 18; y < Ht - 4; y += 5) for (var x = 3; x < W - 4; x += 5) { px(x, y, 4, 4, '#2a2826'); px(x, y + 1, 4, 1, hs(x + y * 3 + b.seed) > .7 ? '#e8e4dc' : '#14120f'); } }
+  function oven(g, W, Ht, Hf, b, lights) { var px = P(g); px(1, Ht - 22, W - 2, 22, '#4a4440'); px(1, Ht - 22, W - 2, 1, '#b8b0a4'); px(4, Ht - 16, W - 8, 9, '#0e0a08'); px(5, Ht - 15, W - 10, 7, 'rgba(232,160,96,.55)'); px(4, Ht - 5, W - 8, 1, '#8a8478'); lights.push({ x: 5, y: Ht - 15, w: W - 10, h: 7, kind: 'warm', ph: b.seed || 2 }); }
+  function bread(g, W, Ht, Hf, b) { var px = P(g); px(0, 0, W, Ht, '#2a2218'); px(0, 0, W, 2, '#8a7458'); for (var y = 5; y < Ht - 4; y += 7) { px(1, y + 5, W - 2, 1, '#6a5846'); for (var x = 2; x < W - 4; x += 5) { var on = hs(x * 3 + y + b.seed) > .25; if (on) { px(x, y + 1, 4, 4, '#c89a64'); px(x, y + 1, 4, 1, '#e8c898'); } } } }
+  function bakecounter(g, W, Ht, Hf, b) { var px = P(g); px(0, Ht - 18, W, 18, '#3a3028'); px(0, Ht - 18, W, 2, '#d8ccb8'); px(2, Ht - 30, W - 4, 12, 'rgba(230,220,200,.18)'); px(2, Ht - 30, W - 4, 1, '#ffffff'); for (var x = 4; x < W - 6; x += 7) { px(x, Ht - 24, 5, 4, '#c89a64'); px(x, Ht - 24, 5, 1, '#f0d8a8'); } px(W - 12, Ht - 22, 6, 4, '#c8c0b0'); }
+  function vent(g, W, Ht, Hf, b) { var px = P(g); px(2, Ht - 12, W - 4, 12, '#3a3a44'); px(2, Ht - 12, W - 4, 1, '#a0a0ac'); for (var y = Ht - 10; y < Ht - 2; y += 2) px(4, y, W - 8, 1, '#18181d'); px(W / 2 - 4, Ht - 15, 8, 3, '#2a2a32'); }
+  function wtank(g, W, Ht, Hf, b) { var px = P(g); px(3, Ht - 6, W - 6, 6, '#14141a'); px(4, Ht - 6, 2, 6, '#5a5a66'); px(W - 6, Ht - 6, 2, 6, '#5a5a66'); px(2, 4, W - 4, Ht - 10, '#24242c'); px(2, 4, 1, Ht - 10, '#9a9aa6'); px(W - 3, 4, 1, Ht - 10, '#0a0a0e'); for (var r = 9; r < Ht - 8; r += 6) px(2, r, W - 4, 1, '#16161c'); g.fillStyle = '#2e2e38'; g.beginPath(); g.moveTo(1, 5); g.lineTo(W / 2, 0); g.lineTo(W - 1, 5); g.fill(); }
+  function aerial(g, W, Ht, Hf, b, lights) { var px = P(g); px(W / 2, 0, 1, Ht - 2, '#8a8a96'); px(W / 2 - 4, 4, 9, 1, '#6a6a76'); px(W / 2 - 3, 8, 7, 1, '#6a6a76'); px(W / 2 - 2, Ht - 3, 5, 3, '#2a2a32'); lights.push({ x: W / 2 - 1, y: 0, w: 3, h: 2, kind: 'blink', ph: b.seed || 1 }); }
+  function rubble(g, W, Ht, Hf, b) { var px = P(g); for (var k = 0; k < 9; k++) { var x = Math.floor(hs(b.seed * 5 + k) * (W - 6)), y = Ht - 4 - Math.floor(hs(b.seed * 3 + k * 7) * 8), w = 3 + Math.floor(hs(k + b.seed) * 5); px(x, y, w, 4, k % 2 ? '#3a3a42' : '#26262c'); px(x, y, w, 1, '#8a8a96'); } }
+  PAINT.sofa = sofa; PAINT.table = table; PAINT.cot = cot; PAINT.stove = stove; PAINT.plant = plant; PAINT.tv = tv; PAINT.lift = lift; PAINT.mailbox = mailbox;
+  PAINT.oven = oven; PAINT.bread = bread; PAINT.bakecounter = bakecounter; PAINT.vent = vent; PAINT.wtank = wtank; PAINT.aerial = aerial; PAINT.rubble = rubble;
+  // fights indoors: a room, lit from one lamp; on a roof: the city all round, a long way down
+  backdrop = function (cx, theme, t, W, H, hy) {
+    var px = P(cx);
+    if (theme === 'flat') {
+      bgSky(cx, W, hy, '#08080a', '#1a1816');
+      for (var p = 0; p < W; p += 48) { px(p + 8, 14, 30, hy - 30, '#0c0c10'); px(p + 8, 14, 30, 1, '#4a4652'); px(p + 22, 14, 1, hy - 30, '#2a2730'); if (hs(p) > .4) px(p + 12, 20, 2, 2, '#d8d8e4'); }
+      px(W / 2 - 1, 0, 1, 18, '#3a3640'); px(W / 2 - 6, 18, 12, 4, '#8a8478'); cx.fillStyle = 'rgba(244,236,216,.06)'; cx.beginPath(); cx.moveTo(W / 2 - 6, 22); cx.lineTo(W / 2 - 70, hy); cx.lineTo(W / 2 + 70, hy); cx.lineTo(W / 2 + 6, 22); cx.fill();
+      bgFloor(cx, W, H, hy, '#2a2622', '#0c0b0a', .06, t);
+      return;
+    }
+    if (theme === 'roof') {
+      bgSky(cx, W, hy, '#020203', '#16161e', 40);
+      for (var bb = 0; bb < 16; bb++) { var bw = 14 + hs(bb * 3) * 18, bh = 20 + hs(bb * 7) * 50, bx = bb * 24 - 8; px(bx, hy - bh, bw, bh, '#0c0c12'); for (var wy = hy - bh + 4; wy < hy - 3; wy += 5) for (var wx = bx + 3; wx < bx + bw - 2; wx += 4) if (hs(wx * 3 + wy + bb) > .8) px(wx, wy, 1, 2, 'rgba(230,230,242,.5)'); }
+      px(W * .8, 0, 1, hy, 'rgba(236,236,246,.25)');
+      bgFloor(cx, W, H, hy, '#26262c', '#0a0a0c', .05, t);
+      return;
+    }
+    return backdrop9(cx, theme, t, W, H, hy);
+  };
+
+
+  /* =================== THE LANDMARKS, INSIDE; AND MORE TO FURNISH A CITY WITH =================== */
+  // Each landmark has its own room-feel: the Spire's circuit floor, the Archive's book-lined walls, the Ledger Hall's stone and
+  // panelling, the Palm House's glass, the Core's grating and server walls, the Keep's great blocks. '_' is a runner, inlay or path.
+  var IN_TH = { spirein: 1, archivein: 1, ledgerin: 1, palmin: 1, corein: 1, keepin: 1 };
+  THEMES.spirein = THEMES.archivein = THEMES.ledgerin = THEMES.palmin = THEMES.corein = THEMES.keepin = THEMES.flat;
+  var floorX10 = floorX, wallX10 = wallX, paintSky10 = paintSky;
+  floorX = function (px, theme, X, Y, x, y, tile) {
+    var t = tile(x, y);
+    if (theme === 'flat' && t === '_') {   // a rug
+      px(X, Y, TS, TS, '#24211e'); px(X + 1, Y + 1, TS - 2, TS - 2, '#3a3036'); var e = function (dx, dy) { return tile(x + dx, y + dy) === '_'; };
+      if (!e(0, -1)) px(X + 1, Y + 1, TS - 2, 1, '#8a7a7e'); if (!e(0, 1)) px(X + 1, Y + TS - 2, TS - 2, 1, '#8a7a7e'); if (!e(-1, 0)) px(X + 1, Y + 1, 1, TS - 2, '#8a7a7e'); if (!e(1, 0)) px(X + TS - 2, Y + 1, 1, TS - 2, '#8a7a7e');
+      if ((x + y) % 2) px(X + 6, Y + 6, 4, 4, '#4a3e44'); return true;
+    }
+    if (!IN_TH[theme]) return floorX10(px, theme, X, Y, x, y, tile);
+    var r = hs(x * 13 + y * 31);
+    if (theme === 'spirein') {   // black glass with the signal running through it
+      px(X, Y, TS, TS, '#0a0a0e'); px(X, Y, TS, 1, '#14141b'); px(X, Y, 1, TS, '#14141b');
+      if ((x * 3 + y) % 4 === 0) { px(X + 8, Y, 1, TS, '#22222e'); px(X + 8, Y + 8, TS - 8, 1, '#22222e'); px(X + 7, Y + 7, 3, 3, '#3a3a4a'); }
+      if (t === '_') { px(X, Y, TS, TS, '#121220'); px(X + 2, Y + 2, TS - 4, TS - 4, '#181828'); px(X + 7, Y, 2, TS, '#2e2e48'); px(X, Y + 7, TS, 2, '#2e2e48'); px(X + 7, Y + 7, 2, 2, '#b8b8e8'); }
+    } else if (theme === 'archivein') {   // herringbone, worn pale down the middle where everyone walked
+      px(X, Y, TS, TS, '#2a2520');
+      for (var hb = 0; hb < 4; hb++) { px(X + hb * 4, Y + ((hb + y) % 2) * 8, 4, 8, (hb + x) % 2 ? '#2e2823' : '#26211d'); px(X + hb * 4, Y + ((hb + y) % 2) * 8, 4, 1, '#3a332c'); }
+      if (t === '_') { px(X, Y, TS, TS, '#1c2024'); for (var ml = 0; ml < 3; ml++) px(X + Math.floor(hs(x * 3 + ml + y) * 14), Y, 1, TS, 'rgba(200,214,228,.35)'); px(X, Y + Math.floor(r * 14), TS, 1, 'rgba(200,214,228,.35)'); if (r > .7) px(X + 6, Y + 6, 3, 3, '#e8f0ff'); }
+    } else if (theme === 'ledgerin') {   // old stone, polished by queues
+      px(X, Y, TS, TS, '#24242a'); px(X, Y, TS, 1, '#30303a'); px(X, Y, 1, TS, '#30303a'); if (r > .8) px(X + 3, Y + 9, 6, 1, '#1c1c22');
+      if (t === '_') { px(X, Y, TS, TS, '#1a1418'); px(X + 2, Y, 1, TS, '#5a4a40'); px(X + TS - 3, Y, 1, TS, '#5a4a40'); if (y % 2) px(X + 6, Y + 7, 4, 2, '#3a2e30'); }
+    } else if (theme === 'palmin') {   // brick paths through beds of dark soil
+      px(X, Y, TS, TS, '#16181a'); for (var pb = 0; pb < 4; pb++) { px(X + ((pb % 2) ? 0 : 4), Y + pb * 4, 8, 4, '#202326'); px(X + ((pb % 2) ? 8 : 12), Y + pb * 4, 8, 4, '#1c1f22'); px(X, Y + pb * 4, TS, 1, '#121416'); }
+      if (r > .85) px(X + 4, Y + 10, 3, 2, '#3a4a3a');
+      if (t === '_') { px(X, Y, TS, TS, '#101214'); for (var sd = 0; sd < 7; sd++) px(X + Math.floor(hs(x * 5 + sd + y * 3) * 15), Y + Math.floor(hs(x + sd * 7 + y) * 15), 2, 1, sd % 2 ? '#2a3a2a' : '#1a2a1e'); }
+    } else if (theme === 'corein') {   // grating over a long drop, cables under it
+      px(X, Y, TS, TS, '#0c0c10'); for (var g2 = 0; g2 < TS; g2 += 4) { px(X + g2, Y, 1, TS, '#1c1c24'); px(X, Y + g2, TS, 1, '#1c1c24'); }
+      if (t === '_') { px(X, Y, TS, TS, '#08080b'); px(X + 3, Y, 2, TS, '#2a2a3a'); px(X + 10, Y, 2, TS, '#2a2a3a'); if (Math.floor(hs(y) * 4) === x % 4) px(X + 3, Y + 6, 2, 3, '#d8e0ff'); }
+    } else if (theme === 'keepin') {   // great blocks, a runner to the throne that isn't a throne
+      px(X, Y, TS, TS, '#1a1a20'); px(X, Y, TS, 1, '#2a2a32'); px(X + ((y % 2) ? 8 : 0), Y, 1, TS, '#2a2a32'); if (r > .9) px(X + 2, Y + 4, 5, 3, '#141418');
+      if (t === '_') { px(X, Y, TS, TS, '#121216'); px(X + 2, Y, TS - 4, TS, '#2a2a30'); px(X + 2, Y, 1, TS, '#8a8a96'); px(X + TS - 3, Y, 1, TS, '#8a8a96'); if (y % 3 === 0) px(X + 6, Y + 6, 4, 4, '#3a3a44'); }
+    }
+    if (t === 'U') stairsUp(px, X, Y); else if (t === 'V') stairsDown(px, X, Y, false);
+    return true;
+  };
+  wallX = function (px, theme, X, Y, x, y, tile) {
+    if (!IN_TH[theme]) return wallX10(px, theme, X, Y, x, y, tile);
+    var below = tile(x, y + 1), face = below !== 'T' && below !== '~';
+    px(X, Y, TS, TS, '#08080a');
+    if (!face) { px(X, Y, TS, TS, '#111114'); px(X, Y, TS, 1, '#26262e'); return true; }
+    if (theme === 'spirein') { px(X, Y + 2, TS, TS - 2, '#14141c'); px(X, Y + 2, TS, 1, '#3a3a4a'); if (x % 3 === 0) { px(X + 7, Y + 3, 2, TS - 4, '#2a2a40'); px(X + 7, Y + 3 + ((x * 5) % 9), 2, 2, '#e0e0ff'); } px(X, Y + TS - 2, TS, 2, '#22222e'); }
+    else if (theme === 'archivein') {   // shelves of books, floor to ceiling
+      px(X, Y + 1, TS, TS - 1, '#1a1612'); for (var row = 0; row < 3; row++) { px(X, Y + 5 + row * 4, TS, 1, '#4a3c30'); for (var bk = 0; bk < 5; bk++) { var hh = 2 + Math.floor(hs(x * 11 + bk + row * 5 + y) * 2); px(X + 1 + bk * 3, Y + 5 + row * 4 - hh, 2, hh, ['#8a7a64', '#5a5048', '#b8a888', '#6a6a70'][(bk + row + x) % 4]); } }
+    }
+    else if (theme === 'ledgerin') { px(X, Y + 2, TS, TS - 2, '#2a2220'); px(X + 1, Y + 4, TS - 2, 7, '#332a26'); px(X + 1, Y + 4, TS - 2, 1, '#5a4a40'); px(X, Y + TS - 3, TS, 3, '#3a302a'); px(X, Y + TS - 3, TS, 1, '#7a6a5a'); if (x % 4 === 1) { px(X + 4, Y + 5, 8, 5, '#1a1614'); px(X + 5, Y + 6, 6, 3, '#6a645a'); } }
+    else if (theme === 'palmin') { px(X, Y, TS, TS, '#0e1216'); px(X + 1, Y + 1, TS - 2, TS - 2, '#141c22'); px(X, Y, TS, 1, '#a8b4bc'); px(X, Y, 1, TS, '#6a7a84'); px(X + 8, Y, 1, TS, '#4a5a64'); if (hs(x * 7 + y) > .6) px(X + 3, Y + 3, 3, 1, 'rgba(230,240,248,.5)'); px(X, Y + TS - 2, TS, 2, '#2a2a30'); }
+    else if (theme === 'corein') { px(X, Y + 1, TS, TS - 1, '#101014'); for (var ry = 3; ry < TS - 2; ry += 3) { px(X + 1, Y + ry, TS - 2, 2, '#1a1a22'); if (hs(x * 3 + ry + y) > .5) px(X + 2 + Math.floor(hs(x + ry) * 10), Y + ry, 1, 1, '#c8d8ff'); } px(X, Y + 1, TS, 1, '#3a3a4a'); }
+    else if (theme === 'keepin') { px(X, Y + 1, TS, TS - 1, '#202028'); px(X, Y + 1, TS, 1, '#4a4a56'); px(X, Y + 8, TS, 1, '#14141a'); px(X + ((x % 2) ? 4 : 11), Y + 1, 1, 7, '#14141a'); px(X + ((x % 2) ? 10 : 5), Y + 8, 1, 7, '#14141a'); if (x % 5 === 2) { px(X + 7, Y + 3, 2, 9, '#050507'); px(X + 7, Y + 4, 2, 1, '#6a6a76'); } }
+    return true;
+  };
+  paintSky = function (g, theme, w, pad) {
+    if (!IN_TH[theme]) return paintSky10(g, theme, w, pad);
+    var px = P(g); px(0, 0, w, pad, '#050506');
+    if (theme === 'palmin') {   // the glass roof, and the city's sky through it
+      var sk = g.createLinearGradient(0, 0, 0, pad); sk.addColorStop(0, '#05070a'); sk.addColorStop(1, '#161c24'); g.fillStyle = sk; g.fillRect(0, 0, w, pad);
+      for (var st = 0; st < w / 7; st++) px(hs(st * 3.1) * w, hs(st * 7.7) * pad * .7, 1, 1, 'rgba(236,240,250,' + (.2 + hs(st) * .5) + ')');
+      for (var m = 0; m < w; m += 24) px(m, 0, 1, pad, '#6a7a84'); px(0, pad - 6, w, 1, '#8a98a0'); px(0, pad / 2, w, 1, '#3a4a54'); return;
+    }
+    var col = { spirein: '#2a2a40', archivein: '#3a3028', ledgerin: '#3a2e26', corein: '#2a2a34', keepin: '#2a2a32' }[theme];
+    for (var b = 0; b < w; b += 40) { px(b, 0, 3, pad, '#0e0e12'); px(b, 0, 1, pad, col); }
+    if (theme === 'keepin') for (var a = 0; a < w; a += 40) { g.strokeStyle = col; g.beginPath(); g.arc(a + 20, pad, 20, Math.PI, 0); g.stroke(); }
+    if (theme === 'spirein') for (var l = 30; l < w; l += 70) { px(l, 0, 1, pad, 'rgba(200,200,255,.18)'); }
+    if (theme === 'archivein' || theme === 'ledgerin') for (var h = 30; h < w; h += 90) { px(h, 0, 1, pad - 10, '#3a3640'); px(h - 4, pad - 10, 9, 3, '#a89a84'); px(h - 2, pad - 7, 5, 1, '#fff4dc'); }
+    if (theme === 'corein') for (var c2 = 0; c2 < 3; c2++) { px(0, 5 + c2 * 8, w, 3, '#141418'); px(0, 5 + c2 * 8, w, 1, '#4a4a56'); }
+  };
+
+  // the androids that look after the six landmarks: a person's shape, a visor where the eyes are, a light where the heart is
+  var person10 = person;
+  person = function (c, X, Y, o, t) {
+    person10(c, X, Y, o, t);
+    if (o.look !== 'android') return;
+    var pulse = .55 + .45 * Math.sin(t * 3 + (o.x || 0));
+    var away = o.dir === 'up';   // seen from behind: only the antenna shows
+    if (!away) {
+    c.fillStyle = '#0a0c12'; c.fillRect(Math.round(X + 2), Math.round(Y - 4), 12, 3);   // the visor, across the eyes
+    c.fillStyle = 'rgba(226,236,255,' + (.7 + .3 * pulse) + ')'; c.fillRect(Math.round(X + 3), Math.round(Y - 3), 10, 1);
+    c.fillStyle = 'rgba(226,236,255,.18)'; c.fillRect(Math.round(X + 1), Math.round(Y - 5), 14, 5); }
+    c.fillStyle = '#8a8e98'; c.fillRect(Math.round(X + 11), Math.round(Y - 12), 1, 4);   // an antenna, with a light on it
+    c.fillStyle = 'rgba(255,255,255,' + pulse + ')'; c.fillRect(Math.round(X + 10), Math.round(Y - 13), 3, 2);
+    if (!away) {
+      c.fillStyle = 'rgba(226,236,255,' + (.4 + .6 * pulse) + ')'; c.fillRect(Math.round(X + 7), Math.round(Y + 4), 2, 2); }   // and one where the heart is
+  };
+
+  // more things to furnish a city with
+  function F(fn) { return fn; }
+  PAINT.terminal = F(function (g, W, Ht, Hf, b, lights) { var px = P(g); px(1, Ht - 9, W - 2, 4, '#2a2a32'); px(1, Ht - 9, W - 2, 1, '#9a9aa6'); px(2, Ht - 5, 2, 5, '#1a1a20'); px(W - 4, Ht - 5, 2, 5, '#1a1a20'); px(W / 2 - 6, Ht - 21, 12, 11, '#0a0a10'); px(W / 2 - 6, Ht - 21, 12, 1, '#8a8a9a'); px(W / 2 - 1, Ht - 10, 2, 2, '#3a3a44'); lights.push({ x: W / 2 - 5, y: Ht - 20, w: 10, h: 9, kind: 'screen', ph: b.seed || 1 }); });
+  PAINT.maptable = F(function (g, W, Ht, Hf, b, lights) { var px = P(g); px(1, Ht - Hf + 4, W - 2, Hf - 6, '#1a1e24'); px(1, Ht - Hf + 4, W - 2, 1, '#c8d4e0'); px(3, Ht - Hf + 6, W - 6, Hf - 12, '#0c1218'); for (var k = 0; k < 14; k++) { px(4 + Math.floor(hs(k * 3) * (W - 10)), Ht - Hf + 7 + Math.floor(hs(k * 7) * (Hf - 14)), 1 + (k % 3), 1, 'rgba(200,220,240,.6)'); } for (var q = 0; q < 6; q++) lights.push({ x: 5 + Math.floor(hs(q * 5 + 1) * (W - 12)), y: Ht - Hf + 8 + Math.floor(hs(q * 9) * (Hf - 16)), kind: 'pin', ph: q }); px(3, Ht - 3, 3, 3, '#14181c'); px(W - 6, Ht - 3, 3, 3, '#14181c'); });
+  PAINT.lightwell = F(function (g, W, Ht, Hf, b, lights) { var px = P(g); g.fillStyle = '#14141e'; g.beginPath(); g.ellipse(W / 2, Ht - Hf / 2, W / 2 - 1, Hf / 2 - 2, 0, 0, 7); g.fill(); g.strokeStyle = '#d8d8ff'; g.beginPath(); g.ellipse(W / 2, Ht - Hf / 2, W / 2 - 2, Hf / 2 - 3, 0, 0, 7); g.stroke(); g.strokeStyle = 'rgba(200,200,255,.4)'; g.beginPath(); g.ellipse(W / 2, Ht - Hf / 2, W / 2 - 6, Hf / 2 - 7, 0, 0, 7); g.stroke(); px(W / 2 - 1, Ht - Hf / 2 - 1, 2, 2, '#ffffff'); lights.push({ x: W / 2 - 10, y: Ht - Hf / 2 - 10, kind: 'logo' }); lights.push({ x: 2, y: Ht - Hf + 2, w: W - 4, h: Hf - 4, kind: 'glow' }); });
+  PAINT.pillar = F(function (g, W, Ht, Hf, b, lights) { var px = P(g); px(3, 0, W - 6, Ht - 3, '#12121a'); px(3, 0, 1, Ht - 3, '#8a8aa0'); px(W - 4, 0, 1, Ht - 3, '#2a2a34'); for (var r = 6; r < Ht - 8; r += 8) px(5, r, W - 10, 1, '#2a2a3a'); px(0, Ht - 6, W, 6, '#1a1a22'); px(0, Ht - 6, W, 1, '#9a9aa6'); lights.push({ x: 6, y: 6, w: W - 12, h: Ht - 20, kind: 'leds', ph: 3 }); lights.push({ x: W / 2 - 10, y: Ht / 2 - 10, kind: 'logo' }); });
+  PAINT.firewall = F(function (g, W, Ht, Hf, b, lights) { var px = P(g); px(2, 2, 4, Ht - 2, '#2a2a32'); px(W - 6, 2, 4, Ht - 2, '#2a2a32'); px(2, 2, 4, 1, '#b0b0bc'); px(W - 6, 2, 4, 1, '#b0b0bc'); for (var y = 6; y < Ht - 4; y += 4) px(6, y, W - 12, 1, 'rgba(220,230,255,.35)'); lights.push({ x: 6, y: 4, w: W - 12, h: Ht - 8, kind: 'bill', ph: b.seed || 1 }); });
+  PAINT.cabinet = F(function (g, W, Ht, Hf, b, lights) { var px = P(g); px(1, 1, W - 2, Ht - 1, '#14141a'); px(1, 1, W - 2, 1, '#8a8a96'); px(1, 1, 1, Ht - 1, '#4a4a56'); for (var y = 4; y < Ht - 3; y += 3) px(3, y, W - 6, 2, '#1e1e26'); lights.push({ x: 3, y: 4, w: W - 6, h: Ht - 8, kind: 'leds', ph: b.seed || 2 }); });
+  PAINT.bookcart = F(function (g, W, Ht, Hf, b, lights) { var px = P(g); px(1, Ht - 11, W - 2, 7, '#3a2e24'); px(1, Ht - 11, W - 2, 1, '#a08a70'); for (var k = 0; k < W - 4; k += 3) px(2 + k, Ht - 16 + (k % 2), 2, 5, ['#b8a888', '#6a5a4a', '#e8dcc8', '#8a8a90'][k % 4]); px(3, Ht - 3, 3, 3, '#14120f'); px(W - 6, Ht - 3, 3, 3, '#14120f'); px(W - 4, Ht - 26, 1, 12, '#6a6a76'); px(W - 6, Ht - 29, 5, 4, '#e8d8b8'); lights.push({ x: W - 5, y: Ht - 28, kind: 'bulb', ph: 1 }); });
+  PAINT.lantern = F(function (g, W, Ht, Hf, b, lights) { var px = P(g); px(W / 2, 6, 1, Ht - 8, '#5a5a66'); px(W / 2 - 3, 1, 7, 6, '#2a2a30'); px(W / 2 - 2, 2, 5, 4, '#f4e8cc'); px(W / 2 - 3, Ht - 3, 7, 3, '#2a2a30'); lights.push({ x: W / 2, y: 3, kind: 'bulb', ph: b.seed || 1 }); });
+  PAINT.qrstand = F(function (g, W, Ht, Hf, b) { var px = P(g); px(W / 2, Ht - 10, 1, 10, '#5a5a66'); px(W / 2 - 6, Ht - 24, 13, 14, '#e8e8ee'); for (var q = 0; q < 16; q++) if (hs(q * 7 + 3) > .45) px(W / 2 - 5 + (q % 4) * 3, Ht - 23 + Math.floor(q / 4) * 3, 2, 2, '#0a0a0e'); px(W / 2 - 5, Ht - 23, 3, 3, '#0a0a0e'); px(W / 2 + 3, Ht - 23, 3, 3, '#0a0a0e'); });
+  PAINT.planter = F(function (g, W, Ht, Hf, b) { var px = P(g); px(1, Ht - 7, W - 2, 7, '#2a241e'); px(1, Ht - 7, W - 2, 1, '#8a7a68'); for (var l = 0; l < W; l += 3) { var hh = 5 + Math.floor(hs(l + (b.seed || 1) * 3) * 8); px(l + 1, Ht - 7 - hh, 2, hh, l % 2 ? '#4a5a48' : '#6a7a66'); if (hs(l * 5) > .7) px(l, Ht - 9 - hh, 3, 2, '#d8d8e0'); } });
+  PAINT.bench = F(function (g, W, Ht, Hf, b) { var px = P(g); px(1, Ht - 9, W - 2, 3, '#3a3a40'); px(1, Ht - 9, W - 2, 1, '#9a9aa6'); px(1, Ht - 14, W - 2, 2, '#2e2e34'); px(2, Ht - 6, 2, 6, '#1a1a20'); px(W - 4, Ht - 6, 2, 6, '#1a1a20'); });
+  PAINT.chair = F(function (g, W, Ht, Hf, b) { var px = P(g); px(4, Ht - 16, 8, 8, '#3a342e'); px(4, Ht - 16, 8, 1, '#8a7a68'); px(3, Ht - 8, 10, 3, '#4a4038'); px(4, Ht - 5, 1, 5, '#1a1612'); px(11, Ht - 5, 1, 5, '#1a1612'); });
+  PAINT.lamp = F(function (g, W, Ht, Hf, b, lights) { var px = P(g); px(W / 2, Ht - 22, 1, 20, '#5a5650'); px(W / 2 - 4, Ht - 27, 9, 5, '#d8ccb4'); px(W / 2 - 4, Ht - 27, 9, 1, '#fff4dc'); px(W / 2 - 3, Ht - 2, 7, 2, '#2a2622'); lights.push({ x: W / 2 - 8, y: Ht - 24, w: 17, h: 22, kind: 'warm', ph: b.seed || 1 }); });
+  PAINT.kitchen = F(function (g, W, Ht, Hf, b) { var px = P(g); px(0, Ht - 14, W, 14, '#2e2c2a'); px(0, Ht - 14, W, 2, '#a8a49c'); for (var d = 2; d < W - 2; d += 8) { px(d, Ht - 11, 7, 9, '#262422'); px(d + 5, Ht - 8, 1, 2, '#8a8478'); } px(W / 2 - 4, Ht - 14, 8, 2, '#5a6066'); px(W / 2 - 1, Ht - 19, 2, 5, '#8a8e96'); px(0, Ht - 30, W, 10, '#24221f'); px(0, Ht - 30, W, 1, '#6a645c'); });
+  PAINT.bigbed = F(function (g, W, Ht, Hf, b) { var px = P(g); px(1, Ht - Hf + 2, W - 2, Hf - 3, '#2a2420'); px(1, Ht - Hf + 2, W - 2, 3, '#5a4a3c'); px(3, Ht - Hf + 6, W - 6, Hf - 9, '#c8c4bc'); px(4, Ht - Hf + 6, 9, 5, '#ecE8e0'); px(W - 13, Ht - Hf + 6, 9, 5, '#ece8e0'); px(3, Ht - Hf + 13, W - 6, Hf - 16, b.seed % 2 ? '#5a5a6a' : '#6a5a50'); px(3, Ht - Hf + 13, W - 6, 1, '#8a8a9a'); });
+  PAINT.noticeboard = F(function (g, W, Ht, Hf, b) { var px = P(g); px(1, Ht - 26, W - 2, 18, '#5a4a38'); px(1, Ht - 26, W - 2, 1, '#a08a6a'); for (var n = 0; n < W / 5; n++) { var nx = 3 + Math.floor(hs(n * 3 + (b.seed || 1)) * (W - 10)), ny = Ht - 24 + Math.floor(hs(n * 7) * 11); px(nx, ny, 5, 5, n % 3 ? '#e8e4dc' : '#c8d0d8'); px(nx + 2, ny, 1, 1, '#8a3a3a'); } px(3, Ht - 8, 2, 8, '#2a2218'); px(W - 5, Ht - 8, 2, 8, '#2a2218'); });
+  PAINT.scrolls = F(function (g, W, Ht, Hf, b) { var px = P(g); px(0, 0, W, Ht, '#1a1816'); px(0, 0, W, 2, '#6a5a4c'); for (var y = 5; y < Ht - 4; y += 6) { px(1, y + 4, W - 2, 1, '#4a3c30'); for (var x = 2; x < W - 3; x += 4) { px(x, y, 3, 4, '#d8d0bc'); px(x, y + 1, 3, 1, '#a89c88'); } } });
+  PAINT.lockcase = F(function (g, W, Ht, Hf, b, lights) { var px = P(g); px(1, Ht - 24, W - 2, 22, '#1c1c22'); px(1, Ht - 24, W - 2, 1, '#b0b0bc'); px(3, Ht - 22, W - 6, 18, 'rgba(200,214,230,.1)'); for (var k = 0; k < (W - 8) / 6; k++) { var lx = 4 + k * 6; px(lx, Ht - 16, 4, 4, '#8a8a96'); px(lx + 1, Ht - 19, 2, 3, '#5a5a66'); px(lx + 1, Ht - 15, 2, 1, '#14141a'); } lights.push({ x: 3, y: Ht - 22, w: W - 6, h: 18, kind: 'glow' }); });
+  PAINT.banner = F(function (g, W, Ht, Hf, b) { var px = P(g); px(W / 2 - 5, 0, 10, Ht - 6, '#2a2a34'); px(W / 2 - 5, 0, 10, 1, '#c8c8d2'); px(W / 2 - 3, 6, 6, 6, '#c8c8d2'); px(W / 2 - 1, 8, 2, 2, '#2a2a34'); g.fillStyle = '#2a2a34'; g.beginPath(); g.moveTo(W / 2 - 5, Ht - 6); g.lineTo(W / 2, Ht - 2); g.lineTo(W / 2 + 5, Ht - 6); g.fill(); });
+  PAINT.arcadecab = F(function (g, W, Ht, Hf, b, lights) { var px = P(g); px(2, 3, W - 4, Ht - 3, '#3a3a46'); px(2, 3, W - 4, 1, '#c8c8d2'); px(2, 3, 1, Ht - 3, '#8a8a96'); px(W - 3, 3, 1, Ht - 3, '#1a1a20'); px(3, 0, W - 6, 4, '#e8e8f0'); px(4, 1, W - 8, 2, '#5a5a66'); px(4, 7, W - 8, 8, '#06060a'); px(4, 7, W - 8, 1, '#9a9aa6'); px(3, Ht - 11, W - 6, 3, '#5a5a66'); px(5, Ht - 12, 2, 2, '#ffffff'); px(W - 7, Ht - 11, 2, 1, '#c8c8d2'); lights.push({ x: 4, y: 8, w: W - 8, h: 7, kind: 'screen', ph: b.seed || 1 }); lights.push({ x: 3, y: 0, w: W - 6, h: 4, kind: 'glow' }); });
+  PAINT.shopcounter = F(function (g, W, Ht, Hf, b, lights) { var px = P(g); px(0, Ht - 16, W, 16, '#3a3028'); px(0, Ht - 16, W, 2, '#b8a888'); for (var d = 3; d < W - 3; d += 10) px(d, Ht - 12, 8, 10, '#2e261f'); px(W - 14, Ht - 24, 10, 8, '#2a2a30'); px(W - 14, Ht - 24, 10, 1, '#9a9aa6'); px(W - 12, Ht - 22, 6, 3, '#c8d0c0'); px(6, Ht - 19, 4, 3, '#c8c0b0'); px(7, Ht - 20, 2, 1, '#ffffff'); lights.push({ x: W - 12, y: Ht - 22, w: 6, h: 3, kind: 'flick', ph: b.seed || 1 }); });
+  PAINT.blackboard = F(function (g, W, Ht, Hf, b) { var px = P(g); px(1, Ht - 28, W - 2, 18, '#5a4a3a'); px(2, Ht - 27, W - 4, 16, '#1a2220'); for (var l = 0; l < 4; l++) px(5, Ht - 24 + l * 4, 6 + Math.floor(hs(l * 3 + (b.seed || 1)) * (W - 14)), 1, '#c8ccc8'); px(W / 2, Ht - 10, 1, 10, '#3a3028'); });
+  PAINT.furnace = F(function (g, W, Ht, Hf, b, lights) { var px = P(g); px(1, 2, W - 2, Ht - 2, '#2a2420'); px(1, 2, W - 2, 1, '#8a7a68'); px(4, Ht - 16, W - 8, 10, '#0a0605'); lights.push({ x: 4, y: Ht - 16, w: W - 8, h: 10, kind: 'fire' }); lights.push({ x: W / 2 - 4, y: 0, kind: 'smoke' }); });
+  PAINT.anvil = F(function (g, W, Ht, Hf, b) { var px = P(g); px(2, Ht - 11, W - 4, 4, '#3a3a40'); px(2, Ht - 11, W - 4, 1, '#c8c8d2'); px(5, Ht - 7, W - 10, 4, '#2a2a30'); px(3, Ht - 3, W - 6, 3, '#1a1a20'); });
+  PAINT.scope = F(function (g, W, Ht, Hf, b) { var px = P(g); g.strokeStyle = '#8a8a96'; g.lineWidth = 3; g.beginPath(); g.moveTo(W / 2 - 8, Ht - 6); g.lineTo(W / 2 + 10, 6); g.stroke(); g.lineWidth = 1; px(W / 2 + 7, 2, 7, 7, '#2a2a34'); px(W / 2 + 7, 2, 7, 1, '#e8e8f0'); px(W / 2 - 2, Ht - 8, 4, 8, '#2a2a30'); px(W / 2 - 8, Ht - 2, 16, 2, '#1a1a20'); });
+  PAINT.seats = F(function (g, W, Ht, Hf, b) { var px = P(g); for (var x = 0; x < W; x += 8) { px(x + 1, Ht - 15, 6, 8, '#3a3a44'); px(x + 1, Ht - 15, 6, 1, '#9a9aa6'); px(x + 1, Ht - 7, 6, 3, '#4a4a54'); } });
+  PAINT.radiodesk = F(function (g, W, Ht, Hf, b, lights) { var px = P(g); px(1, Ht - 12, W - 2, 6, '#2a2620'); px(1, Ht - 12, W - 2, 1, '#9a8a74'); px(4, Ht - 24, 14, 12, '#1a1a20'); px(5, Ht - 22, 5, 5, '#3a3a44'); px(12, Ht - 22, 4, 2, '#e8e8f0'); px(W - 12, Ht - 22, 2, 10, '#5a5a66'); px(W - 14, Ht - 24, 6, 3, '#2a2a34'); lights.push({ x: 12, y: Ht - 22, w: 4, h: 2, kind: 'onair' }); lights.push({ x: 6, y: Ht - 21, w: 3, h: 3, kind: 'leds', ph: 4 }); });
+  PAINT.wheel = F(function (g, W, Ht, Hf, b) { var px = P(g); g.strokeStyle = '#8a8a96'; g.lineWidth = 2; g.beginPath(); g.arc(W / 2, Ht / 2, Math.min(W, Ht) / 2 - 3, 0, 7); g.stroke(); for (var s2 = 0; s2 < 6; s2++) { var a = s2 * Math.PI / 3; g.beginPath(); g.moveTo(W / 2, Ht / 2); g.lineTo(W / 2 + Math.cos(a) * (Math.min(W, Ht) / 2 - 3), Ht / 2 + Math.sin(a) * (Math.min(W, Ht) / 2 - 3)); g.stroke(); } g.lineWidth = 1; px(W / 2 - 2, Ht / 2 - 2, 4, 4, '#c8c8d2'); });
+  PAINT.boxes = F(function (g, W, Ht, Hf, b, lights) { var px = P(g); px(0, 0, W, Ht, '#2a2c30'); px(0, 0, W, 1, '#b0b4bc'); for (var y = 3; y < Ht - 2; y += 5) for (var x = 2; x < W - 3; x += 5) { px(x, y, 4, 4, '#3a3e44'); px(x + 1, y + 2, 2, 1, '#8a8e96'); } lights.push({ x: 2, y: 3, w: W - 4, h: Ht - 6, kind: 'pod', ph: b.seed || 1 }); });
+  PAINT.deckchair = F(function (g, W, Ht, Hf, b) { var px = P(g); g.strokeStyle = '#6a6a76'; g.beginPath(); g.moveTo(3, Ht - 2); g.lineTo(12, Ht - 12); g.moveTo(13, Ht - 2); g.lineTo(5, Ht - 9); g.stroke(); px(5, Ht - 14, 7, 9, b.seed % 2 ? '#8a8a9a' : '#6a6a7a'); for (var st = 0; st < 3; st++) px(5, Ht - 13 + st * 3, 7, 1, '#d8d8e0'); });
+  PAINT.washline = F(function (g, W, Ht, Hf, b) { var px = P(g); px(1, Ht - 26, 1, 26, '#5a5a66'); px(W - 2, Ht - 26, 1, 26, '#5a5a66'); px(1, Ht - 24, W - 2, 1, '#8a8a96'); for (var k = 0; k < (W - 6) / 7; k++) { var cx2 = 4 + k * 7; px(cx2, Ht - 23, 5, 6 + Math.floor(hs(k + (b.seed || 1)) * 5), ['#d8d8e0', '#8a8a9a', '#b8b0a8', '#5a5a6a'][k % 4]); } });
+  PAINT.solar = F(function (g, W, Ht, Hf, b) { var px = P(g); px(1, Ht - 10, W - 2, 8, '#1a2028'); px(1, Ht - 10, W - 2, 1, '#a0aab4'); for (var x = 4; x < W - 2; x += 5) px(x, Ht - 9, 1, 7, '#3a4450'); px(2, Ht - 2, 2, 2, '#14141a'); px(W - 4, Ht - 2, 2, 2, '#14141a'); });
+  PAINT.crate = F(function (g, W, Ht, Hf, b) { var px = P(g); px(2, Ht - 12, W - 4, 12, '#3a3228'); px(2, Ht - 12, W - 4, 1, '#8a7a64'); px(2, Ht - 6, W - 4, 1, '#2a241c'); px(W / 2, Ht - 12, 1, 12, '#2a241c'); });
+  PAINT.piano = F(function (g, W, Ht, Hf, b) { var px = P(g); px(1, Ht - 22, W - 2, 20, '#141216'); px(1, Ht - 22, W - 2, 1, '#8a8496'); px(3, Ht - 12, W - 6, 3, '#e8e8ec'); for (var k = 4; k < W - 4; k += 2) px(k, Ht - 12, 1, 2, '#141216'); px(3, Ht - 2, 2, 2, '#0a0a0c'); px(W - 5, Ht - 2, 2, 2, '#0a0a0c'); });
+  PAINT.longtable = F(function (g, W, Ht, Hf, b, lights) { var px = P(g); px(1, Ht - Hf + 4, W - 2, Hf - 8, '#08080a'); px(1, Ht - Hf + 4, W - 2, 1, '#8a8a9a'); px(3, Ht - Hf + 6, W - 6, 1, 'rgba(255,255,255,.12)'); for (var c3 = 6; c3 < W - 6; c3 += 12) { px(c3, Ht - Hf + 1, 6, 3, '#2a2a32'); px(c3, Ht - 4, 6, 3, '#2a2a32'); } });
   window.MeridianArt = { TS: TS, paintArea: paintArea, live: live, packet: packet, person: person, wagon: wagon, backdrop: backdrop, text: text, textW: textW, hs: hs };
 })();
